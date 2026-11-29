@@ -40,7 +40,7 @@ function living(g) {
   [[-.28, -1], [.28, -1], [-.28, 1], [.28, 1]].forEach(([a, sgn]) => { const c = new THREE.Group(); c.add(box(.42, .05, .42, M(0xe9b4c4, 1), 0, .46, 0)); c.add(box(.42, .5, .05, woodM(0xb97a4a), 0, .72, sgn * .2)); [[-.18, -.18], [.18, -.18], [.18, .18], [-.18, .18]].forEach(([p, q]) => c.add(box(.04, .46, .04, woodM(0xb97a4a), p, .23, q))); c.position.set(dx + a, 0, dz + sgn * .62); g.add(c); });
   for (let i = 0; i < 6; i++) g.add(sph(.05, M([0xe86a8a, 0xf0a8c0, 0xffffff][i % 3], .8), dx - .35 + (i % 3) * .05, .88 + (i % 2) * .06, dz + (i % 2 - .5) * .1)); g.add(cyl(.05, .06, .14, M(0xdde4e6, .3), dx - .35, .84, dz));
   // tangga lurus naik ke belakang (kiri), wastafel & mesin cuci di bawahnya
-  const st = new THREE.Group(); const n = 16, run = 2.35 / n, rise = H / n; for (let i = 0; i < n; i++) st.add(box(.95, .06, run + .02, woodM(0xe8c9a0), .62, (i + 1) * rise - .03, ZF - .25 - i * run - run / 2)); for (let i = 0; i < n; i++) st.add(box(.95, rise, .02, M(0xd8d8d6, .6), .62, (i + .5) * rise, ZF - .25 - i * run));
+  const st = new THREE.Group(); const n = 16, run = 2.35 / n, rise = (H + .25) / n; for (let i = 0; i < n; i++) st.add(box(.95, .06, run + .02, woodM(0xe8c9a0), .62, (i + 1) * rise - .03, ZF - .25 - i * run - run / 2)); for (let i = 0; i < n; i++) st.add(box(.95, rise, .02, M(0xd8d8d6, .6), .62, (i + .5) * rise, ZF - .25 - i * run));
   st.add(box(.04, .9, 2.4, M(0x2a2a2e, .4), .1, 1.9, ZF - 1.5).clone()); const rail = box(.04, .06, 2.4, M(0x2a2a2e, .4), 1.1, 1.0, ZF - 1.5); rail.rotation.x = Math.atan2(-H * .9, 2.35) * 0; g.add(rail); g.add(st);
   const [wx, wz] = px(180, 1150); g.add(box(.6, .85, .55, M(0xf4f6fa, .3), wx + .05, .43, wz + .22)); g.add(cyl(.2, .16, .12, M(0xf0f0f0, .3), wx - .1, .95, wz - .5)); g.add(box(.5, .08, .4, M(0xe4e4e6, .4), wx - .1, .86, wz - .5)); g.add(cyl(.015, .015, .25, M(0xcfd2d6, .2, { metalness: .9 }), wx - .1, 1.05, wz - .6));
   // tanaman + lukisan + lampu gantung
@@ -98,6 +98,63 @@ function pool(g) {
   [[.5, -12.2], [5.5, -12.0], [5.5, -14.4]].forEach(([x, z]) => plant(g, x, z, 1.2, 0x4f8a3a, 0xd9d4c8));
 }
 
+const Y2 = H + .25, HU = 2.8, YC = Y2 + HU;                                                // lantai 2: permukaan lantai, tinggi dinding, plafon
+const stripeTex = (a, b, c) => canvasTex(128, 128, (cx, w, h) => { for (let y = 0; y < h; y += 16) { cx.fillStyle = (y / 16) % 2 ? a : b; cx.fillRect(0, y, w, 15); cx.fillStyle = c; cx.fillRect(0, y + 7, w, 2); } });
+function bed2(up, cx, cz, len, wid, tex, ts) {                                          // tempat tidur membujur ke arah x, kepala di sisi timur (+x)
+  const b = new THREE.Group(); b.position.set(cx, Y2, cz);
+  b.add(box(len, .3, wid, woodM(0xd9a06c), 0, .15, 0)); b.add(box(len - .15, .2, wid - .1, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }), -.05, .38, 0));
+  b.add(box(.2, .9, wid + .1, woodM(0xd9a06c), len / 2 + .1, .55, 0)); [-1, 1].forEach((d) => b.add(box(.3, .45, .6, M(ts, 1), len / 2 - .2, .68, d * wid * .22)));
+  up.add(b);
+}
+function wardrobe2(up, x, z, w, d) {                                                       // lemari kayu dengan garis pintu
+  up.add(box(w, 2.2, d, matTex(woodTex(), .6), x, Y2 + 1.1, z)); for (let i = 1; i < 4; i++) up.add(box(.02, 2.1, .02, M(0x4a2e1a, .5), x - w / 2 + w * i / 4, Y2 + 1.1, z + (d / 2 + .005)));
+}
+function floor2(up) {
+  const wall = M(0xefefec, .95), white = M(0xf4f4f2, .9), ftile = matTex(tileTex("#ecebe6", "#e2e1dc", "#c9c8c2", 14, 14), .22), gtile = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .4);
+  const slab = (x0, x1, z0, z1, mat = ftile) => { const w = x1 - x0, d = z1 - z0; up.add(box(w, .25, d, M(0xe8e8e4, .9), (x0 + x1) / 2, H + .125, (z0 + z1) / 2)); const t = plane(w, d, mat, (x0 + x1) / 2, Y2 + .004, (z0 + z1) / 2); t.rotation.x = -Math.PI / 2; up.add(t); };
+  slab(2.95, 5.9, -10.5, -4.3); slab(1.0, 2.95, -9.0, -4.3); slab(.15, 1.0, -8.95, -7.54);
+  slab(1.0, 2.9, -5.8, -4.3, matTex(tileTex("#a9acb0", "#9a9da1", "#8a8d91", 6, 3), .35));                                  // lantai kamar mandi
+  slab(2.9, 5.98, -4.3, -3.74, gtile); up.add(box(3.08, .06, .06, M(0x1a1a1e, .4), 4.44, Y2 + 1.0, -3.74)); for (let i = 0; i <= 15; i++) up.add(box(.04, .95, .04, M(0xcfd2d6, .2, { metalness: .8 }), 2.92 + i * (3.04 / 15), Y2 + .5, -3.76));    // balkon
+  // dinding
+  const dop = (a, b) => [a, b, Y2 + 2.1, 0];
+  wallWithOpenings(up, wall, "z", 2.95, -10.5, -4.3, YC, [dop(-8.89, -7.85), dop(-7.66, -6.8)], Y2, .14);                      // dinding barat kamar (pintu A & B)
+  wallWithOpenings(up, wall, "x", -10.5, 2.95, 5.9, YC, [[3.1, 3.74, Y2 + 2.1, Y2 + 1.0]], Y2, .14);                            // utara kamar A (jendela)
+  up.add(box(.14, HU, 6.2, wall, 5.9, Y2 + HU / 2, -7.4));                                                                       // timur
+  wallWithOpenings(up, wall, "x", -4.3, 1.0, 5.9, YC, [[3.33, 3.96, Y2 + 2.0, Y2 + .9], [4.94, 5.57, Y2 + 2.0, Y2 + .9]], Y2, .16);   // depan kamar B + kamar mandi (jendela ke balkon)
+  up.add(box(2.95, HU, .12, wall, 4.425, Y2 + HU / 2, -7.74));                                                                   // partisi kamar A / B
+  wallWithOpenings(up, wall, "x", -9.0, .15, 2.95, YC, [], Y2, .14);                                                             // ujung ruang santai / tangga
+  up.add(box(.14, HU, 1.5, wall, .15, Y2 + HU / 2, -8.2)); up.add(box(.14, HU, 4.1, wall, .15, Y2 + HU / 2, -6.0).clone());
+  wallWithOpenings(up, wall, "x", -5.0, .15, 1.0, YC, [[.4, .75, Y2 + 2.0, Y2 + 1.1]], Y2, .14); up.add(box(.12, HU, 1.5, wall, 1.0, Y2 + HU / 2, -5.05));                 // depan tangga + dinding barat kamar mandi
+  wallWithOpenings(up, wall, "x", -5.8, 1.0, 2.9, YC, [[2.2, 2.85, Y2 + 2.05, 0]], Y2, .12);                                    // utara kamar mandi + pintu
+  // pagar tangga (sisi ruang santai)
+  up.add(box(.05, .06, 2.45, M(0x2a2a2e, .4), 1.0, Y2 + 1.0, -6.3)); for (let i = 0; i < 12; i++) up.add(box(.03, .95, .03, M(0xcfd2d6, .2, { metalness: .8 }), 1.0, Y2 + .5, -5.2 - i * .2));
+  // kamar A (utara): kasur bergaris cokelat-merah, meja kecil, lemari
+  bed2(up, 4.65, -9.6, 2.2, 1.35, stripeTex("#d9bd8a", "#efe3c8", "#b5452a"), 0xe9c9a0); [[5.65, -8.55], [5.65, -10.35]].forEach(([x, z]) => up.add(box(.4, .45, .5, woodM(0xd9a06c), x, Y2 + .23, z)));
+  wardrobe2(up, 5.12, -8.04, 1.45, .38);
+  // kamar B (selatan)
+  bed2(up, 4.75, -5.8, 2.2, 1.65, stripeTex("#efe9de", "#e9e2d6", "#d8d0c2"), 0xf4efe6); [[5.65, -7.0], [5.65, -4.7]].forEach(([x, z]) => up.add(box(.4, .45, .5, woodM(0xd9a06c), x, Y2 + .23, z))); wardrobe2(up, 5.12, -7.42, 1.45, .38);
+  // ruang santai: dua kursi putih + meja bulat kayu di sisi tangga
+  [-7.45, -5.5].forEach((z) => { const c = new THREE.Group(); c.add(box(.6, .3, .6, M(0xf6f6f6, 1), 0, .3, 0)); c.add(box(.12, .55, .6, M(0xf6f6f6, 1), -.3, .6, 0)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, -.3)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, .3)); c.position.set(1.45, Y2, z); c.rotation.y = Math.PI; up.add(c); });
+  const rt = cyl(.3, .3, .06, matTex(woodTex(), .5), 1.42, Y2 + .52, -6.5, 24); up.add(rt); up.add(cyl(.04, .04, .5, woodM(0xb97a4a), 1.42, Y2 + .26, -6.5, 10));
+  // kamar mandi lantai 2
+  const wc = new THREE.Group(); wc.position.set(1.65, Y2, -4.6); wc.add(cyl(.2, .14, .4, M(0xf2ead8, .15), 0, .2, 0)); const sT = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .04, 20), M(0xf2ead8, .15)); sT.position.set(0, .42, .12); sT.scale.z = 1.25; wc.add(sT); wc.add(box(.4, .45, .18, M(0xf2ead8, .15), 0, .6, -.2)); wc.rotation.y = Math.PI; up.add(wc);
+  up.add(box(.5, .08, .4, M(0xf0f0f2, .2), 2.4, Y2 + .85, -4.5)); up.add(cyl(.015, .015, .2, M(0xcfd2d6, .2, { metalness: .9 }), 2.4, Y2 + .98, -4.42));
+  // jendela, tirai, AC, lampu
+  windowDaylight(up, .65, 1.1, 3.1 + .32, Y2 + 1.0, -10.5 + .08, 0, 0x2a2c32, [2, 1]); curtain(up, 3.42, Y2 + .9, -10.5 + .12, .95, 1.9, 0);
+  windowDaylight(up, .63, 1.1, 3.645, Y2 + .9, -4.3 - .08, Math.PI, 0x2a2c32, [2, 1]); windowDaylight(up, .63, 1.1, 5.255, Y2 + .9, -4.3 - .08, Math.PI, 0x2a2c32, [2, 1]);
+  curtain(up, 3.645, Y2 + .8, -4.3 - .12, .95, 1.9, Math.PI); curtain(up, 5.255, Y2 + .8, -4.3 - .12, .95, 1.9, Math.PI);
+  ac(up, 3.9, YC - .4, -10.4, 0); ac(up, 3.9, YC - .4, -4.4, Math.PI);
+  [[4.4, -9.5], [4.4, -6.2], [1.9, -7.0], [2.0, -5.0]].forEach(([x, z]) => downlight(up, x, YC, z));
+  [[4.4, -9.4], [4.4, -6.0], [1.8, -6.8]].forEach(([x, z]) => { const l = new THREE.PointLight(0xfff0d0, .6, 5, 2); l.position.set(x, YC - .4, z); up.add(l); });
+  // plafon lantai 2 + atap pelana (disembunyikan pada tampak atas lantai 2)
+  const c2 = plane(5.75, 6.2, M(0xf6f6f4, 1), 3.025, YC, -7.4); c2.rotation.x = Math.PI / 2; c2.name = "ceil2"; up.add(c2);
+  const roofM = new THREE.MeshStandardMaterial({ map: rep(canvasTex(128, 128, (cx, w, h) => { cx.fillStyle = "#4f5768"; cx.fillRect(0, 0, w, h); cx.fillStyle = "#3b4252"; for (let y = 0; y < h; y += 12) cx.fillRect(0, y, w, 2); }), 4, 4), roughness: .6 });
+  [-1, 1].forEach((sd) => { const len = Math.hypot(2.95, 1.6) + .3, r = box(len, .16, 7.0, roofM, 3.025 + sd * 1.5, YC + .8, -7.4); r.rotation.z = -sd * Math.atan2(1.6, 2.95); r.name = "ceil2"; up.add(r); });
+  const gz = [-10.5, -4.2]; gz.forEach((z) => { const sh = new THREE.Shape(); [[-2.95, 0], [2.95, 0], [0, 1.6]].forEach(([a, b], i) => i ? sh.lineTo(a, b) : sh.moveTo(a, b)); const gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), wall); gm.position.set(3.025, YC, z + (z > -5 ? .02 : -.02)); gm.rotation.y = z > -5 ? 0 : Math.PI; gm.name = "ceil2"; up.add(gm); });
+  // atap slate di atas kamar tidur lantai 1 (terlihat dari lantai 2)
+  const sr = box(3.4, .16, 2.85, new THREE.MeshStandardMaterial({ map: rep(canvasTex(128, 128, (cx, w, h) => { cx.fillStyle = "#4a4d55"; cx.fillRect(0, 0, w, h); cx.fillStyle = "#383b42"; for (let y = 0; y < h; y += 16) { cx.fillRect(0, y, w, 2); for (let x = (y / 16 % 2) * 16; x < w; x += 32) cx.fillRect(x, y, 2, 16); } }), 5, 4), roughness: .6 }), 1.7, H + .1, -10.4); up.add(sr);
+}
+
 export function build() {
   const g = new THREE.Group();
   const wall = M(0xefefec, .95), side = M(0xd9d9d6, .95);
@@ -125,6 +182,7 @@ export function build() {
   g.add(box(.14, H, 1.25, wall, 1.8, H / 2, -8.42)); g.add(box(1.8, H, .12, wall, .98, H / 2, -7.78));                // kamar mandi: dinding timur & selatan (dengan pintu)
   wallWithOpenings(g, wall, "x", -7.78, 0, 1.8, H, [[1.12, 1.76, 2.1]], 0, .12); doorFrame(g, 1.44, -7.78, "x", .64, 2.1, 0, 0x6a4a36);
   living(g); bedroom(g); bathroom(g); kitchen(g); carportGarden(g); pool(g);
+  const up = new THREE.Group(); up.name = "upper"; g.add(up); floor2(up);
   g.add(new THREE.AmbientLight(0xffffff, .95)); g.add(new THREE.HemisphereLight(0xdceaff, 0xcfc6b0, .8));
   const sun = new THREE.DirectionalLight(0xfff3dd, 1.0); sun.position.set(4, 14, 6); g.add(sun);
   [[1.3, -10.3], [4.3, -7.0]].forEach(([x, z]) => { const l = new THREE.PointLight(0xfff0d0, .5, 5, 2); l.position.set(x, 2.5, z); g.add(l); });
@@ -132,13 +190,19 @@ export function build() {
 }
 
 export const ROOMS = [
-  { key: "carport", label: "Carport",       pos: [3.2, 1.6, 1.8],   look: [2.4, 1.0, -4.9],  fov: 75, photos: [] },
-  { key: "tamu",    label: "Ruang Tamu",    pos: [2.2, 1.6, -5.3],  look: [5.4, 1.0, -8.0],  fov: 85, photos: [] },
-  { key: "makan",   label: "Makan & Tangga", pos: [4.6, 1.6, -8.5], look: [1.0, 1.2, -6.0],  fov: 85, photos: [] },
-  { key: "dapur",   label: "Dapur",         pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: [] },
-  { key: "tidur",   label: "Kamar Tidur",   pos: [1.5, 1.55, -9.2], look: [1.2, .55, -11.3],  fov: 100, photos: [] },
-  { key: "mandi",   label: "Kamar Mandi",   pos: [1.4, 1.5, -7.2],  look: [.9, 1.0, -8.8],   fov: 95, photos: [] },
-  { key: "kolam",   label: "Kolam Renang",  pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: [] },
-  { key: "atas",    label: "Tampak Atas",   pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, top: true, photos: [] },
+  { key: "carport", label: "Carport",       floor: 1, pos: [3.0, 1.7, 5.6],   look: [3.0, 2.6, -4.9],  fov: 70, hide: [], photos: [] },
+  { key: "tamu",    label: "Ruang Tamu",    floor: 1, pos: [2.2, 1.6, -5.3],  look: [5.4, 1.0, -8.0],  fov: 85, photos: [] },
+  { key: "makan",   label: "Makan & Tangga", floor: 1, pos: [4.6, 1.6, -8.5], look: [1.0, 1.2, -6.0],  fov: 85, photos: [] },
+  { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: [] },
+  { key: "tidur",   label: "Kamar Tidur",   floor: 1, pos: [1.5, 1.55, -9.2], look: [1.2, .55, -11.3],  fov: 100, photos: [] },
+  { key: "mandi",   label: "Kamar Mandi",   floor: 1, pos: [1.4, 1.5, -7.2],  look: [.9, 1.0, -8.8],   fov: 95, photos: [] },
+  { key: "kolam",   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: [] },
+  { key: "atas",    label: "Denah Lt. 1",   floor: 1, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil", "upper"], photos: [] },
+  { key: "santai",  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: [] },
+  { key: "tidur1",  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: [] },
+  { key: "tidur2",  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.15, Y2 + 1.55, -6.45], look: [5.3, Y2 + .45, -5.2], fov: 100, photos: [] },
+  { key: "mandi2",  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.5, Y2 + 1.5, -5.4], look: [1.5, Y2 + .6, -4.5], fov: 100, photos: [] },
+  { key: "balkon",  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
+  { key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
 ];
 export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS, { bg: 0xbcd8f0 }); }

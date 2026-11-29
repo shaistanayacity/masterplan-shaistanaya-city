@@ -209,7 +209,7 @@
         photos.innerHTML = "";
         const addImg = (src, alt) => { const im = document.createElement("img"); im.src = src; im.alt = alt; im.loading = "lazy"; im.addEventListener("click", () => { document.getElementById("hv-lightbox-img").src = im.src; hvLightbox.hidden = false; }); photos.appendChild(im); };
         if (r.photos.length) { const cap = document.createElement("div"); cap.className = "hv-photos__cap"; cap.textContent = (cfg.source || "Foto asli") + " (ketuk untuk perbesar)"; photos.appendChild(cap); r.photos.forEach((n) => addImg(cfg.photos + n + ".jpg", r.label)); }
-        if (cfg.plan) { const cap2 = document.createElement("div"); cap2.className = "hv-photos__cap"; cap2.textContent = "Denah lantai 1 (ketuk untuk perbesar)"; photos.appendChild(cap2); addImg(cfg.plan, "Denah"); }
+        const planSrc = cfg.plans ? cfg.plans[r.floor || 1] : cfg.plan; if (planSrc) { const cap2 = document.createElement("div"); cap2.className = "hv-photos__cap"; cap2.textContent = "Denah lantai " + (r.floor || 1) + " (ketuk untuk perbesar)"; photos.appendChild(cap2); addImg(planSrc, "Denah"); }
       };
       viewer = m.mountInterior(hvBody, onRoom);
       m.ROOMS.forEach((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-room"; b.dataset.key = r.key; b.textContent = r.label; b.addEventListener("click", () => viewer.goTo(r.key)); rooms.appendChild(b); });

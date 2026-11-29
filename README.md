@@ -251,8 +251,9 @@ lain: buat modul baru dengan pola yang sama, lalu daftarkan di `HOUSE_INTERIORS`
 
 `js/interior-arnica-pool.js` dibuat dari denah lantai 1 yang diberikan pemilik data (`assets/interior/arnica-pool/denah.jpg`):
 carport + taman, ruang tamu & makan dengan tangga, kamar mandi, kamar tidur, dapur terbuka dengan teras kayu, dan **kolam renang
-di belakang yang tanpa atap**. Tombol **Tampak Atas** membuka atap sehingga seluruh denah dan kolam terlihat. Lantai 2 belum
-dimodelkan (tangga menembus plafon). Berlaku untuk semua unit ARNICA non-Hook; saat ini unit di peta bertipe Garden, jadi
+di belakang yang tanpa atap**. Tombol **Tampak Atas** membuka atap sehingga seluruh denah dan kolam terlihat. Lantai 2 (denah `assets/interior/arnica-pool/denah-lt2.jpg`)
+sudah ada: ruang santai di samping tangga, dua kamar tidur dengan lemari, kamar mandi, balkon di depan, dan atap slate
+di atas kamar belakang lantai 1; tombol **Denah Lt. 1 / Lt. 2** membuka atap tiap lantai. Berlaku untuk semua unit ARNICA non-Hook; saat ini unit di peta bertipe Garden, jadi
 interior ini adalah denah opsi Pool untuk persil yang sama. Varian Hook belum punya denah, jadi tidak menampilkan tab Interior.
 
 ## Mengedit data

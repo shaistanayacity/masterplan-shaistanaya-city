@@ -258,7 +258,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function goTo(key, instant) {
-    const r = rooms.find((q) => q.key === key) || rooms[0]; scene.traverse((o) => { if (o.name === 'ceil') o.visible = !r.top; }); const [ty, tp] = orient(r.look, r.pos);
+    const r = rooms.find((q) => q.key === key) || rooms[0]; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
     if (onRoom) onRoom(r);
