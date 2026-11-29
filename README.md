@@ -247,6 +247,14 @@ Dapur) dan foto asli unit contoh F5-08 per ruangan (`assets/interior/new-gwen/`,
 Denah dan perabot dibuat dari 14 foto unit contoh; ukuran ruang (5,4 x 9,0 m) adalah perkiraan. Untuk menambah interior tipe
 lain: buat modul baru dengan pola yang sama, lalu daftarkan di `HOUSE_INTERIORS`.
 
+### Interior ARNICA (denah opsi Pool)
+
+`js/interior-arnica-pool.js` dibuat dari denah lantai 1 yang diberikan pemilik data (`assets/interior/arnica-pool/denah.jpg`):
+carport + taman, ruang tamu & makan dengan tangga, kamar mandi, kamar tidur, dapur terbuka dengan teras kayu, dan **kolam renang
+di belakang yang tanpa atap**. Tombol **Tampak Atas** membuka atap sehingga seluruh denah dan kolam terlihat. Lantai 2 belum
+dimodelkan (tangga menembus plafon). Berlaku untuk semua unit ARNICA non-Hook; saat ini unit di peta bertipe Garden, jadi
+interior ini adalah denah opsi Pool untuk persil yang sama. Varian Hook belum punya denah, jadi tidak menampilkan tab Interior.
+
 ## Mengedit data
 
 `js/data.js` adalah file yang di-generate. Untuk mengubah data (status unit,

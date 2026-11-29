@@ -5,33 +5,33 @@ import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 
 const W = 5.4, D = 9.0, HL = 4.8, HB = 2.8, ZB = -4.4;           // lebar, panjang, tinggi ruang tamu, tinggi belakang, batas depan/belakang
-const M = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
-const emi = (c, k = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: .6 });
-const rnd = (() => { let s = 99; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-const rep = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
-function box(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
-function cyl(rt, rb, h, mat, x, y, z, seg = 16) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); return m; }
-function sph(r, mat, x, y, z) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat); m.position.set(x, y, z); return m; }
-function plane(w, h, mat, x, y, z, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; return m; }
+export const M = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
+export const emi = (c, k = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: .6 });
+export const rnd = (() => { let s = 99; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+export const rep = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
+export function box(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
+export function cyl(rt, rb, h, mat, x, y, z, seg = 16) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); return m; }
+export function sph(r, mat, x, y, z) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat); m.position.set(x, y, z); return m; }
+export function plane(w, h, mat, x, y, z, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; return m; }
 
 // ---------- tekstur ----------
 const floorTex = () => rep(canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#efe7d6"; c.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${200 + rnd() * 30},${180 + rnd() * 30},${150 + rnd() * 30},.12)`; c.fillRect(rnd() * w, rnd() * h, 30, 2); } c.strokeStyle = "#cdbfa5"; c.lineWidth = 3; c.strokeRect(0, 0, w, h); }), W / .8, D / .8);
-const wallTex = (a = "#d9dadb") => canvasTex(64, 64, (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); for (let i = 0; i < 80; i++) { c.fillStyle = "rgba(0,0,0,.006)"; c.fillRect(rnd() * w, rnd() * h, 6, 6); } });
+export const wallTex = (a = "#d9dadb") => canvasTex(64, 64, (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); for (let i = 0; i < 80; i++) { c.fillStyle = "rgba(0,0,0,.006)"; c.fillRect(rnd() * w, rnd() * h, 6, 6); } });
 const bathTile = (rx, ry) => rep(canvasTex(128, 256, (c, w, h) => { c.fillStyle = "#efe6d0"; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(150,130,100,${.06 + rnd() * .08})`; c.fillRect(rnd() * w, rnd() * h, 1, 18 + rnd() * 30); } c.strokeStyle = "#d4c8ae"; c.lineWidth = 4; c.strokeRect(0, 0, w, h); }), rx, ry);
-const marbleTex = () => canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#e9e9ee"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7a7e90"; for (let i = 0; i < 14; i++) { c.lineWidth = .8 + rnd() * 2.2; c.beginPath(); let x = rnd() * w, y = 0; c.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rnd() - .5) * 60; y += h / 8; c.lineTo(x, y); } c.stroke(); } });
+export const marbleTex = () => canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#e9e9ee"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7a7e90"; for (let i = 0; i < 14; i++) { c.lineWidth = .8 + rnd() * 2.2; c.beginPath(); let x = rnd() * w, y = 0; c.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rnd() - .5) * 60; y += h / 8; c.lineTo(x, y); } c.stroke(); } });
 const rugTex = () => canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#d6d2cd"; c.fillRect(0, 0, w, h); for (let i = 0; i < 520; i++) { c.fillStyle = `rgba(${20 + rnd() * 70},${20 + rnd() * 70},${24 + rnd() * 70},${.25 + rnd() * .45})`; const l = 6 + rnd() * 26; c.save(); c.translate(rnd() * w, rnd() * h); c.rotate(rnd() * 3); c.fillRect(0, 0, l, 2 + rnd() * 4); c.restore(); } });
 const truckTex = () => canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#f7f1df"; c.fillRect(0, 0, w, h); const cols = ["#d63a2f", "#2f6fd6", "#f2b01c", "#222"]; for (let i = 0; i < 26; i++) { c.fillStyle = cols[i % 4]; const x = rnd() * w, y = rnd() * h; c.fillRect(x, y, 22, 12); c.fillStyle = "#222"; c.beginPath(); c.arc(x + 4, y + 13, 4, 0, 7); c.arc(x + 18, y + 13, 4, 0, 7); c.fill(); } });
-const duvetTex = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#f4f2ee"; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(150,150,150,${.05 + rnd() * .09})`; c.fillRect(rnd() * w, rnd() * h, 22, 1.4); } });
-const woodDoor = () => canvasTex(128, 256, (c, w, h) => { c.fillStyle = "#8a5a36"; c.fillRect(0, 0, w, h); c.strokeStyle = "#2a1a10"; c.lineWidth = 3; for (let y = 0; y < h; y += 42) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let i = 0; i < 90; i++) { c.fillStyle = "rgba(60,30,10,.18)"; c.fillRect(rnd() * w, rnd() * h, 1, 12); } });
+export const duvetTex = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#f4f2ee"; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(150,150,150,${.05 + rnd() * .09})`; c.fillRect(rnd() * w, rnd() * h, 22, 1.4); } });
+export const woodDoor = () => canvasTex(128, 256, (c, w, h) => { c.fillStyle = "#8a5a36"; c.fillRect(0, 0, w, h); c.strokeStyle = "#2a1a10"; c.lineWidth = 3; for (let y = 0; y < h; y += 42) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let i = 0; i < 90; i++) { c.fillStyle = "rgba(60,30,10,.18)"; c.fillRect(rnd() * w, rnd() * h, 1, 12); } });
 
 // ---------- komponen ----------
-function curtain(g, x, y, z, w, h, ry = 0) {                                    // tirai voil putih berlipat
+export function curtain(g, x, y, z, w, h, ry = 0) {                                    // tirai voil putih berlipat
   const grp = new THREE.Group(); const m = M(0xf6f6f6, 1, { transparent: true, opacity: .8, side: THREE.DoubleSide });
   for (let i = 0; i < Math.round(w / .12); i++) grp.add(plane(.1, h, m, -w / 2 + i * .12 + .06, 0, ((i % 2) - .5) * .05));
   grp.add(cyl(.018, .018, w + .2, M(0x2a2420), 0, h / 2 + .06, 0.03)).children[grp.children.length - 1].rotation.z = Math.PI / 2;
   grp.position.set(x, y + h / 2, z); grp.rotation.y = ry; g.add(grp);
 }
-function windowDaylight(g, w, h, x, y, z, ry, frame = 0x1d1e22, grid = [2, 3]) {  // jendela berbingkai gelap dengan cahaya terang di luar
+export function windowDaylight(g, w, h, x, y, z, ry, frame = 0x1d1e22, grid = [2, 3]) {  // jendela berbingkai gelap dengan cahaya terang di luar
   const grp = new THREE.Group();
   grp.add(plane(w, h, emi(0xf4f9ff, 1.3), 0, 0, -.02)); grp.add(plane(w, h, emi(0xf4f9ff, 1.3), 0, 0, -.02, Math.PI));
   grp.add(box(w + .12, .06, .08, M(frame), 0, h / 2, 0)); grp.add(box(w + .12, .06, .08, M(frame), 0, -h / 2, 0)); grp.add(box(.06, h, .08, M(frame), -w / 2, 0, 0)); grp.add(box(.06, h, .08, M(frame), w / 2, 0, 0));
@@ -39,29 +39,29 @@ function windowDaylight(g, w, h, x, y, z, ry, frame = 0x1d1e22, grid = [2, 3]) {
   for (let j = 1; j < grid[1]; j++) grp.add(box(w, .03, .05, M(frame), 0, -h / 2 + h * j / grid[1], 0));
   grp.position.set(x, y + h / 2, z); grp.rotation.y = ry; g.add(grp);
 }
-function doorFrame(g, x, z, axis, w = .9, h = 2.1, leafAngle = 0, leaf = 0x2b2430) {  // axis 'x' = dinding sejajar sumbu x (bukaan di arah z)
+export function doorFrame(g, x, z, axis, w = .9, h = 2.1, leafAngle = 0, leaf = 0x2b2430) {  // axis 'x' = dinding sejajar sumbu x (bukaan di arah z)
   const grp = new THREE.Group(); const fm = M(0x16171a, .6);
   grp.add(box(.07, h, .2, fm, -w / 2, h / 2, 0)); grp.add(box(.07, h, .2, fm, w / 2, h / 2, 0)); grp.add(box(w + .14, .07, .2, fm, 0, h, 0));
   if (leafAngle) { const l = new THREE.Group(); l.add(box(w - .02, h - .02, .04, M(leaf, .5), (w - .02) / 2, h / 2, 0)); l.add(box(.12, .03, .05, M(0xb9bcc2, .3, { metalness: .8 }), w - .15, 1.0, .05)); l.position.set(-w / 2, 0, 0); l.rotation.y = leafAngle; grp.add(l); }
   grp.position.set(x, 0, z); if (axis === "z") grp.rotation.y = Math.PI / 2; g.add(grp);
 }
-function wallWithOpenings(g, mat, axis, fixed, from, to, h, openings, y0 = 0, thick = .12) {  // dinding dengan bukaan [[a,b,tinggiAtas,tinggiBawah]]
+export function wallWithOpenings(g, mat, axis, fixed, from, to, h, openings, y0 = 0, thick = .12) {  // dinding dengan bukaan [[a,b,tinggiAtas,tinggiBawah]]
   const lo = Math.min(from, to), hi = Math.max(from, to);
   const ops = openings.map(([a, b, top, bot = 0]) => [Math.min(a, b), Math.max(a, b), top, bot]).sort((p, q) => p[0] - q[0]); let cur = lo;
   const put = (a, b, y1, y2) => { const len = b - a, c = (a + b) / 2, hh = y2 - y1; if (len < .01 || hh < .01) return; g.add(axis === "x" ? box(len, hh, thick, mat, c, y1 + hh / 2, fixed) : box(thick, hh, len, mat, fixed, y1 + hh / 2, c)); };
   ops.forEach(([a, b, top, bot]) => { put(cur, a, y0, h); if (top < h) put(a, b, top, h); if (bot > y0) put(a, b, y0, bot); cur = b; });
   put(cur, hi, y0, h);
 }
-function downlight(g, x, y, z, k = 1) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .02, 16), emi(0xfff1c8, 2)); d.position.set(x, y - .01, z); g.add(d); }
-function plant(g, x, z, h = 1.0, col = 0x3f7a35, pot = 0xc9a24a) { const p = new THREE.Group(); p.add(cyl(.12, .09, .22, M(pot, .3, { metalness: .6 }), 0, .11, 0)); for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.ConeGeometry(.05, h * .7, 5), M(col, 1)); const a = i * .7; l.position.set(Math.cos(a) * .07, .22 + h * .35, Math.sin(a) * .07); l.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); p.add(l); } p.position.set(x, 0, z); g.add(p); }
-function orchid(g, x, y, z) { g.add(cyl(.05, .04, .1, M(0xffffff), x, y + .05, z)); for (let i = 0; i < 4; i++) g.add(sph(.045, M(i % 2 ? 0xf2f2f2 : 0xe9e4ee), x + (i - 1.5) * .05, y + .2 + (i % 2) * .08, z)); g.add(cyl(.006, .006, .22, M(0x3f7a35), x, y + .16, z)); }
-function framedArt(g, w, h, x, y, z, ry, kind = "flower") {
+export function downlight(g, x, y, z, k = 1) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .02, 16), emi(0xfff1c8, 2)); d.position.set(x, y - .01, z); g.add(d); }
+export function plant(g, x, z, h = 1.0, col = 0x3f7a35, pot = 0xc9a24a) { const p = new THREE.Group(); p.add(cyl(.12, .09, .22, M(pot, .3, { metalness: .6 }), 0, .11, 0)); for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.ConeGeometry(.05, h * .7, 5), M(col, 1)); const a = i * .7; l.position.set(Math.cos(a) * .07, .22 + h * .35, Math.sin(a) * .07); l.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); p.add(l); } p.position.set(x, 0, z); g.add(p); }
+export function orchid(g, x, y, z) { g.add(cyl(.05, .04, .1, M(0xffffff), x, y + .05, z)); for (let i = 0; i < 4; i++) g.add(sph(.045, M(i % 2 ? 0xf2f2f2 : 0xe9e4ee), x + (i - 1.5) * .05, y + .2 + (i % 2) * .08, z)); g.add(cyl(.006, .006, .22, M(0x3f7a35), x, y + .16, z)); }
+export function framedArt(g, w, h, x, y, z, ry, kind = "flower") {
   const t = canvasTex(128, 128 * h / w, (c, ww, hh) => { c.fillStyle = kind === "tree" ? "#d8cfc2" : "#cfd0cc"; c.fillRect(0, 0, ww, hh); if (kind === "flower") { c.fillStyle = "#f4f1ea"; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(ww * (.3 + i * .12), hh * (.45 + (i % 2) * .1), 12 + i * 3, 0, 7); c.fill(); } c.strokeStyle = "#6b6a58"; c.lineWidth = 2; c.beginPath(); c.moveTo(ww * .4, hh * .5); c.lineTo(ww * .35, hh * .95); c.stroke(); } else { c.strokeStyle = "#4a3e36"; c.lineWidth = 3; c.beginPath(); c.moveTo(ww * .5, hh); c.quadraticCurveTo(ww * .4, hh * .5, ww * .7, hh * .1); c.stroke(); c.fillStyle = "#f6efe8"; for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(ww * (.4 + rnd() * .4), hh * (.1 + rnd() * .5), 4, 0, 7); c.fill(); } } });
   const grp = new THREE.Group(); grp.add(box(w + .06, h + .06, .03, M(0xb89455, .4, { metalness: .5 }), 0, 0, 0)); grp.add(plane(w, h, new THREE.MeshStandardMaterial({ map: t, roughness: .9 }), 0, 0, .02));
   grp.position.set(x, y, z); grp.rotation.y = ry; g.add(grp);
 }
-function ac(g, x, y, z, ry) { const grp = new THREE.Group(); grp.add(box(.9, .27, .2, M(0xf6f6f6, .4), 0, 0, 0)); grp.add(box(.84, .05, .21, M(0xe6e6e8, .4), 0, -.08, .01)); grp.add(box(.1, .015, .21, emi(0x7fb4ff, .8), .32, .06, .01)); grp.position.set(x, y, z); grp.rotation.y = ry; g.add(grp); }
-function skirting(g, len, x, z, ry, h = .09) { const b = box(len, h, .02, M(0xb9a98c, .7), 0, h / 2, 0); const gp = new THREE.Group(); gp.add(b); gp.position.set(x, 0, z); gp.rotation.y = ry; g.add(gp); }
+export function ac(g, x, y, z, ry) { const grp = new THREE.Group(); grp.add(box(.9, .27, .2, M(0xf6f6f6, .4), 0, 0, 0)); grp.add(box(.84, .05, .21, M(0xe6e6e8, .4), 0, -.08, .01)); grp.add(box(.1, .015, .21, emi(0x7fb4ff, .8), .32, .06, .01)); grp.position.set(x, y, z); grp.rotation.y = ry; g.add(grp); }
+export function skirting(g, len, x, z, ry, h = .09) { const b = box(len, h, .02, M(0xb9a98c, .7), 0, h / 2, 0); const gp = new THREE.Group(); gp.add(b); gp.position.set(x, 0, z); gp.rotation.y = ry; g.add(gp); }
 
 // ---------- ruang tamu & makan ----------
 function livingDining(g, mats) {
@@ -247,8 +247,9 @@ export const ROOMS = [
 ];
 
 // ---------- penampil: geser untuk melihat sekeliling, roda/cubit untuk zoom, tombol pindah ruangan ----------
-export function mountInterior(el, onRoom) {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9eaec); scene.add(build()); el.__scene = scene;
+export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS); }
+export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); scene.add(buildFn()); el.__scene = scene;
   const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
   const cam = new THREE.PerspectiveCamera(72, 1, .05, 60);
@@ -257,7 +258,7 @@ export function mountInterior(el, onRoom) {
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function goTo(key, instant) {
-    const r = ROOMS.find((q) => q.key === key) || ROOMS[0]; const [ty, tp] = orient(r.look, r.pos);
+    const r = rooms.find((q) => q.key === key) || rooms[0]; scene.traverse((o) => { if (o.name === 'ceil') o.visible = !r.top; }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
     if (onRoom) onRoom(r);
@@ -274,6 +275,6 @@ export function mountInterior(el, onRoom) {
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) tw = null; }
     renderer.render(scene, cam); };
-  goTo("tamu", true); loop(last);
+  goTo(rooms[0].key, true); loop(last);
   return { goTo, dispose() { cancelAnimationFrame(raf); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
