@@ -176,7 +176,7 @@ function floor2(up) {
   const slab = (x0, x1, z0, z1, mat = ftile) => { const w = x1 - x0, d = z1 - z0; up.add(box(w, .25, d, M(0xe8e8e4, .9), (x0 + x1) / 2, H + .125, (z0 + z1) / 2)); const t = plane(w, d, mat, (x0 + x1) / 2, Y2 + .004, (z0 + z1) / 2); t.rotation.x = -Math.PI / 2; up.add(t); };
   slab(2.95, 5.9, -10.5, -4.3); slab(1.0, 2.95, -9.0, -4.3); slab(.15, 1.0, -8.95, -7.54);
   slab(1.0, 2.9, -5.8, -4.3, matTex(tileTex("#a9acb0", "#9a9da1", "#8a8d91", 6, 3), .35));                                  // lantai kamar mandi
-  slab(2.9, 5.98, -4.3, -3.74, gtile); up.add(box(3.08, .06, .06, M(0x1a1a1e, .4), 4.44, Y2 + 1.0, -3.74)); for (let i = 0; i <= 15; i++) up.add(box(.04, .95, .04, M(0xcfd2d6, .2, { metalness: .8 }), 2.92 + i * (3.04 / 15), Y2 + .5, -3.76));    // balkon
+  slab(2.9, 5.98, -4.3, -3.74, gtile); 
   // dinding
   const dop = (a, b) => [a, b, Y2 + 2.1, 0];
   wallWithOpenings(up, wall, "z", 2.95, -10.5, -4.3, YC, [dop(-8.89, -7.85), dop(-7.66, -6.8)], Y2, .14);                      // dinding barat kamar (pintu A & B)
@@ -225,37 +225,40 @@ function floor2(up) {
 
 // ---------- fasad depan: disamakan dengan foto utama Arnica (papan kayu gelap bawah, panel putih-biru atas, pelana kayu vertikal, balkon abu gelap) ----------
 function frontFacade(g) {
-  const plankT = () => rep(canvasTex(128, 128, (c, w, h) => { for (let y = 0, i = 0; y < h; y += 16, i++) { c.fillStyle = i % 2 ? "#4b3d35" : "#5b4a40"; c.fillRect(0, y, w, 15); c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, y + 15, w, 1); } for (let i = 0; i < 120; i++) { c.fillStyle = "rgba(30,20,12,.25)"; c.fillRect(rnd() * w, rnd() * h, 10 + rnd() * 20, 1); } }), 1, 1);
-  const panelT = () => canvasTex(256, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#eef1fa"); gr.addColorStop(1, "#d6dbee"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.strokeStyle = "#a9afc6"; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, h - 2); c.beginPath(); c.moveTo(w * .5, 0); c.lineTo(w * .5, h); c.stroke(); });
-  const vWood = () => rep(canvasTex(128, 128, (c, w, h) => { for (let x = 0; x < w; x += 10) { c.fillStyle = (x / 10) % 2 ? "#3c322c" : "#4b3f37"; c.fillRect(x, 0, 9, h); c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(x + 9, 0, 1, h); } }), 1, 1);
+  const plankT = () => rep(canvasTex(128, 128, (c, w, h) => { for (let y = 0, i = 0; y < h; y += 16, i++) { c.fillStyle = i % 2 ? "#6a5545" : "#5d4a3c"; c.fillRect(0, y, w, 15); c.fillStyle = "rgba(40,28,20,.5)"; c.fillRect(0, y + 15, w, 1); } for (let i = 0; i < 80; i++) { c.fillStyle = "rgba(30,20,12,.15)"; c.fillRect(rnd() * w, rnd() * h, 10 + rnd() * 20, 1); } }), 1, 1);
+  const panelT = () => canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#e1e1dd"; c.fillRect(0, 0, w, h); c.strokeStyle = "#b5b6b8"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(w * .35, 0); c.lineTo(w * .35, h * .55); c.moveTo(0, h * .55); c.lineTo(w * .62, h * .55); c.stroke(); });
+  const vWood = () => rep(canvasTex(128, 128, (c, w, h) => { for (let x = 0; x < w; x += 12) { c.fillStyle = (x / 12) % 2 ? "#5a4636" : "#6b5543"; c.fillRect(x, 0, 11, h); c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x + 11, 0, 1, h); } }), 1, 1);
   const seg = (tex, x0, x1, y0, y1, z, rx, ry) => { const w = x1 - x0, h = y1 - y0; if (w < .02 || h < .02) return; const t = tex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / rx, h / ry); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .75 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); g.add(m); };
   const pl = plankT(), pn = panelT(), vw = vWood();
-  const zL = ZF + .09, zU = -4.2, X1 = WX + .1;
-  // lantai bawah: papan kayu gelap mengelilingi jendela dan pintu
-  seg(pl, 0, 1.6, 0, H, zL, 1.3, .9); seg(pl, 1.6, 2.9, 0, .9, zL, 1.3, .9); seg(pl, 1.6, 2.9, 2.3, H, zL, 1.3, .9); seg(pl, 2.9, 4.7, 0, H, zL, 1.3, .9); seg(pl, 4.7, 5.6, 2.15, H, zL, 1.3, .9); seg(pl, 5.6, X1, 0, H, zL, 1.3, .9);
-  g.add(box(1.3, .08, .06, M(0x2a2c32, .5), 2.25, .9, zL + .02, false)); g.add(box(1.3, .08, .06, M(0x2a2c32, .5), 2.25, 2.3, zL + .02, false));       // bingkai gelap jendela bawah
-  // kanopi pintu + tiang pintu kayu
-  g.add(box(1.4, .1, .85, M(0x6a6d76, .6), 5.15, 2.28, ZF + .45)); g.add(box(.08, 2.25, .08, M(0x6a6d76, .6), 4.55, 1.12, ZF + .8)); g.add(box(.08, 2.25, .08, M(0x6a6d76, .6), 5.75, 1.12, ZF + .8));
-  // pilaster abu di kedua sisi + lis lantai
-  [-.02, W + .02].forEach((x) => g.add(box(.26, 6.6, .7, M(0x8b8e98, .8), x, 3.3, -4.65)));
-  g.add(box(W + .2, .22, .12, M(0x6a6d76, .7), W / 2, H + .12, zL + .03, false));
-  // lantai atas: panel putih-biru berbingkai abu, lubang pintu balkon
+  const zL = ZF + .09, zU = -4.2, X1 = WX + .1, grey = M(0x4e4f53, .7), dgrey = M(0x45464a, .7);
+  // ---- lantai bawah: papan kayu, pintu oranye berbingkai krem, jendela bersinar ----
+  seg(pl, 0, 1.6, 0, H, zL, 1.3, 1.0); seg(pl, 1.6, 2.9, 0, .9, zL, 1.3, 1.0); seg(pl, 1.6, 2.9, 2.3, H, zL, 1.3, 1.0); seg(pl, 2.9, 4.55, 0, H, zL, 1.3, 1.0); seg(pl, 4.55, 5.75, 2.2, H, zL, 1.3, 1.0); seg(pl, 5.75, X1, 0, H, zL, 1.3, 1.0);
+  const winG = canvasTex(128, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#ffe9b8"); gr.addColorStop(1, "#ffd48a"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,255,255,.65)"; c.fillRect(w * .12, h * .12, w * .2, h * .6); c.fillRect(w * .68, h * .12, w * .2, h * .6); c.strokeStyle = "#8a6a3a"; c.lineWidth = 3; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); });
+  g.add(plane(1.3, 1.4, new THREE.MeshStandardMaterial({ map: winG, emissive: 0xffffff, emissiveMap: winG, emissiveIntensity: .5 }), 2.25, 1.6, zL + .01)); g.add(box(1.36, .05, .05, M(0x2a2420, .5), 2.25, .9, zL + .02, false)); g.add(box(1.36, .05, .05, M(0x2a2420, .5), 2.25, 2.3, zL + .02, false));
+  g.add(box(1.2, 2.2, .04, M(0xc9a87c, .7), 5.15, 1.1, zL + .01));                                                            // bingkai krem
+  const doorT = canvasTex(64, 128, (c, w, h) => { c.fillStyle = "#d98a4e"; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { c.fillStyle = "rgba(120,60,20,.25)"; c.fillRect(x, 0, 1, h); } });
+  g.add(plane(.82, 2.1, new THREE.MeshStandardMaterial({ map: doorT, roughness: .6 }), 5.15, 1.05, zL + .035)); g.add(box(.96, .07, .1, M(0x46464a, .5), 5.15, 2.25, zL + .06, false));
+  // ---- pilaster putih dengan alas abu gelap + jendela kecil bersinar di lantai atas ----
+  [[-.1, 0], [W + .1, 1]].forEach(([x]) => { g.add(box(.3, 6.8, .75, M(0xd7d8d4, .8), x, 3.4, -4.65)); g.add(box(.34, .6, .8, dgrey, x, .3, -4.65)); });
+  g.add(box(W + .2, .2, .1, dgrey, W / 2, H + .1, zL + .04, false));
+  // ---- lantai atas: panel abu muda berbingkai abu gelap ----
   const yT = Y2 + HU;
-  seg(pn, 0, 3.15, Y2, yT, zU, 1.5, 1.5); seg(pn, 3.15, 5.75, Y2 + 2.3, yT, zU, 1.5, 1.5); seg(pn, 5.75, X1, Y2, yT, zU, 1.5, 1.5);
-  [[0, 3.15], [3.15, 5.75]].forEach(([a, b]) => g.add(box(b - a, .06, .06, M(0x8b8e98, .6), (a + b) / 2, yT, zU + .03, false)));
-  g.add(box(.08, yT - Y2, .08, M(0x8b8e98, .6), 3.15, (Y2 + yT) / 2, zU + .03, false));
-  // pelana kayu vertikal gelap dengan bingkai abu
+  seg(pn, 0, 3.15, Y2, yT, zU, 1.6, 1.6); seg(pn, 3.15, 5.75, Y2 + 2.3, yT, zU, 1.6, 1.6); seg(pn, 5.75, X1, Y2, yT, zU, 1.6, 1.6);
+  const fr = (x0, y0, x1, y1, t = .12) => { g.add(box(Math.abs(x1 - x0) + .0, t, .08, grey, (x0 + x1) / 2, y0, zU + .04, false)); };
+  g.add(box(.14, yT - Y2 + .05, .08, grey, .04, (Y2 + yT) / 2, zU + .04, false)); g.add(box(.14, yT - Y2 + .05, .08, grey, W - .04, (Y2 + yT) / 2, zU + .04, false)); g.add(box(W, .12, .08, grey, W / 2, yT + .02, zU + .04, false));
+  // ---- pelana kayu vertikal dengan bingkai abu tebal ----
   const gb = new THREE.Shape(); [[0, yT], [W, yT], [W / 2, yT + 1.8]].forEach(([a, b], i) => i ? gb.lineTo(a, b) : gb.moveTo(a, b));
-  const gbm = new THREE.Mesh(new THREE.ShapeGeometry(gb), new THREE.MeshStandardMaterial({ map: (() => { const t = vw.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 2); return t; })(), roughness: .8 })); gbm.position.set(0, 0, zU + .05); g.add(gbm);
-  const edge = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), e = box(l, .1, .1, M(0x8b8e98, .6), (x0 + x1) / 2, (y0 + y1) / 2, zU + .05, false); e.rotation.z = Math.atan2(y1 - y0, x1 - x0); g.add(e); };
-  edge(0, yT, W / 2, yT + 1.8); edge(W / 2, yT + 1.8, W, yT); [zU + .05].forEach(() => {});
-  // pintu kaca balkon: kaca hangat bersinar, kisi gelap
-  g.add(plane(2.5, 2.2, glowM(0xe9b872, .55), 4.45, Y2 + 1.1, zU + .01)); [3.15, 3.78, 4.45, 5.12, 5.75].forEach((x) => g.add(box(.05, 2.25, .06, M(0x16161a, .4), x, Y2 + 1.12, zU + .04, false)));
-  g.add(box(2.6, .06, .06, M(0x16161a, .4), 4.45, Y2 + 2.25, zU + .04, false)); g.add(box(2.6, .06, .06, M(0x16161a, .4), 4.45, Y2 + .03, zU + .04, false));
-  [[3.5, 3.95], [4.95, 5.4]].forEach(([a, b]) => g.add(plane(b - a, 1.5, glowM(0xf6dcae, .35), (a + b) / 2, Y2 + 1.0, zU + .015)));
-  // balkon abu gelap berpagar vertikal (menimpa slab lama) + kanopi di atas pintu
-  g.add(box(3.15, .32, 1.05, M(0x4a4d56, .7), 4.5, Y2 - .1, -3.79)); g.add(box(3.2, .06, 1.1, M(0x3c3e46, .7), 4.5, Y2 - .27, -3.79));
-  g.add(box(2.75, .12, .75, M(0x5a5d66, .7), 4.45, Y2 + 2.36, -4.1));
+  const gbm = new THREE.Mesh(new THREE.ShapeGeometry(gb), new THREE.MeshStandardMaterial({ map: (() => { const t = vw.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 2); return t; })(), roughness: .8 })); gbm.position.set(0, 0, zU + .05); g.add(gbm);
+  const edge = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), e = box(l, .16, .1, grey, (x0 + x1) / 2, (y0 + y1) / 2, zU + .06, false); e.rotation.z = Math.atan2(y1 - y0, x1 - x0); g.add(e); };
+  edge(0, yT, W / 2, yT + 1.8); edge(W / 2, yT + 1.8, W, yT);
+  // ---- dinding kaca peach lebar: gradasi hangat, persegi terang, kisi tipis; kanopi gelap di atasnya ----
+  const glT = canvasTex(256, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fbdcae"); gr.addColorStop(1, "#f0b76e"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,240,215,.7)"; [[.06, .22, .12, .1], [.3, .3, .1, .12], [.5, .16, .14, .1], [.72, .26, .12, .12], [.84, .52, .1, .1], [.14, .56, .12, .1]].forEach(([x, y, a, b]) => c.fillRect(w * x, h * y, w * a, h * b)); });
+  g.add(plane(2.6, 2.3, new THREE.MeshStandardMaterial({ map: glT, emissive: 0xffffff, emissiveMap: glT, emissiveIntensity: .55 }), 4.45, Y2 + 1.15, zU + .01));
+  [3.15, 3.8, 4.45, 5.1, 5.75].forEach((x) => g.add(box(.04, 2.3, .05, M(0x2a2a2e, .4), x, Y2 + 1.15, zU + .04, false))); g.add(box(2.7, .05, .05, M(0x2a2a2e, .4), 4.45, Y2 + 2.3, zU + .04, false));
+  g.add(box(2.85, .22, .22, grey, 4.45, Y2 + 2.42, zU + .1, false));
+  // ---- balkon: slab abu gelap tebal + pagar vertikal rapat ----
+  g.add(box(3.25, .34, 1.1, grey, 4.45, Y2 - .1, -3.8)); g.add(box(3.25, .08, 1.12, M(0x3c3d41, .7), 4.45, Y2 + .08, -3.8, false));
+  for (let i = 0; i <= 30; i++) g.add(box(.025, .98, .025, M(0x16161a, .4), 2.88 + i * .1, Y2 + .55, -3.3, false)); g.add(box(3.1, .05, .05, M(0x16161a, .4), 4.45, Y2 + 1.04, -3.3, false)); g.add(box(3.1, .04, .04, M(0x16161a, .4), 4.45, Y2 + .2, -3.3, false));
 }
 
 export function build() {
