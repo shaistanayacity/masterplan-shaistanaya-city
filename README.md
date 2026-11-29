@@ -251,7 +251,9 @@ lain: buat modul baru dengan pola yang sama, lalu daftarkan di `HOUSE_INTERIORS`
 
 Foto asli unit contoh (kamar 1 dan 2 lantai 2, kolam, dapur) ada di `assets/interior/arnica-pool/` dan muncul di pojok kanan atas pada
 ruangan yang bersangkutan. Model disamakan dengan foto: lemari walnut berlaci putih, dinding lamel krem, kepala ranjang kain abu,
-kolam bermozaik biru dengan tangga stainless dan dek kayu, serta dapur berlemari walnut dengan backsplash marmer.
+kolam bermozaik biru dengan tangga stainless dan dek kayu, serta dapur berlemari walnut dengan backsplash marmer. Ruang tamu dan
+makan juga mengikuti foto: sofa hijau-abu, meja makan bundar hitam, lemari di bawah tangga (dispenser + microwave), dinding TV kayu
+terang dengan lamel walnut, rak marmer berlampu, dan lampu gantung cincin emas; kamar lantai 1 berkasur single berkepala biru tua.
 
 `js/interior-arnica-pool.js` dibuat dari denah lantai 1 yang diberikan pemilik data (`assets/interior/arnica-pool/denah.jpg`):
 carport + taman, ruang tamu & makan dengan tangga, kamar mandi, kamar tidur, dapur terbuka dengan teras kayu, dan **kolam renang
