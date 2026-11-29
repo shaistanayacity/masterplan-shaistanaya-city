@@ -45,7 +45,7 @@ window.HOUSE_INTERIORS = {
   "NEW GWEN": { module: "newgwen", photos: "assets/interior/new-gwen/", source: "Foto unit contoh F5-08" },
   // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap). Berlaku untuk semua unit ARNICA non-Hook;
   // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
-  "ARNICA": { module: "arnica-pool", photos: "assets/interior/arnica-pool/", plans: { 1: "assets/interior/arnica-pool/denah.jpg", 2: "assets/interior/arnica-pool/denah-lt2.jpg" }, source: "Denah opsi Pool" },
+  "ARNICA": { module: "arnica-pool", photos: "assets/interior/arnica-pool/", plans: { 1: "assets/interior/arnica-pool/denah.jpg", 2: "assets/interior/arnica-pool/denah-lt2.jpg" }, source: "Foto unit contoh Arnica Pool" },
   "ARNICA GARDEN (HOOK)": null,
   "ARNICA POOL (HOOK)": null,
   "ARNICA (E8)": null,

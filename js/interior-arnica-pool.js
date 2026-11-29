@@ -14,7 +14,11 @@ const grassTex = (rx, ry) => rep(canvasTex(128, 128, (c, w, h) => { c.fillStyle 
 const woodSlats = (rx, ry) => rep(canvasTex(128, 128, (c, w, h) => { for (let x = 0; x < w; x += 16) { c.fillStyle = (x / 16) % 2 ? "#c98e5e" : "#d9a06c"; c.fillRect(x, 0, 15, h); } for (let i = 0; i < 90; i++) { c.fillStyle = "rgba(110,60,25,.22)"; c.fillRect(rnd() * w, rnd() * h, 1, 14); } }), rx, ry);
 const woodTex = () => canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#c98e5e"; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = "rgba(110,60,25,.2)"; c.fillRect(rnd() * w, rnd() * h, 14, 1); } });
 const rugTex = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#2c3a7a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 140; i++) { c.fillStyle = ["#6b4f9a", "#e3c35a", "#8aa0d6", "#7a2f5a"][i % 4]; c.fillRect(rnd() * w, rnd() * h, 14, 6); } c.strokeStyle = "#e3c35a"; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); });
-const poolTile = () => rep(canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#6fa8c4"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8cc0d8"; c.lineWidth = 2; c.strokeRect(0, 0, w, h); }), 12, 6);
+const poolTile = () => rep(canvasTex(128, 128, (c, w, h) => { for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { const t = rnd(); c.fillStyle = t < .3 ? "#2a62b8" : t < .6 ? "#3a7fd0" : t < .85 ? "#2f6fc4" : "#5aa0e0"; c.fillRect(x, y, 7, 7); } }), 10, 5);
+const deckTiles = (rx, ry) => rep(canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#b8703c"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { c.fillStyle = (y / 4) % 2 ? "#c47c45" : "#ad6733"; c.fillRect(0, y, w, 2); } c.strokeStyle = "#5a3a22"; c.lineWidth = 3; c.strokeRect(0, 0, w, h); }), rx, ry);
+const walnutTex = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#4a3326"; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(${20 + rnd() * 40},${12 + rnd() * 25},${6 + rnd() * 18},.35)`; c.fillRect(rnd() * w, rnd() * h, 1.5, 10 + rnd() * 30); } });
+const marbleSplash = () => canvasTex(256, 128, (c, w, h) => { c.fillStyle = "#e6e7e8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#9a9da2"; for (let i = 0; i < 12; i++) { c.lineWidth = .6 + rnd() * 2.4; c.beginPath(); let x = 0, y = rnd() * h; c.moveTo(x, y); for (let k = 0; k < 8; k++) { x += w / 8; y += (rnd() - .5) * 40; c.lineTo(x, y); } c.stroke(); } });
+const walnutM = (rx = 1, ry = 1) => matTex(rep(walnutTex(), rx, ry), .55);
 const woodM = (c = 0xc98e5e) => M(c, .6);
 const cushion = (c = 0xf0dcc0) => M(c, 1);
 
@@ -66,11 +70,19 @@ function bathroom(g) {
 function kitchen(g) {
   const kx0 = 3.1, kx1 = 5.85, kz0 = ZM, kz1 = -10.5; const ft = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .5);
   const fl = plane(kx1 - kx0, kz0 - kz1, ft, (kx0 + kx1) / 2, .01, (kz0 + kz1) / 2); fl.rotation.x = -Math.PI / 2; g.add(fl);
-  const [cx, cz] = px(740, 690); g.add(box(.6, .86, 1.5, M(0x2c2f36, .4), WX - .35, .43, cz)); g.add(box(.64, .05, 1.54, M(0xeef0f2, .3), WX - .35, .88, cz)); g.add(box(.45, .02, .45, M(0xc9ccd0, .25, { metalness: .8 }), WX - .35, .905, cz - .45)); g.add(cyl(.015, .015, .26, M(0xcfd2d6, .2, { metalness: .9 }), WX - .5, 1.03, cz - .45));
-  [0, .35].forEach((d) => { g.add(cyl(.1, .1, .02, M(0x1a1a1e, .4), WX - .35, .91, cz + .3 + d)); g.add(cyl(.05, .05, .02, M(0x3a3a3e, .4), WX - .35, .92, cz + .3 + d)); });
-  g.add(box(.35, .6, 1.3, M(0xeef0f2, .3), WX - .18, 1.75, cz)); g.add(box(.02, .6, .02, M(0xcfd0d4), WX - .35, 1.75, cz));
+  const [cx, cz] = px(740, 690);
+  const kg = new THREE.Group(); kg.position.set(WX - .35, 0, cz); kg.rotation.y = -Math.PI / 2;                        // lokal +z = menghadap ke barat; lokal +x = ke selatan
+  const wal = walnutM(2, 1), white = M(0xf4f5f6, .25), steel = M(0xcfd2d6, .2, { metalness: .9 });
+  kg.add(box(1.5, .84, .6, wal, 0, .42, 0)); [-.37, .37].forEach((x) => { kg.add(box(.72, .78, .02, walnutM(1, 1), x, .43, .31)); kg.add(box(.02, .78, .03, M(0x2a1c12, .6), x + (x < 0 ? .36 : -.36), .43, .32)); });
+  kg.add(box(1.52, .05, .62, white, 0, .865, 0)); kg.add(box(1.5, .75, .02, new THREE.MeshStandardMaterial({ map: marbleSplash(), roughness: .3 }), 0, 1.0 + .55 * 0 + .38, -.29));
+  kg.add(box(.5, .015, .4, steel, -.42, .895, .02)); kg.add(cyl(.015, .015, .3, M(0x16161a, .4), -.42, 1.04, -.22)); const sp = box(.16, .02, .05, M(0x16161a, .4), -.42, 1.19, -.12); kg.add(sp);   // keran hitam melengkung
+  kg.add(box(.5, .015, .4, M(0x16161a, .3), .4, .895, .02)); [-.1, .1].forEach((d) => kg.add(cyl(.05, .05, .02, M(0x3a3a3e, .4), .4 + d, .91, .05))); kg.add(cyl(.12, .12, .13, M(0xf4f2ec, .3), .42, .98, .05)); kg.add(box(.05, .03, .03, M(0xc9a24a, .4, { metalness: .8 }), .32, 1.04, .05)); kg.add(box(.05, .03, .03, M(0xc9a24a, .4, { metalness: .8 }), .52, 1.04, .05));
+  kg.add(box(.72, .12, .42, M(0x16161a, .3), .42, 1.62, -.07)); kg.add(box(.6, .02, .3, M(0x2a2a2e, .5), .42, 1.55, -.07));                                    // cerobong hitam
+  kg.add(box(1.52, .02, .22, wal, 0, 1.34, -.19)); [-.2, .1, .3].forEach((x, i) => kg.add(cyl(.05, .05, .1, M([0xc98f6a, 0xe9e2d4, 0xd9a893][i], .6), x - .15 + i * .05, 1.4, -.19)));    // rak dengan toples
+  kg.add(box(1.52, .6, .34, wal, 0, 2.0, -.13)); for (let i = 1; i < 4; i++) kg.add(box(.02, .58, .02, M(0x2a1c12, .6), -.76 + i * .38, 2.0, .045));                                    // lemari atas
+  g.add(kg); plant(g, WX - .6, cz - .95, 1.4, 0x3f9a3a, 0x1a1a1e);
   // teras kayu di belakang dapur (di dalam dinding rumah)
-  const dk = plane(kx1 - kx0, kz1 - (-11.8), matTex(woodSlats(6, 2), .6), (kx0 + kx1) / 2, .012, (kz1 - 11.8) / 2); dk.rotation.x = -Math.PI / 2; g.add(dk);
+  const dk = plane(kx1 - kx0, kz1 - (-11.8), matTex(deckTiles(9, 3), .6), (kx0 + kx1) / 2, .012, (kz1 - 11.8) / 2); dk.rotation.x = -Math.PI / 2; g.add(dk);
   g.add(box(.6, .45, .6, woodM(0xb97a4a), 4.8, .225, -11.05)); plant(g, 3.5, -11.1, 1.1, 0x4f8a3a); downlight(g, 4.4, H, -9.8); downlight(g, 4.4, H, -11.0);
 }
 function carportGarden(g) {
@@ -85,29 +97,49 @@ function carportGarden(g) {
 }
 function pool(g) {
   const px0 = .36, px1 = 5.65, pz0 = -11.8, pz1 = -14.65, d = 1.4;
-  const dmat = matTex(tileTex("#d4d5d7", "#c2c3c6", "#a8a9ac", 10, 6), .8);
+  const dmat = matTex(deckTiles(12, 6), .6);
   // dek di sekeliling kolam
   g.add(box(W, .1, Math.abs(pz0 - ZB), dmat, W / 2, -.05, (ZB + pz0) / 2)); g.add(box(W, .1, pz1 - ZE, dmat, W / 2, -.05, (pz1 + ZE) / 2)); g.add(box(px0, .1, pz0 - pz1, dmat, px0 / 2, -.05, (pz0 + pz1) / 2)); g.add(box(W - px1, .1, pz0 - pz1, dmat, (px1 + W) / 2, -.05, (pz0 + pz1) / 2));
   const tl = poolTile();
   g.add(box(px1 - px0, .1, pz0 - pz1, matTex(tl, .3), (px0 + px1) / 2, -d, (pz0 + pz1) / 2)); [[px0, "x"], [px1, "x"]].forEach(([x]) => g.add(box(.1, d, pz0 - pz1, matTex(tl, .3), x, -d / 2, (pz0 + pz1) / 2))); [pz0, pz1].forEach((z) => g.add(box(px1 - px0, d, .1, matTex(tl, .3), (px0 + px1) / 2, -d / 2, z)));
   const ledge = box(.6, .15, pz0 - pz1 - .2, matTex(tl, .3), px0 + .35, -.55, (pz0 + pz1) / 2); g.add(ledge);                                    // bangku di kiri kolam
   const water = new THREE.Mesh(new THREE.PlaneGeometry(px1 - px0, pz0 - pz1), new THREE.MeshStandardMaterial({ color: 0x79bbdc, roughness: .08, metalness: .15, transparent: true, opacity: .82 })); water.rotation.x = -Math.PI / 2; water.position.set((px0 + px1) / 2, -.12, (pz0 + pz1) / 2); g.add(water);
-  const rim = [[(px0 + px1) / 2, pz0 + .03, px1 - px0 + .2, .12], [(px0 + px1) / 2, pz1 - .03, px1 - px0 + .2, .12]]; rim.forEach(([x, z, w, h]) => g.add(box(w, .06, h, M(0xf2f2f2, .5), x, .02, z))); [px0 - .03, px1 + .03].forEach((x) => g.add(box(.12, .06, pz0 - pz1, M(0xf2f2f2, .5), x, .02, (pz0 + pz1) / 2)));
+  const rim = [[(px0 + px1) / 2, pz0 + .03, px1 - px0 + .2, .12], [(px0 + px1) / 2, pz1 - .03, px1 - px0 + .2, .12]]; rim.forEach(([x, z, w, h]) => g.add(box(w, .06, h, M(0x7e8185, .6), x, .02, z))); [px0 - .03, px1 + .03].forEach((x) => g.add(box(.12, .06, pz0 - pz1, M(0x7e8185, .6), x, .02, (pz0 + pz1) / 2)));
+  [4.5, 5.0].forEach((x) => { const lad = new THREE.Mesh(new THREE.TorusGeometry(.2, .018, 8, 16, Math.PI), M(0xd3d6da, .15, { metalness: .95 })); lad.position.set(x, .22, pz0 + .05); g.add(lad); g.add(cyl(.018, .018, .4, M(0xd3d6da, .15, { metalness: .95 }), x - .2, .2 - .2 + .2, pz0 + .05, 8)); });
   // dua kursi berjemur + pot tanaman
   [0, 1].forEach((i) => { const l = new THREE.Group(); l.add(box(.6, .08, 1.7, M(0xf4f0e6, 1), 0, .3, 0)); const bk = box(.6, .08, .6, M(0xf4f0e6, 1), 0, .5, -.7); bk.rotation.x = .6; l.add(bk); [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]].forEach(([a, b]) => l.add(box(.04, .26, .04, M(0x555), a, .13, b))); l.position.set(1.0 + i * .8, 0, -11.95 - .0); l.rotation.y = Math.PI / 2 * 0; g.add(l); });
-  [[.5, -12.2], [5.5, -12.0], [5.5, -14.4]].forEach(([x, z]) => plant(g, x, z, 1.2, 0x4f8a3a, 0xd9d4c8));
+  [[5.55, -12.15], [5.2, -12.0]].forEach(([x, z]) => plant(g, x, z, 2.0, 0x3f8a3a, 0x16161a)); plant(g, .5, -12.2, 1.2, 0x4f8a3a, 0x16161a);
 }
 
 const Y2 = H + .25, HU = 2.8, YC = Y2 + HU;                                                // lantai 2: permukaan lantai, tinggi dinding, plafon
 const stripeTex = (a, b, c) => canvasTex(128, 128, (cx, w, h) => { for (let y = 0; y < h; y += 16) { cx.fillStyle = (y / 16) % 2 ? a : b; cx.fillRect(0, y, w, 15); cx.fillStyle = c; cx.fillRect(0, y + 7, w, 2); } });
-function bed2(up, cx, cz, len, wid, tex, ts) {                                          // tempat tidur membujur ke arah x, kepala di sisi timur (+x)
+const duvetGrey = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#f5f4f2"; c.fillRect(0, 0, w, h); for (let i = 0; i < 140; i++) { c.fillStyle = `rgba(150,150,150,${.04 + rnd() * .08})`; c.fillRect(rnd() * w, rnd() * h, 24, 1.4); } c.fillStyle = "#9a9c9e"; c.fillRect(0, 100, w, 8); });
+const linenGrey = () => canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#a9aaa8"; c.fillRect(0, 0, w, h); for (let i = 0; i < 200; i++) { c.fillStyle = `rgba(${130 + rnd() * 50},${130 + rnd() * 50},${128 + rnd() * 50},.5)`; c.fillRect(rnd() * w, rnd() * h, 3, 1); } });
+const geoPillow = () => canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#f2efe8"; c.fillRect(0, 0, w, h); const cols = ["#2f3440", "#9a9ea8", "#e0b88a", "#c9ccd2"]; for (let i = 0; i < 12; i++) { c.fillStyle = cols[i % 4]; c.beginPath(); const x = (i % 4) * 16, y = Math.floor(i / 4) * 21; c.moveTo(x, y); c.lineTo(x + 16, y); c.lineTo(x + 8, y + 21); c.closePath(); c.fill(); } });
+function bed2(up, cx, cz, len, wid, tex, ts, opt = {}) {                                // tempat tidur membujur ke arah x, kepala di sisi timur (+x)
   const b = new THREE.Group(); b.position.set(cx, Y2, cz);
-  b.add(box(len, .3, wid, woodM(0xd9a06c), 0, .15, 0)); b.add(box(len - .15, .2, wid - .1, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }), -.05, .38, 0));
-  b.add(box(.2, .9, wid + .1, woodM(0xd9a06c), len / 2 + .1, .55, 0)); [-1, 1].forEach((d) => b.add(box(.3, .45, .6, M(ts, 1), len / 2 - .2, .68, d * wid * .22)));
+  b.add(box(len, .3, wid, walnutM(1, 1), 0, .15, 0)); b.add(box(len - .15, .2, wid - .1, new THREE.MeshStandardMaterial({ map: duvetGrey(), roughness: 1 }), -.05, .4, 0));
+  b.add(box(.14, .95, wid + .08, matTex(linenGrey(), 1), len / 2 + .02, .6, 0));                      // kepala ranjang kain abu
+  const pill = (z, sz) => b.add(box(.3, .45, sz, M(0xf6f5f3, 1), len / 2 - .2, .7, z));
+  if (opt.double) { pill(-wid * .27, .6); pill(wid * .27, .6); [-wid * .3, wid * .3].forEach((z) => { const q = box(.1, .4, .4, new THREE.MeshStandardMaterial({ map: geoPillow(), roughness: 1 }), len / 2 - .45, .72, z); q.rotation.y = .1; b.add(q); }); const fl = cyl(.17, .17, .1, M(0xf8f8f8, 1), len / 2 - .55, .72, 0, 8); fl.rotation.z = Math.PI / 2; b.add(fl); }
+  else { pill(0, .55); }
   up.add(b);
 }
-function wardrobe2(up, x, z, w, d) {                                                       // lemari kayu dengan garis pintu
-  up.add(box(w, 2.2, d, matTex(woodTex(), .6), x, Y2 + 1.1, z)); for (let i = 1; i < 4; i++) up.add(box(.02, 2.1, .02, M(0x4a2e1a, .5), x - w / 2 + w * i / 4, Y2 + 1.1, z + (d / 2 + .005)));
+function wardrobe2(up, x, z, w, d, face) {                                              // lemari walnut: kiri baju gantung + laci putih, kanan rak terbuka
+  const g = new THREE.Group(); g.position.set(x, Y2, z); g.rotation.y = face > 0 ? 0 : Math.PI;
+  const wal = walnutM(1, 2), HW = 2.35;
+  const frontT = canvasTex(512, 640, (c, ww, hh) => {
+    c.fillStyle = "#3d291d"; c.fillRect(0, 0, ww, hh);
+    for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${10 + rnd() * 30},${6 + rnd() * 18},${4 + rnd() * 10},.3)`; c.fillRect(rnd() * ww, rnd() * hh, 1.5, 12 + rnd() * 40); }
+    c.fillStyle = "#2a1c12"; c.fillRect(ww * .66 - 3, 0, 6, hh); c.fillRect(0, hh * .28, ww * .66, 6); c.fillRect(0, hh * .72, ww * .66, 8);
+    c.fillStyle = "#c4c0b8"; c.fillRect(24, hh * .36, ww * .62, 5);                                              // batang gantung
+    const cl = ["#1d2230", "#2b2f3a", "#6b4630", "#8a8d95", "#d9b48a"]; cl.forEach((col, i) => { c.fillStyle = col; c.fillRect(46 + i * 64, hh * .38, 52, hh * .26); });
+    c.fillStyle = "#f2f2f0"; c.fillRect(ww * .67 + 10, hh * .2, ww * .3, 18); c.fillRect(ww * .67 + 10, hh * .47, ww * .3, 18); c.fillRect(ww * .67 + 10, hh * .7, ww * .3, 18);   // rak + lipatan
+    c.fillStyle = "#e9e9e6"; c.fillRect(ww * .67 + 24, hh * .12, ww * .2, 12); c.fillStyle = "#15151a"; c.fillRect(ww * .72, hh * .62, 40, 22);
+    c.fillStyle = "#f6f6f4"; for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) c.fillRect(8 + q * (ww * .33) + (q ? 4 : 0), hh * .74 + r * (hh * .085), ww * .31, hh * .075);      // laci putih
+  });
+  g.add(box(w, HW, d, wal, 0, HW / 2, 0)); const fp = plane(w, HW, new THREE.MeshStandardMaterial({ map: frontT, roughness: .6 }), 0, HW / 2, d / 2 + .004); g.add(fp);
+  up.add(g);
 }
 function floor2(up) {
   const wall = M(0xefefec, .95), white = M(0xf4f4f2, .9), ftile = matTex(tileTex("#ecebe6", "#e2e1dc", "#c9c8c2", 14, 14), .22), gtile = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .4);
@@ -128,11 +160,18 @@ function floor2(up) {
   wallWithOpenings(up, wall, "x", -5.8, 1.0, 2.9, YC, [[2.2, 2.85, Y2 + 2.05, 0]], Y2, .12);                                    // utara kamar mandi + pintu
   // pagar tangga (sisi ruang santai)
   up.add(box(.05, .06, 2.45, M(0x2a2a2e, .4), 1.0, Y2 + 1.0, -6.3)); for (let i = 0; i < 12; i++) up.add(box(.03, .95, .03, M(0xcfd2d6, .2, { metalness: .8 }), 1.0, Y2 + .5, -5.2 - i * .2));
-  // kamar A (utara): kasur bergaris cokelat-merah, meja kecil, lemari
-  bed2(up, 4.65, -9.6, 2.2, 1.35, stripeTex("#d9bd8a", "#efe3c8", "#b5452a"), 0xe9c9a0); [[5.65, -8.55], [5.65, -10.35]].forEach(([x, z]) => up.add(box(.4, .45, .5, woodM(0xd9a06c), x, Y2 + .23, z)));
-  wardrobe2(up, 5.12, -8.04, 1.45, .38);
-  // kamar B (selatan)
-  bed2(up, 4.75, -5.8, 2.2, 1.65, stripeTex("#efe9de", "#e9e2d6", "#d8d0c2"), 0xf4efe6); [[5.65, -7.0], [5.65, -4.7]].forEach(([x, z]) => up.add(box(.4, .45, .5, woodM(0xd9a06c), x, Y2 + .23, z))); wardrobe2(up, 5.12, -7.42, 1.45, .38);
+  // kamar A (utara): kasur single kepala abu, panel krem + dua rak buku, lemari walnut, meja kecil
+  bed2(up, 4.75, -9.6, 2.0, 1.0, null, 0, {}); up.add(box(.3, .45, .5, walnutM(1, 1), 5.62, Y2 + .23, -8.8));
+  up.add(box(.06, 1.6, 1.9, M(0xdcd2c8, 1), 5.84, Y2 + 1.4, -9.6)); [1.25, 1.65].forEach((y) => up.add(box(.22, .03, 1.0, walnutM(1, 1), 5.74, Y2 + y, -10.15)));
+  [[1.38, 0xe86a4a], [1.78, 0xe9e2cf]].forEach(([y, c], i) => up.add(box(.04, .22, .16, M(c, .8), 5.74, Y2 + y, -10.4 + i * .2)));
+  wardrobe2(up, 5.1, -8.05, 1.45, .38, -1);
+  // kamar B (selatan): kasur ganda, dinding lamel krem di kepala ranjang, lukisan, meja + bangku bundar, cermin bulat
+  bed2(up, 4.75, -5.8, 2.2, 1.65, null, 0, { double: true });
+  for (let i = 0; i < 22; i++) up.add(box(.05 + (i % 2) * .03, 2.4, .1, M(i % 2 ? 0xd9cfc6 : 0xcfc2b8, 1), 5.84 - (i % 2) * .02, Y2 + 1.3, -6.65 + i * .09));
+  const art = new THREE.Group(); art.position.set(5.8, Y2 + 1.6, -5.8); art.rotation.y = -Math.PI / 2; art.add(box(.55, .7, .03, M(0xc9a35a, .5), 0, 0, 0)); art.add(box(.46, .6, .02, M(0xe4d2a8, 1), 0, 0, .02)); art.add(box(.24, .24, .025, M(0xc98a2a, 1), -.08, -.08, .035)); art.add(box(.14, .2, .025, M(0xa59c92, 1), .12, -.14, .035)); up.add(art);
+  const desk = new THREE.Group(); desk.position.set(5.5, Y2, -6.95); desk.add(box(.55, .04, .8, walnutM(1, 1), 0, .75, 0)); desk.add(box(.5, .72, .04, walnutM(1, 1), 0, .38, -.38)); desk.add(box(.5, .72, .04, walnutM(1, 1), 0, .38, .38)); desk.add(cyl(.17, .17, .38, M(0xc9bfae, 1), -.2, .2, 0, 20)); up.add(desk);
+  const mir = new THREE.Mesh(new THREE.CircleGeometry(.5, 36), M(0x16171a, .08, { metalness: .95 })); mir.position.set(5.82 - .0, Y2 + 1.45, -7.1); mir.rotation.y = -Math.PI / 2; up.add(mir);
+  up.add(box(.4, .45, .5, walnutM(1, 1), 5.62, Y2 + .23, -4.7)); wardrobe2(up, 5.1, -7.42, 1.45, .38, 1);
   // ruang santai: dua kursi putih + meja bulat kayu di sisi tangga
   [-7.45, -5.5].forEach((z) => { const c = new THREE.Group(); c.add(box(.6, .3, .6, M(0xf6f6f6, 1), 0, .3, 0)); c.add(box(.12, .55, .6, M(0xf6f6f6, 1), -.3, .6, 0)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, -.3)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, .3)); c.position.set(1.45, Y2, z); c.rotation.y = Math.PI; up.add(c); });
   const rt = cyl(.3, .3, .06, matTex(woodTex(), .5), 1.42, Y2 + .52, -6.5, 24); up.add(rt); up.add(cyl(.04, .04, .5, woodM(0xb97a4a), 1.42, Y2 + .26, -6.5, 10));
@@ -170,7 +209,7 @@ export function build() {
   const cl = (w, d, x, z, y) => { const c = plane(w, d, M(0xf6f6f4, 1), x, y, z); c.rotation.x = Math.PI / 2; c.name = "ceil"; g.add(c); };
   cl(WX - .15, ZF - ZB, (WX + .15) / 2, (ZF + ZB) / 2, H); cl(4.3, -ZF, 2.3, ZF / 2, H);
   // dinding kiri/kanan kavling, belakang rumah, depan rumah, partisi
-  g.add(box(.16, 2.4, 15.0, side, -.0, 1.2, -7.5)); g.add(box(.16, 2.4, 15.0, side, W, 1.2, -7.5));
+  const lw = M(0xf6f6f8, .95); g.add(box(.16, 3.0, 15.0, lw, -.0, 1.5, -7.5)); g.add(box(.16, 3.0, 15.0, lw, W, 1.5, -7.5)); g.add(box(W + .16, 3.0, .16, lw, W / 2, 1.5, -15.0));
   g.add(box(.16, H, ZF - ZB, wall, .0, H / 2, (ZF + ZB) / 2)); g.add(box(.16, H, ZF - ZB, wall, WX, H / 2, (ZF + ZB) / 2));
   wallWithOpenings(g, wall, "x", ZB, 0, WX, H, [[2.28, 2.85, 2.35, 1.0], [3.1, 5.8, H, 0]], 0, .16);                       // dinding belakang: jendela kamar; teras dapur terbuka ke kolam
   wallWithOpenings(g, wall, "x", ZF, 0, WX, H, [[1.6, 2.9, 2.3, .9], [4.7, 5.6, 2.15, 0]], 0, .16);                // dinding depan: jendela ruang makan + pintu utama
@@ -193,14 +232,14 @@ export const ROOMS = [
   { key: "carport", label: "Carport",       floor: 1, pos: [3.0, 1.7, 5.6],   look: [3.0, 2.6, -4.9],  fov: 70, hide: [], photos: [] },
   { key: "tamu",    label: "Ruang Tamu",    floor: 1, pos: [2.2, 1.6, -5.3],  look: [5.4, 1.0, -8.0],  fov: 85, photos: [] },
   { key: "makan",   label: "Makan & Tangga", floor: 1, pos: [4.6, 1.6, -8.5], look: [1.0, 1.2, -6.0],  fov: 85, photos: [] },
-  { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: [] },
+  { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: ["dapur"] },
   { key: "tidur",   label: "Kamar Tidur",   floor: 1, pos: [1.5, 1.55, -9.2], look: [1.2, .55, -11.3],  fov: 100, photos: [] },
   { key: "mandi",   label: "Kamar Mandi",   floor: 1, pos: [1.4, 1.5, -7.2],  look: [.9, 1.0, -8.8],   fov: 95, photos: [] },
-  { key: "kolam",   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: [] },
+  { key: "kolam",   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: ["kolam"] },
   { key: "atas",    label: "Denah Lt. 1",   floor: 1, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil", "upper"], photos: [] },
   { key: "santai",  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: [] },
-  { key: "tidur1",  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: [] },
-  { key: "tidur2",  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.15, Y2 + 1.55, -6.45], look: [5.3, Y2 + .45, -5.2], fov: 100, photos: [] },
+  { key: "tidur1",  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: ["kamar1"] },
+  { key: "tidur2",  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.05, Y2 + 1.6, -4.75], look: [5.4, Y2 + .55, -6.6], fov: 100, photos: ["kamar2a", "kamar2b"] },
   { key: "mandi2",  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.5, Y2 + 1.5, -5.4], look: [1.5, Y2 + .6, -4.5], fov: 100, photos: [] },
   { key: "balkon",  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
   { key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
