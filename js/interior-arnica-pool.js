@@ -4,6 +4,7 @@
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 import { car } from "./house3d-more.js";
+import { buildArnica } from "./house3d.js";
 import { mountWith, M, emi, rnd, rep, box, cyl, sph, plane, curtain, windowDaylight, doorFrame, wallWithOpenings, downlight, plant, orchid, framedArt, ac, marbleTex, duvetTex } from "./interior-newgwen.js";
 
 const W = 6.0, H = 3.0, ZF = -4.94, ZM = -9.05, ZB = -11.5, ZE = -15.0, WX = 5.9;       // lebar, tinggi lantai 1, dinding depan rumah, partisi, dinding belakang, ujung kavling, dinding kanan
@@ -141,6 +142,7 @@ function pool(g) {
   [[5.55, -12.15], [5.2, -12.0]].forEach(([x, z]) => plant(g, x, z, 2.0, 0x3f8a3a, 0x16161a)); plant(g, .5, -12.2, 1.2, 0x4f8a3a, 0x16161a);
 }
 
+const EXT_X = 300;                                                                         // posisi model tampak luar (jauh dari interior)
 const Y2 = H + .25, HU = 2.8, YC = Y2 + HU;                                                // lantai 2: permukaan lantai, tinggi dinding, plafon
 const stripeTex = (a, b, c) => canvasTex(128, 128, (cx, w, h) => { for (let y = 0; y < h; y += 16) { cx.fillStyle = (y / 16) % 2 ? a : b; cx.fillRect(0, y, w, 15); cx.fillStyle = c; cx.fillRect(0, y + 7, w, 2); } });
 const duvetGrey = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#f5f4f2"; c.fillRect(0, 0, w, h); for (let i = 0; i < 140; i++) { c.fillStyle = `rgba(150,150,150,${.04 + rnd() * .08})`; c.fillRect(rnd() * w, rnd() * h, 24, 1.4); } c.fillStyle = "#9a9c9e"; c.fillRect(0, 100, w, 8); });
@@ -288,6 +290,7 @@ export function build() {
   g.add(box(.14, H, 1.25, wall, 1.8, H / 2, -8.42)); g.add(box(1.8, H, .12, wall, .98, H / 2, -7.78));                // kamar mandi: dinding timur & selatan (dengan pintu)
   wallWithOpenings(g, wall, "x", -7.78, 0, 1.8, H, [[1.12, 1.76, 2.1]], 0, .12); doorFrame(g, 1.44, -7.78, "x", .64, 2.1, 0, 0x6a4a36);
   living(g); bedroom(g); bathroom(g); kitchen(g); carportGarden(g); pool(g);
+  const ext = buildArnica(); ext.position.set(EXT_X, 0, 0); g.add(ext);                                    // model tampak luar Arnica yang asli, dipakai untuk tombol Tampak Depan
   const up = new THREE.Group(); up.name = "upper"; g.add(up); floor2(up); const fx = new THREE.Group(); fx.name = "upper"; g.add(fx); frontFacade(fx);
   g.add(new THREE.AmbientLight(0xffffff, .95)); g.add(new THREE.HemisphereLight(0xdceaff, 0xcfc6b0, .8));
   const sun = new THREE.DirectionalLight(0xfff3dd, 1.0); sun.position.set(4, 14, 6); g.add(sun);
@@ -296,7 +299,7 @@ export function build() {
 }
 
 export const ROOMS = [
-  { key: "carport", label: "Carport",       floor: 1, pos: [3.0, 2.4, 11.5],  look: [3.0, 3.6, -4.5],  fov: 50, hide: [], photos: [] },
+    { key: "carport", label: "Tampak Depan",  floor: 1, pos: [EXT_X - 10, 3.2, 40], look: [EXT_X, 5.5, 0], fov: 34, hide: [], photos: [] },
   { key: "tamu",    label: "Ruang Tamu",    floor: 1, pos: [1.9, 1.55, -8.8],  look: [5.7, 1.35, -7.3],  fov: 82, photos: ["tamu1", "tamu2"] },
   { key: "makan",   label: "Makan & Tangga", floor: 1, pos: [4.5, 1.5, -8.6], look: [1.0, 1.0, -6.4],  fov: 85, photos: ["makan1", "makan2"] },
   { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: ["dapur"] },
