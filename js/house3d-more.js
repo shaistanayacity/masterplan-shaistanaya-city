@@ -518,7 +518,7 @@ function buildSlate(style, opts = {}) {
       const cw = EX + .6, cz = 2.9, hC = gh * .93, rc = 1.1;
       const deck = box(cw - .4, .08, 3.0, new THREE.MeshStandardMaterial({ color: 0x9b6d49, roughness: .8 }), x0 + EX / 2, .1, cz, false); row.add(deck);
       row.add(box(cw, .06, 1.3, mk(0x8d9194, 1), x0 + EX / 2, .09, cz + 2.2, false));
-      const can = box(cw, .1, 3.4, plate, x0 + EX / 2, hC, cz, false); row.add(can);
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, cw, 24, 1, true, Math.PI / 2 - .3, .6), new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: .3, transparent: true, opacity: .6, side: THREE.DoubleSide })); can.rotation.z = Math.PI / 2; can.position.set(x0 + EX / 2, hC - 6 + .35, cz); row.add(can);
       row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz - 1.7, false)); row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz + 1.7, false));
       for (let k = 0; k <= 4; k++) row.add(box(.07, .1, 3.4, frameM, x0 - .1 + k * (cw / 4), hC + .1, cz, false));
       [[x0 - .1, cz + 1.7], [x0 + cw - .3, cz + 1.7]].forEach(([px, pz]) => row.add(box(.12, hC, .12, frameM, px, hC / 2, pz, false)));

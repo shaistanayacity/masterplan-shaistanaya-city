@@ -67,10 +67,10 @@ export function skirting(g, len, x, z, ry, h = .09) { const b = box(len, h, .02,
 function livingDining(g, mats) {
   const wall = mats.wall, white = M(0xf6f6f7, .35), blk = M(0x15161a, .35, { metalness: .1 });
   // dinding depan z=0 (pintu kayu + jendela sempit + jendela tinggi berkisi)
-  wallWithOpenings(g, wall, "x", 0, 0, W, HL, [[3.55, 4.4, 2.15], [4.75, 5.2, 2.2, .35], [1.7, 4.7, 4.5, 3.4]], 0, .16);
+  wallWithOpenings(g, wall, "x", 0, 0, W, HL, [[.6, 1.45, 2.15], [4.75, 5.2, 2.2, .35], [1.7, 4.7, 4.5, 3.4]], 0, .16);
   g.add(box(3.0, .02, .02, M(0x000), 3.2, 3.4, -.01));
-  doorFrame(g, 3.975, -.03, "x", .85, 2.15); const dm = new THREE.MeshStandardMaterial({ map: woodDoor(), roughness: .6 }); const door = plane(.8, 2.1, dm, 3.975, 1.075, -.04, Math.PI); g.add(door);
-  g.add(box(.05, .2, .03, M(0x222), 3.65, 1.0, -.07));
+  doorFrame(g, 1.025, -.03, "x", .85, 2.15); const dm = new THREE.MeshStandardMaterial({ map: woodDoor(), roughness: .6 }); const door = plane(.8, 2.1, dm, 1.025, 1.075, -.04, Math.PI); g.add(door);
+  g.add(box(.05, .2, .03, M(0x222), .7, 1.0, -.07));
   windowDaylight(g, .45, 1.8, 4.975, .4, -.04, Math.PI, 0x1d1e22, [1, 4]); curtain(g, 4.975, .3, -.12, .75, 2.1);
   // jendela tinggi berkisi: area terang + lamel putih bergaris
   const lw = 3.0, lh = 1.1, lx = 3.2, ly = 3.95; g.add(plane(lw, lh, emi(0xf4f9ff, 1.4), lx, ly, -.04, Math.PI));
@@ -135,12 +135,14 @@ function livingDining(g, mats) {
 function kidsRoom(g, mats) {
   const x0 = 0, x1 = 2.4, z0 = ZB, z1 = -6.4, grey = M(0x7a7c82, .5), white = M(0xf2f2f4, .4);
   const bunk = new THREE.Group(); bunk.position.set(.12, 0, z1);                                        // z lokal 0 = dinding belakang, + = ke dalam kamar
-  bunk.add(box(2.0, .5, .98, grey, 1.0, .26, .5)); [0, 1, 2].forEach((i) => bunk.add(box(.56, .38, .02, M(0x666870, .5), .38 + i * .65, .27, .99)));
+  bunk.add(box(2.0, .3, .9, grey, 1.0, .2, .45));                                                       // dasar laci (melengkung di depan)
+  [[0, -.08], [1, 0], [2, -.08]].forEach(([i, dz]) => { const dr = box(.62, .34, .03, grey, .38 + i * .62, .26, 1.0 + (i === 1 ? .06 : 0)); dr.rotation.y = (i - 1) * .16; bunk.add(dr); bunk.add(box(.16, .025, .03, M(0x111, .5), .38 + i * .62, .32, 1.04 + (i === 1 ? .06 : 0))); });
   const kb = new THREE.MeshStandardMaterial({ map: truckTex(), roughness: 1 }); bunk.add(box(1.95, .16, .92, kb, 1.0, .6, .5));              // kasur bawah bermotif truk
   bunk.add(box(1.95, .16, .92, M(0xf6f6f4, 1), 1.0, 1.55, .5)); bunk.add(box(2.0, .05, .98, grey, 1.0, 1.3, .5)); bunk.add(box(2.0, .1, .98, M(0xdadada, .5), 1.0, 1.3, .5));
   for (let i = 0; i < 11; i++) bunk.add(box(.04, .52, .04, grey, .1 + i * .18, 1.85, .98)); bunk.add(box(2.0, .05, .05, grey, 1.0, 2.1, .98));
   bunk.add(box(2.0, .9, .05, M(0x8a8174, .6), 1.0, .85, .04)); bunk.add(box(2.0, .04, .02, emi(0xffd89a, 1.0), 1.0, 1.2, .96)); bunk.add(box(.05, 1.9, .98, grey, 2.0, .95, .5));
-  for (let i = 0; i < 4; i++) { bunk.add(box(.5, .3, .9, white, -.28 + i * .0, .15 + i * .3, .5)); bunk.children[bunk.children.length - 1].position.x = -.28 + i * .06; bunk.add(box(.16, .02, .02, M(0x111, .5), -.25 + i * .06, .2 + i * .3, .96)); }
+  [[.45, .8], [1.2, .8], [1.8, .8]].forEach(([fx, fw]) => { bunk.add(box(.02, .7, .02, white, fx - fw / 2 * .45, .85, .07)); bunk.add(box(.02, .7, .02, white, fx + fw / 2 * .45, .85, .07)); });  // bingkai putih di panel coklat
+  for (let i = 0; i < 3; i++) { bunk.add(box(.5, .3, .9, white, -.3 + i * .09, .15 + i * .3, .5)); bunk.add(box(.16, .025, .03, M(0x111, .5), -.3 + i * .09, .22 + i * .3, .96)); }
   g.add(bunk);
   // rak sudut bermarmer
   const sh = new THREE.Group(); sh.position.set(2.1, 0, z1 + .55);
