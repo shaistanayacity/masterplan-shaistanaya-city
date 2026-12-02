@@ -249,6 +249,9 @@ lain: buat modul baru dengan pola yang sama, lalu daftarkan di `HOUSE_INTERIORS`
 
 ### Interior ARNICA (denah opsi Pool + foto unit contoh)
 
+Kamar mandi lantai 1 dan 2 serta ruang santai lantai 2 disamakan dengan video house tour (frame videonya jadi foto di pojok kanan atas):
+ubin bata putih berlantai gelap, aksesori hitam, cermin bulat, pemanas air Modena, meja konsol walnut sepanjang pagar tangga.
+
 Tombol **Tampak Depan** di Interior memakai model tampak luar Arnica yang sama persis (`buildArnica` di `js/house3d.js`), jadi fasad
 nya identik dengan tab Tampak Luar.
 
