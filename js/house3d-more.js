@@ -476,11 +476,11 @@ function buildSlate(style, opts = {}) {
     return p;
   }
   const row = new THREE.Group();
-  const seq = opts.hook ? ["S", "A", "B", "S", "A"] : ["S", "A", "B", "S", "A", "B"];
+  const seq = opts.hook ? ["S", "A", "B", "S", "A"] : ["S", "A", "B", "S", "A", "B", "S"];
   let xc = 0;
   const addFin = (x, geo = finGeo) => { const f = new THREE.Mesh(geo, white); f.position.set(x - .15, 0, 0); f.castShadow = true; row.add(f); };
   seq.forEach((t, i) => {
-    if (t === "S") { if (i === 0) addFin(0, finB); row.add(bay(xc)); if (style === "newgwen") row.add(pergola(xc - .5, SB + 1.0)); xc += SB; }
+    if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); if (style === "newgwen") row.add(pergola(xc - .5, SB + 1.0)); xc += SB; }
     else {
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
@@ -542,7 +542,7 @@ function buildSlate(style, opts = {}) {
   row.position.x = -total / 2; g.add(row);
   const gx = -total / 2;
   const hookCars = [[gx + 3.2, 3.6, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.6, 0x16181d, 4.6, 1.5]];
-  const rowCars = [[gx + 3.2, 3.5, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.5, 0x1c1e22, 4.6, 1.5], [gx + 26.8, 3.5, 0xb8bcc4, 4.5, 1.4]];
+  const rowCars = [[gx + 3.2, 3.5, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.5, 0x1c1e22, 4.6, 1.5], [gx + 30.8, 3.5, 0xb8bcc4, 4.5, 1.4]];
   environment(g, {
     x0: gx, x1: gx + total, cars: opts.hook ? hookCars : rowCars,
     people: opts.hook ? [[gx + total - 2.5, 7.2, 0xefece4, 1.7, 0xefece4], [gx + total - 1.6, 7.1, 0x777b86]] : [[gx + 9.9, 4.7, 0xd8c7b0, 1.7, 0xd8c7b0], [gx + 11.3, 4.6, 0xe3dccf]],
