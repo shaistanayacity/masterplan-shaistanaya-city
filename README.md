@@ -239,6 +239,9 @@ Kunci memakai awalan nama tipe, jadi `"ANGELINE"` juga berlaku untuk varian Hook
 
 ## Interior 3D (New Gwen)
 
+(Disamakan lagi dengan video house tour New Gwen: lantai beige mengkilap, sofa abu muda, karpet abstrak hitam-putih, meja makan marmer putih
+dengan kursi abu-biru, tanaman berbunga di pot emas, dapur dengan lukisan botanikal.)
+
 Untuk tipe yang punya interior (`window.HOUSE_INTERIORS` di `js/models.js`, sekarang **NEW GWEN** dan **NEW GWEN (Hook)**),
 overlay 3D punya dua tab: **Tampak Luar** dan **Interior**. Interior (`js/interior-newgwen.js`) adalah ruangan 3D yang bisa
 dilihat sekeliling dengan menggeser, dengan tombol pindah ruangan (Ruang Tamu, Makan, Kamar Anak, Kamar Utama, Kamar Mandi,
