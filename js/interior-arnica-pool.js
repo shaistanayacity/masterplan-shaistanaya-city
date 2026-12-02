@@ -20,6 +20,8 @@ const deckTiles = (rx, ry) => rep(canvasTex(128, 128, (c, w, h) => { c.fillStyle
 const walnutTex = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#4a3326"; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(${20 + rnd() * 40},${12 + rnd() * 25},${6 + rnd() * 18},.35)`; c.fillRect(rnd() * w, rnd() * h, 1.5, 10 + rnd() * 30); } });
 const marbleSplash = () => canvasTex(256, 128, (c, w, h) => { c.fillStyle = "#e6e7e8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#9a9da2"; for (let i = 0; i < 12; i++) { c.lineWidth = .6 + rnd() * 2.4; c.beginPath(); let x = 0, y = rnd() * h; c.moveTo(x, y); for (let k = 0; k < 8; k++) { x += w / 8; y += (rnd() - .5) * 40; c.lineTo(x, y); } c.stroke(); } });
 const walnutM = (rx = 1, ry = 1) => matTex(rep(walnutTex(), rx, ry), .55);
+const brickTile = (rx, ry) => rep(canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#cfd1d3"; c.fillRect(0, 0, w, h); for (let y = 0, i = 0; y < h; y += 16, i++) for (let x = (i % 2) * 32 - 32; x < w; x += 64) { const g2 = c.createLinearGradient(x, y, x, y + 14); g2.addColorStop(0, "#ffffff"); g2.addColorStop(1, "#eceeef"); c.fillStyle = g2; c.fillRect(x + 1, y + 1, 62, 14); c.fillStyle = "rgba(255,255,255,.9)"; c.fillRect(x + 2, y + 1, 60, 2); } }), rx, ry);
+const blackM = () => M(0x16171a, .4);
 const woodM = (c = 0xc98e5e) => M(c, .6);
 const glowM = (c, k = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: .6 });
 const cushion = (c = 0xf0dcc0) => M(c, 1);
@@ -68,7 +70,7 @@ function living(g) {
   cab.add(box(.06, 1.95, 2.2, walnutM(1, 1), -.02, .98, 0)); cab.add(box(.4, .05, 2.2, M(0x4a3326, .6), -.2, .6, 0)); cab.add(box(.4, .05, 1.0, M(0x4a3326, .6), -.2, 1.45, .6)); cab.add(box(.03, .04, 1.0, glowM(0xffc15a, 2), -.02, 1.43, .6));
   cab.add(box(.32, 1.05, .34, M(0x16171a, .35), -.2, .55 + .02, -.6)); cab.add(box(.34, .1, .12, M(0x8a8d92, .3), -.04, .95, -.6)); cab.add(box(.3, .3, .5, M(0x16171a, .3), -.2, .78, .5)); cab.add(box(.02, .22, .34, M(0x0a0b0d, .15), -.04, .78, .45));
   cab.add(box(.18, .16, .26, M(0xe9d9a8, .5), -.2, 1.55, .35)); cab.add(box(.14, .3, .14, M(0xd9b07a, .6), -.2, 1.65, .75)); g.add(cab);
-  const lvr = new THREE.Group(); lvr.position.set(1.12, 0, -8.55); lvr.add(box(.04, 2.05, .85, M(0x15161a, .5), 0, 1.03, 0)); for (let i = 0; i < 14; i++) lvr.add(box(.06, .05, .8, M(0x23242a, .4), .03, .12 + i * .145, 0)); g.add(lvr);
+  const lvr = new THREE.Group(); lvr.position.set(1.44, 0, -7.82); lvr.add(box(.64, 2.05, .04, M(0x15161a, .5), 0, 1.03, 0)); for (let i = 0; i < 14; i++) lvr.add(box(.6, .05, .06, M(0x23242a, .4), 0, .12 + i * .145, .035)); g.add(lvr);                       // pintu kamar mandi berlouver hitam (tertutup)
   plant(g, 1.05, -5.3, 1.9, 0x4f9a3a, 0x16161a);
   // tanaman bambu + lukisan + lampu gantung cincin emas
   const bam = (x, z) => { for (let i = 0; i < 6; i++) { const h = 1.7 + rnd() * .5; const cn = cyl(.016, .018, h, M(0xc9a64a, .6), x + (i - 2.5) * .035, h / 2 + .2, z + (i % 2) * .04, 6); g.add(cn); for (let k = 0; k < 5; k++) { const lf = new THREE.Mesh(new THREE.ConeGeometry(.04, .35, 4), M(0x4f9a3a, 1)); lf.position.set(x + (i - 2.5) * .035 + (k % 2 ? .1 : -.1), .7 + h * .55 + k * .1, z + (k % 3) * .05); lf.rotation.z = (k % 2 ? -1 : 1) * 1.0; g.add(lf); } } g.add(cyl(.14, .1, .25, M(0x16161a, .5), x, .12, z)); };
@@ -84,23 +86,41 @@ function bedroom(g) {                                                           
   bd.add(box(.1, .62, 1.0, new THREE.MeshStandardMaterial({ color: 0x2a3446, roughness: 1 }), .25, .72, 0));
   bd.add(box(1.9, .34, 1.0, walnutM(1, 1), 1.25, .27, 0)); bd.add(box(1.86, .22, .96, new THREE.MeshStandardMaterial({ map: duvetGrey(), roughness: 1 }), 1.24, .5, 0));
   bd.add(box(.45, .14, .62, M(0xf6f6f4, 1), .55, .66, 0)); bd.add(box(.3, .02, .96, M(0x9a9c9e, 1), 1.3, .62, 0)); g.add(bd);
-  const dsk = new THREE.Group(); dsk.position.set(.8, 0, bz + 1.45);
-  dsk.add(box(.6, .04, 1.3, walnutM(1, 1), 0, .75, 0)); dsk.add(box(.55, .72, .9, M(0x3c404a, .6), -.0, .37, .0));
-  const chair = new THREE.Group(); chair.position.set(.62, 0, -.55); chair.add(cyl(.22, .22, .06, M(0xcdb68a, 1), 0, .46, 0, 20)); const cbk = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .32, 18, 1, true, 0, 3.4), M(0xcdb68a, 1, { side: THREE.DoubleSide })); cbk.position.set(0, .66, 0); chair.add(cbk); chair.add(cyl(.02, .02, .46, M(0x16161a, .4), 0, .23, 0, 6)); dsk.add(chair);
+  const dsk = new THREE.Group(); dsk.position.set(.8, 0, bz + 1.04);
+  dsk.add(box(.6, .04, .9, walnutM(1, 1), 0, .75, 0)); dsk.add(box(.55, .72, .7, M(0x3c404a, .6), -.0, .37, .0));
+  const chair = new THREE.Group(); chair.position.set(.62, 0, .25); chair.add(cyl(.22, .22, .06, M(0xcdb68a, 1), 0, .46, 0, 20)); const cbk = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .32, 18, 1, true, 0, 3.4), M(0xcdb68a, 1, { side: THREE.DoubleSide })); cbk.position.set(0, .66, 0); chair.add(cbk); chair.add(cyl(.02, .02, .46, M(0x16161a, .4), 0, .23, 0, 6)); dsk.add(chair);
   dsk.add(box(.02, .22, .16, M(0x23304a, .8), .0, .87, .1)); g.add(dsk);
   const [tx, tz] = px(364, 575); g.add(box(.4, 2.2, 1.4, walnutM(1, 2), 2.58, 1.1, tz)); g.add(box(.02, 2.1, .02, M(0xf2f2f0, .4), 2.38, 1.1, tz));
   windowDaylight(g, .55, 1.4, 2.55, 1.0, ZB + .08, 0, 0x2a2a2e, [2, 3]); curtain(g, 2.55, .9, ZB + .12, .9, 2.0, 0); ac(g, 1.3, 2.5, ZB + .1, 0);
   downlight(g, 1.3, H, -10.2);
 }
-function bathroom(g) {
-  const bx0 = .16, bx1 = 1.8, bz0 = -9.05, bz1 = -7.78; const tl = matTex(tileTex("#a9acb0", "#9a9da1", "#8a8d91", 6, 3), .35);
-  const fl = plane(bx1 - bx0, bz0 - bz1, tl, (bx0 + bx1) / 2, .01, (bz0 + bz1) / 2); fl.rotation.x = -Math.PI / 2; g.add(fl);
-  const wc = new THREE.Group(); wc.position.set(.55, 0, -8.7); wc.add(cyl(.2, .14, .4, M(0xf8f8f8, .15), 0, .2, 0)); const st = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .04, 20), M(0xf4f4f4, .15)); st.position.set(0, .42, .12); st.scale.z = 1.25; wc.add(st); wc.add(box(.38, .45, .18, M(0xf8f8f8, .15), 0, .6, -.2)); g.add(wc);
-  g.add(box(.5, .08, .4, M(0xf0f0f2, .2), 1.4, .85, -8.9)); g.add(cyl(.015, .015, .2, M(0xcfd2d6, .2, { metalness: .9 }), 1.4, .98, -9.0)); g.add(box(.46, .5, .02, M(0xdfe6ea, .05, { metalness: .8 }), 1.4, 1.4, -9.03)); downlight(g, 1.0, 2.6, -8.4);
+function wallTile(g, axis, fixed, a0, a1, y0, y1, face, rx = 2) {                  // lapisan bata putih satu sisi (menghadap ke dalam ruangan)
+  const len = Math.abs(a1 - a0), h = y1 - y0; const t = brickTile(len / .5, h / .5);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, h), new THREE.MeshStandardMaterial({ map: t, roughness: .25 }));
+  if (axis === "x") { m.position.set((a0 + a1) / 2, (y0 + y1) / 2, fixed); m.rotation.y = face > 0 ? 0 : Math.PI; } else { m.position.set(fixed, (y0 + y1) / 2, (a0 + a1) / 2); m.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2; }
+  g.add(m);
+}
+function roundMirror(g, x, y, z, ry, r = .3) {                                           // cermin bulat berbingkai hitam + rak hitam di bawahnya
+  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = ry;
+  grp.add(new THREE.Mesh(new THREE.CircleGeometry(r, 36), M(0xcfd6dc, .05, { metalness: .9 }))); const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .015, 8, 36), blackM()); grp.add(ring);
+  const sh = box(.55, .025, .14, blackM(), 0, -r - .2, .08, false); grp.add(sh); grp.add(box(.02, .06, .1, blackM(), -.25, -r - .17, .06, false)); grp.add(box(.02, .06, .1, blackM(), .25, -r - .17, .06, false)); g.add(grp);
+}
+function toilet(g, x, y, z, ry, col = 0xf7f7f7) {
+  const wc = new THREE.Group(); wc.position.set(x, y, z); wc.rotation.y = ry; wc.add(cyl(.2, .14, .4, M(col, .15), 0, .2, 0)); const st = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .04, 20), M(col, .15)); st.position.set(0, .42, .12); st.scale.z = 1.25; wc.add(st);
+  wc.add(box(.38, .45, .18, M(col, .15), 0, .62, -.22)); wc.add(box(.1, .03, .02, M(0x2d7fd0, .5), .12, .55, -.12, false)); wc.add(cyl(.012, .012, .5, blackM(), .3, .3, .12, 6)); g.add(wc);
+}
+function bathroom(g) {                                                                       // video: bata putih, lantai gelap, aksesori hitam, cermin bulat
+  const bx0 = .16, bx1 = 1.8, bz0 = -9.05, bz1 = -7.78; const tl = matTex(tileTex("#41444a", "#383b41", "#2c2e33", 6, 3), .35);
+  const fl = plane(bx1 - bx0, Math.abs(bz0 - bz1), tl, (bx0 + bx1) / 2, .03, (bz0 + bz1) / 2); fl.rotation.x = -Math.PI / 2; g.add(fl);
+  wallTile(g, "x", bz0 + .075, bx0 + .08, bx1 - .07, 0, 2.7, 1); wallTile(g, "z", bx0 + .085, bz0 + .07, bz1 - .06, 0, 2.7, 1); wallTile(g, "z", bx1 - .075, bz0 + .07, bz1 - .06, 0, 2.7, -1);
+  toilet(g, .55, 0, -8.7, 0);
+  g.add(box(.1, .12, .05, blackM(), .24, .95, -8.55, false)); g.add(box(.08, .03, .12, blackM(), .22, .86, -8.55, false));              // tempat tisu hitam
+  g.add(box(.5, .08, .4, M(0xf0f0f2, .2), 1.4, .85, -8.9)); g.add(cyl(.015, .015, .2, blackM().clone(), 1.4, .98, -9.0)); roundMirror(g, 1.4, 1.55, -9.03, 0, .3);
+  downlight(g, 1.0, 2.6, -8.4);
 }
 function kitchen(g) {
   const kx0 = 3.1, kx1 = 5.85, kz0 = ZM, kz1 = -10.5; const ft = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .5);
-  const fl = plane(kx1 - kx0, kz0 - kz1, ft, (kx0 + kx1) / 2, .01, (kz0 + kz1) / 2); fl.rotation.x = -Math.PI / 2; g.add(fl);
+  const fl = plane(kx1 - kx0, Math.abs(kz0 - kz1), ft, (kx0 + kx1) / 2, .01, (kz0 + kz1) / 2); fl.rotation.x = -Math.PI / 2; g.add(fl);
   const [cx, cz] = px(740, 690);
   const kg = new THREE.Group(); kg.position.set(WX - .35, 0, cz); kg.rotation.y = -Math.PI / 2;                        // lokal +z = menghadap ke barat; lokal +x = ke selatan
   const wal = walnutM(2, 1), white = M(0xf4f5f6, .25), steel = M(0xcfd2d6, .2, { metalness: .9 });
@@ -177,7 +197,7 @@ function floor2(up) {
   const wall = M(0xefefec, .95), white = M(0xf4f4f2, .9), ftile = matTex(tileTex("#ecebe6", "#e2e1dc", "#c9c8c2", 14, 14), .22), gtile = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .4);
   const slab = (x0, x1, z0, z1, mat = ftile) => { const w = x1 - x0, d = z1 - z0; up.add(box(w, .25, d, M(0xe8e8e4, .9), (x0 + x1) / 2, H + .125, (z0 + z1) / 2)); const t = plane(w, d, mat, (x0 + x1) / 2, Y2 + .004, (z0 + z1) / 2); t.rotation.x = -Math.PI / 2; up.add(t); };
   slab(2.95, 5.9, -10.5, -4.3); slab(1.0, 2.95, -9.0, -4.3); slab(.15, 1.0, -8.95, -7.54);
-  slab(1.0, 2.9, -5.8, -4.3, matTex(tileTex("#a9acb0", "#9a9da1", "#8a8d91", 6, 3), .35));                                  // lantai kamar mandi
+  slab(1.0, 2.9, -5.8, -4.3, matTex(tileTex("#41444a", "#383b41", "#2c2e33", 6, 3), .35));                                  // lantai kamar mandi
   slab(2.9, 5.98, -4.3, -3.74, gtile); 
   // dinding
   const dop = (a, b) => [a, b, Y2 + 2.1, 0];
@@ -198,18 +218,26 @@ function floor2(up) {
   [[1.38, 0xe86a4a], [1.78, 0xe9e2cf]].forEach(([y, c], i) => up.add(box(.04, .22, .16, M(c, .8), 5.74, Y2 + y, -10.4 + i * .2)));
   wardrobe2(up, 5.1, -8.05, 1.45, .38, -1);
   // kamar B (selatan): kasur ganda, dinding lamel krem di kepala ranjang, lukisan, meja + bangku bundar, cermin bulat
-  bed2(up, 4.75, -5.8, 2.2, 1.65, null, 0, { double: true });
+  bed2(up, 4.6, -5.8, 2.0, 1.65, null, 0, { double: true });
   for (let i = 0; i < 22; i++) up.add(box(.05 + (i % 2) * .03, 2.4, .1, M(i % 2 ? 0xd9cfc6 : 0xcfc2b8, 1), 5.84 - (i % 2) * .02, Y2 + 1.3, -6.65 + i * .09));
   const art = new THREE.Group(); art.position.set(5.8, Y2 + 1.6, -5.8); art.rotation.y = -Math.PI / 2; art.add(box(.55, .7, .03, M(0xc9a35a, .5), 0, 0, 0)); art.add(box(.46, .6, .02, M(0xe4d2a8, 1), 0, 0, .02)); art.add(box(.24, .24, .025, M(0xc98a2a, 1), -.08, -.08, .035)); art.add(box(.14, .2, .025, M(0xa59c92, 1), .12, -.14, .035)); up.add(art);
   const desk = new THREE.Group(); desk.position.set(5.5, Y2, -6.95); desk.add(box(.55, .04, .8, walnutM(1, 1), 0, .75, 0)); desk.add(box(.5, .72, .04, walnutM(1, 1), 0, .38, -.38)); desk.add(box(.5, .72, .04, walnutM(1, 1), 0, .38, .38)); desk.add(cyl(.17, .17, .38, M(0xc9bfae, 1), -.2, .2, 0, 20)); up.add(desk);
   const mir = new THREE.Mesh(new THREE.CircleGeometry(.5, 36), M(0x16171a, .08, { metalness: .95 })); mir.position.set(5.82 - .0, Y2 + 1.45, -7.1); mir.rotation.y = -Math.PI / 2; up.add(mir);
   up.add(box(.4, .45, .5, walnutM(1, 1), 5.62, Y2 + .23, -4.7)); wardrobe2(up, 5.1, -7.42, 1.45, .38, 1);
-  // ruang santai: dua kursi putih + meja bulat kayu di sisi tangga
-  [-7.45, -5.5].forEach((z) => { const c = new THREE.Group(); c.add(box(.6, .3, .6, M(0xf6f6f6, 1), 0, .3, 0)); c.add(box(.12, .55, .6, M(0xf6f6f6, 1), -.3, .6, 0)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, -.3)); c.add(box(.6, .18, .12, M(0xf0f0f0, 1), 0, .4, .3)); c.position.set(1.45, Y2, z); c.rotation.y = Math.PI; up.add(c); });
-  const rt = cyl(.3, .3, .06, matTex(woodTex(), .5), 1.42, Y2 + .52, -6.5, 24); up.add(rt); up.add(cyl(.04, .04, .5, woodM(0xb97a4a), 1.42, Y2 + .26, -6.5, 10));
-  // kamar mandi lantai 2
-  const wc = new THREE.Group(); wc.position.set(1.65, Y2, -4.6); wc.add(cyl(.2, .14, .4, M(0xf2ead8, .15), 0, .2, 0)); const sT = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .04, 20), M(0xf2ead8, .15)); sT.position.set(0, .42, .12); sT.scale.z = 1.25; wc.add(sT); wc.add(box(.4, .45, .18, M(0xf2ead8, .15), 0, .6, -.2)); wc.rotation.y = Math.PI; up.add(wc);
-  up.add(box(.5, .08, .4, M(0xf0f0f2, .2), 2.4, Y2 + .85, -4.5)); up.add(cyl(.015, .015, .2, M(0xcfd2d6, .2, { metalness: .9 }), 2.4, Y2 + .98, -4.42));
+  // ruang santai (video): meja konsol walnut sepanjang pagar tangga + lemari di ujung, kursi krem berkaki hitam, lukisan di dinding
+  const wl = walnutM(1, 1);
+  up.add(box(.56, .06, 2.1, wl, 1.38, Y2 + .78, -6.45)); up.add(box(.05, .06, 2.1, blackM(), 1.14, Y2 + .84, -6.45)); up.add(box(.52, .74, .05, wl, 1.38, Y2 + .37, -5.43));
+  up.add(box(.5, .74, .75, wl, 1.38, Y2 + .37, -7.42)); up.add(box(.02, .66, .02, M(0x2a1c12, .6), 1.14, Y2 + .37, -7.42)); up.add(box(.02, .66, .02, M(0x2a1c12, .6), 1.14, Y2 + .37, -7.04));
+  const ch2 = new THREE.Group(); ch2.position.set(1.95, Y2, -6.4); ch2.rotation.y = Math.PI / 2 + .2; ch2.add(cyl(.23, .23, .06, M(0xcdb68a, 1), 0, .46, 0, 22)); const cb2 = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .34, 20, 1, true, 0, 3.6), M(0xcdb68a, 1, { side: THREE.DoubleSide })); cb2.position.set(0, .68, 0); ch2.add(cb2); [[-.14, -.14], [.14, -.14], [-.14, .14], [.14, .14]].forEach(([x, z]) => ch2.add(cyl(.012, .012, .46, blackM(), x, .23, z, 6))); up.add(ch2);
+  framedArt(up, .5, .65, 1.9, Y2 + 1.5, -8.9, 0, "flower");
+  // kamar mandi lantai 2 (video): bata putih, lantai gelap, pemanas air Modena, keran hitam, jendela tinggi sempit, cermin bulat
+  const yb = Y2 + 2.7;
+  wallTile(up, "x", -5.73, 1.07, 2.2, Y2, yb, 1); wallTile(up, "z", 1.07, -5.8, -4.3, Y2, yb, 1); wallTile(up, "z", 2.88, -5.8, -4.3, Y2, yb, -1); wallTile(up, "x", -4.37, 1.07, 2.88, Y2, yb, -1);
+  toilet(up, 1.75, Y2, -4.62, Math.PI, 0xf7f7f7);
+  const wh = new THREE.Group(); wh.position.set(1.5, Y2 + 2.05, -5.58); wh.add(box(.46, .6, .26, M(0xf6f6f6, .3), 0, 0, 0)); wh.add(box(.18, .34, .02, M(0x1b3350, .3), .1, .04, .14)); wh.add(cyl(.05, .05, .02, M(0xcfd2d6, .3, { metalness: .8 }), -.1, -.1, .14, 12)); wh.add(cyl(.012, .012, .3, M(0xcfd2d6, .3, { metalness: .8 }), -.1, -.45, .0, 6)); wh.add(cyl(.012, .012, .3, M(0xcfd2d6, .3, { metalness: .8 }), .08, -.45, .0, 6)); up.add(wh);
+  up.add(box(.06, .1, .22, blackM(), 1.12, Y2 + 1.1, -4.9, false)); up.add(cyl(.012, .012, .12, blackM(), 1.14, Y2 + 1.1, -4.9, 6));                   // keran hitam
+  up.add(plane(.28, 1.8, glowM(0xf4f9ff, 1.1), 2.52, Y2 + 1.35, -4.375, Math.PI));                                                                        // jendela tinggi buram
+  roundMirror(up, 2.86, Y2 + 1.55, -5.1, -Math.PI / 2, .3); 
   // jendela, tirai, AC, lampu
   windowDaylight(up, .65, 1.1, 3.1 + .32, Y2 + 1.0, -10.5 + .08, 0, 0x2a2c32, [2, 1]); curtain(up, 3.42, Y2 + .9, -10.5 + .12, .95, 1.9, 0);
   windowDaylight(up, 2.5, 2.2, 4.45, Y2, -4.3 - .08, Math.PI, 0x2a2c32, [4, 1]); curtain(up, 4.45, Y2 + .1, -4.3 - .14, 2.5, 2.1, Math.PI);
@@ -304,13 +332,13 @@ export const ROOMS = [
   { key: "makan",   label: "Makan & Tangga", floor: 1, pos: [4.5, 1.5, -8.6], look: [1.0, 1.0, -6.4],  fov: 85, photos: ["makan1", "makan2"] },
   { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: ["dapur"] },
   { key: "tidur",   label: "Kamar Tidur",   floor: 1, pos: [1.75, 1.5, -9.35], look: [.9, .6, -11.1],  fov: 88, photos: ["kamar-lt1"] },
-  { key: "mandi",   label: "Kamar Mandi",   floor: 1, pos: [1.4, 1.5, -7.2],  look: [.9, 1.0, -8.8],   fov: 95, photos: [] },
+  { key: "mandi",   label: "Kamar Mandi",   floor: 1, pos: [1.5, 1.5, -7.92], look: [.45, 1.0, -8.95], fov: 105, photos: ["mandi1"] },
   { key: "kolam",   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: ["kolam"] },
   { key: "atas",    label: "Denah Lt. 1",   floor: 1, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil", "upper"], photos: [] },
-  { key: "santai",  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: [] },
+  { key: "santai",  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: ["santai1", "santai2"] },
   { key: "tidur1",  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: ["kamar1"] },
   { key: "tidur2",  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.05, Y2 + 1.6, -4.75], look: [5.4, Y2 + .55, -6.6], fov: 100, photos: ["kamar2a", "kamar2b"] },
-  { key: "mandi2",  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.5, Y2 + 1.5, -5.4], look: [1.5, Y2 + .6, -4.5], fov: 100, photos: [] },
+  { key: "mandi2",  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.55, Y2 + 1.6, -5.6], look: [1.3, Y2 + .8, -4.5], fov: 100, photos: ["mandi2", "mandi2b"] },
   { key: "balkon",  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
   { key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
 ];
