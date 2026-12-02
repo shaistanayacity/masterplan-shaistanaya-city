@@ -522,12 +522,18 @@ function buildSlate(style, opts = {}) {
       for (let k = 0; k < 5; k++) bush(row, gx1 - .7 - (k % 2) * .4, gz0 + .5 + k * .95, k % 2 ? 0x3f8a3a : 0x5a9a42, .42);
       bush(row, gx0 + .6, gz0 + .9, 0x4f8f3d, .5); bush(row, gx0 + .7, gz0 + 1.8, flo[2], .3);
       tree(row, gx1 - 1.6, gz0 + 1.2, 4);
+      // taman di sisi kiri (depan porch unit pojok): hamparan rumput dengan bibir putih + semak, menyambung ke taman sudut
+      const lx0 = x0 - 6.2, lx1 = gx0, lz0 = 2.0, lz1 = gz1, lcx = (lx0 + lx1) / 2;
+      row.add(box(lx1 - lx0, .08, lz1 - lz0, mk(0x6fa845), lcx, .06, (lz0 + lz1) / 2, false));
+      row.add(box(lx1 - lx0, .3, .22, lip, lcx, .18, lz1, false)); row.add(box(.22, .3, lz1 - lz0, lip, lx0, .18, (lz0 + lz1) / 2, false));
+      for (let k = 0; k < 6; k++) { bush(row, lx0 + .7 + k * ((lx1 - lx0 - 1.4) / 5), lz1 - .7 - (k % 2) * .4, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .36 + (k % 3) * .07); bush(row, lx0 + 1.1 + k * ((lx1 - lx0 - 2) / 5), lz1 - .75 - (k % 2) * .4, flo[(k + 1) % 4], .19); }
+      bush(row, lx0 + 1.0, lz0 + .8, 0x4f8f3d, .45); bush(row, lx0 + 2.2, lz0 + .7, flo[0], .26);
     }
     total += EX;
   }
   row.position.x = -total / 2; g.add(row);
   const gx = -total / 2;
-  const hookCars = [[gx + 3.2, 3.6, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.6, 0x16181d, 4.6, 1.5]];
+  const hookCars = [[gx + 3.2, 3.6, 0xf2f3f5, 4.7, 1.5], [gx + 16.0, 3.6, 0x16181d, 4.6, 1.5]];
   const rowCars = [[gx + 3.2, 3.5, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.5, 0x1c1e22, 4.6, 1.5], [gx + 30.8, 3.5, 0xb8bcc4, 4.5, 1.4]];
   environment(g, {
     x0: gx, x1: gx + total, cars: opts.hook ? hookCars : rowCars,
