@@ -5,7 +5,6 @@
   var CFG = {
     number: "6282330034200",                       // +62 823-3003-4200 (format wa.me: tanpa + / spasi / strip)
     title: "Shaistanaya City",
-    subtitle: "Biasanya membalas dalam beberapa menit",
     greeting: "Halo! 👋 Ada yang bisa kami bantu? Tanya soal unit, harga, atau jadwal survei di sini.",
     message: "Halo, saya tertarik dengan Shaistanaya City. Mohon info lebih lanjut.",
     unitMessage: "Halo, saya tertarik dengan unit {unit} di Shaistanaya City. Mohon info lebih lanjut.",
@@ -38,7 +37,7 @@
   root.innerHTML =
     '<div class="wa__card" id="wa-card" hidden role="dialog" aria-label="Chat WhatsApp">' +
       '<div class="wa__head"><div class="wa__avatar" aria-hidden="true">' + icon() + '</div>' +
-        '<div class="wa__who"><strong>' + CFG.title + '</strong><span>' + CFG.subtitle + '</span></div>' +
+        '<div class="wa__who"><strong>' + CFG.title + '</strong></div>' +
         '<button type="button" class="wa__x" id="wa-x" aria-label="Tutup">&times;</button></div>' +
       '<div class="wa__body"><div class="wa__bubble">' + CFG.greeting + '</div></div>' +
       '<a class="wa__cta" id="wa-cta" target="_blank" rel="noopener noreferrer" href="' + buildUrl("") + '">' + icon() + '<span>Chat via WhatsApp</span></a>' +
