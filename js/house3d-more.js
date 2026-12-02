@@ -516,16 +516,26 @@ function buildSlate(style, opts = {}) {
     }
     if (style === "newgwen") {                                       // teras kayu sudut: kanopi polikarbonat melengkung, 2 kursi + meja, kerikil, bibir taman putih melengkung
       const cw = EX + .6, cz = 2.9, hC = gh * .93, rc = 1.1;
-      const deck = box(cw - .4, .08, 3.0, new THREE.MeshStandardMaterial({ color: 0x9b6d49, roughness: .8 }), x0 + EX / 2, .04, cz, false); row.add(deck);
-      row.add(box(cw, .06, 1.3, mk(0x8d9194, 1), x0 + EX / 2, .03, cz + 2.2, false));
+      const deck = box(cw - .4, .08, 3.0, new THREE.MeshStandardMaterial({ color: 0x9b6d49, roughness: .8 }), x0 + EX / 2, .1, cz, false); row.add(deck);
+      row.add(box(cw, .06, 1.3, mk(0x8d9194, 1), x0 + EX / 2, .09, cz + 2.2, false));
       const can = box(cw, .1, 3.4, plate, x0 + EX / 2, hC, cz, false); row.add(can);
       row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz - 1.7, false)); row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz + 1.7, false));
       for (let k = 0; k <= 4; k++) row.add(box(.07, .1, 3.4, frameM, x0 - .1 + k * (cw / 4), hC + .1, cz, false));
       [[x0 - .1, cz + 1.7], [x0 + cw - .3, cz + 1.7]].forEach(([px, pz]) => row.add(box(.12, hC, .12, frameM, px, hC / 2, pz, false)));
-      const chair = (cx2, cz2, ry) => { const c = new THREE.Group(); c.add(box(.5, .06, .5, mk(0x6b3f27, .8), 0, .5, 0, false)); [[-.22, -.22], [.22, -.22], [-.22, .22], [.22, .22]].forEach(([a, b]) => c.add(box(.04, .5, .04, frameM, a, .25, b, false))); c.add(box(.5, .5, .05, frameM, 0, .78, -.24, false)); c.position.set(cx2, .08, cz2); c.rotation.y = ry; row.add(c); };
+      const chair = (cx2, cz2, ry) => { const c = new THREE.Group(); c.add(box(.5, .06, .5, mk(0x6b3f27, .8), 0, .5, 0, false)); [[-.22, -.22], [.22, -.22], [-.22, .22], [.22, .22]].forEach(([a, b]) => c.add(box(.04, .5, .04, frameM, a, .25, b, false))); c.add(box(.5, .5, .05, frameM, 0, .78, -.24, false)); c.position.set(cx2, .14, cz2); c.rotation.y = ry; row.add(c); };
       chair(x0 + EX / 2 - .7, cz - .2, .3); chair(x0 + EX / 2 + .7, cz - .2, -.3);
-      const tb = new THREE.Mesh(new THREE.CylinderGeometry(.28, .22, .5, 16), frameM); tb.position.set(x0 + EX / 2, .33, cz - .1); row.add(tb);
-      const curb = new THREE.Mesh(new THREE.TorusGeometry(5.6, .16, 6, 40, Math.PI * .5), mk(0xf2f2f4, .8)); curb.rotation.x = Math.PI / 2; curb.scale.set(1, 1, 1.0); curb.position.set(x0 + EX / 2, .3, cz - 1.7); curb.rotation.z = Math.PI * .75; row.add(curb);
+      const tb = new THREE.Mesh(new THREE.CylinderGeometry(.28, .22, .5, 16), frameM); tb.position.set(x0 + EX / 2, .39, cz - .1); row.add(tb);
+      // taman sudut: rumput dengan bibir putih, semak berbunga, pohon kecil (seperti foto)
+      const gx0 = x0 - .8, gx1 = x0 + EX + 5.5, gz0 = .4, gz1 = 5.6, gcx = (gx0 + gx1) / 2;
+      row.add(box(gx1 - gx0, .08, gz1 - gz0, mk(0x6fa845), gcx, .06, (gz0 + gz1) / 2, false));
+      const lip = mk(0xf4f4f5, .8);
+      row.add(box(gx1 - gx0, .3, .22, lip, gcx, .18, gz1, false)); row.add(box(.22, .3, gz1 - gz0, lip, gx1, .18, (gz0 + gz1) / 2, false)); row.add(box(.22, .3, gz1 - gz0, lip, gx0, .18, (gz0 + gz1) / 2, false));
+      row.add(box(cw - .2, .02, 1.0, mk(0x8d9194, 1), x0 + EX / 2, .1, cz + 1.9, false));
+      const flo = [0xe86fa3, 0xf4f1ea, 0xe0572b, 0xf0b6d0];
+      for (let k = 0; k < 9; k++) { bush(row, gx0 + .7 + k * ((gx1 - gx0 - 1.4) / 8), gz1 - .7 - (k % 2) * .5, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .38 + (k % 3) * .08); bush(row, gx0 + 1.1 + k * ((gx1 - gx0 - 2) / 8), gz1 - .75 - (k % 2) * .5, flo[k % 4], .2); }
+      for (let k = 0; k < 5; k++) bush(row, gx1 - .7 - (k % 2) * .4, gz0 + .5 + k * .95, k % 2 ? 0x3f8a3a : 0x5a9a42, .42);
+      bush(row, gx0 + .6, gz0 + .9, 0x4f8f3d, .5); bush(row, gx0 + .7, gz0 + 1.8, flo[2], .3);
+      tree(row, gx1 - 1.6, gz0 + 1.2, 4);
     }
     total += EX;
   }
