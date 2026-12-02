@@ -419,8 +419,9 @@ BLOCKS.append(make_block(
     # putih di gambar sumber (belum dijual/diputuskan) -- HOLD, bukan SOLD. Unit 01 juga
     # persil hook (LT 133,1) di ujung kanan, sama seperti pola E7/ANGELINE.
     "E8", "sierra", (811, 1432, 1210, 1542), 9, "rtl", skip_four=True,
+    # Revisi: unit 09 CLOSED (terjual).
     type_key="ARNICA_GARDEN_E8",
-    available={6, 9, 10},
+    available={6, 10},
     hold={1},
     hold_label="BELUM DIJUAL",
     overrides={1: "ARNICA_E8_HOOK_R", 10: "ARNICA_GARDEN_E8_HOOK"},
@@ -466,8 +467,9 @@ BLOCKS.append(make_block(
 BLOCKS.append(make_block(
     # Revisi (1 Sep 2026): F3 tersedia sisa 06, 05, 02 -- lainnya SOLD. 7 lots, no unit "04".
     "F3", "montana", (903, 1936, 1192, 2017), 7, "rtl", skip_four=True,
+    # Revisi: unit 05 CLOSED (terjual) -- F3 sekarang sold out.
     type_key="NEW_GWEN",
-    available={5},
+    available=set(),
     street="JL. MONTANA F3",
 ))
 
@@ -547,8 +549,9 @@ BLOCKS.append(make_block(
     # 09 di ujung kiri (sebelah LAPANGAN), sama seperti F11 (bukan hook, LT 72).
     # Revisi (9 Okt 2026): unit 07 terjual -- dikeluarkan dari available.
     "F12", "montana", (868, 2900, 1220, 2988), 8, "rtl", skip_four=True,
+    # Revisi: unit 02 CLOSED (terjual).
     type_key="GWEN",
-    available={2, 5},
+    available={5},
     overrides={1: "GWEN_HOOK"},
     street="JL. MONTANA F12",
 ))
