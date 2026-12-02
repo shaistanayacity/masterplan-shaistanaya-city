@@ -208,7 +208,7 @@
         rooms.querySelectorAll(".hv-room").forEach((b) => b.classList.toggle("is-on", b.dataset.key === r.key));
         photos.innerHTML = "";
         const addImg = (src, alt) => { const im = document.createElement("img"); im.src = src; im.alt = alt; im.loading = "lazy"; im.addEventListener("click", () => { document.getElementById("hv-lightbox-img").src = im.src; hvLightbox.hidden = false; }); photos.appendChild(im); };
-        if (r.photos.length) { const cap = document.createElement("div"); cap.className = "hv-photos__cap"; cap.textContent = (cfg.source || "Foto asli") + " (ketuk untuk perbesar)"; photos.appendChild(cap); r.photos.forEach((n) => addImg(cfg.photos + n + ".jpg", r.label)); }
+        // foto unit contoh sengaja tidak ditampilkan (permintaan); file foto tetap ada di assets/interior/ dan datanya di room.photos.
         const planSrc = cfg.plans ? cfg.plans[r.floor || 1] : cfg.plan; if (planSrc) { const cap2 = document.createElement("div"); cap2.className = "hv-photos__cap"; cap2.textContent = "Denah lantai " + (r.floor || 1) + " (ketuk untuk perbesar)"; photos.appendChild(cap2); addImg(planSrc, "Denah"); }
       };
       viewer = m.mountInterior(hvBody, onRoom);
