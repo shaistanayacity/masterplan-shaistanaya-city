@@ -467,7 +467,7 @@ function buildSlate(style, opts = {}) {
   }
   const row = new THREE.Group();
   const endBay = !!opts.hook && style === "newgwen";   // New Gwen Hook: ujung kanan = bagian sempit + sirip, sama seperti ujung kiri
-  const seq = opts.hook ? (endBay ? ["S", "A", "B", "S", "A", "S"] : ["S", "A", "B", "S", "A"]) : ["S", "A", "B", "S", "A", "B", "S"];
+  const seq = opts.hook ? (endBay ? ["S", "A", "B", "S", "A", "B", "S"] : ["S", "A", "B", "S", "A"]) : ["S", "A", "B", "S", "A", "B", "S"];
   let xc = 0;
   const addFin = (x, geo = finGeo) => { const f = new THREE.Mesh(geo, white); f.position.set(x - .15, 0, 0); f.castShadow = true; row.add(f); };
   seq.forEach((t, i) => {
