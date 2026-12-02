@@ -465,12 +465,22 @@ function buildSlate(style, opts = {}) {
     u.add(box(SB - .1, .22, .12, white, SB / 2, yBE + .08, .42, false));
     return u;
   }
+  // kanopi carport baja hitam (rangka + pelat tembus pandang) di depan bagian sempit, seperti foto unit contoh New Gwen
+  const frameM = mk(0x15171b, .5), plate = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: .4, transparent: true, opacity: .75 });
+  function pergola(x0, w) {
+    const p = new THREE.Group(), hP = gh * .92, dP = 4.6, z1 = dP + .4;
+    p.add(box(w, .12, dP, plate, x0 + w / 2, hP, .4 + dP / 2, false));
+    for (let k = 0; k <= 4; k++) p.add(box(.07, .1, dP, frameM, x0 + .05 + k * (w - .1) / 4, hP + .1, .4 + dP / 2, false));
+    for (let k = 0; k <= 3; k++) p.add(box(w, .08, .07, frameM, x0 + w / 2, hP + .1, .4 + k * dP / 3, false));
+    [[x0 + .1, z1 - .1], [x0 + w - .1, z1 - .1]].forEach(([px, pz]) => p.add(box(.12, hP, .12, frameM, px, hP / 2, pz, false)));
+    return p;
+  }
   const row = new THREE.Group();
   const seq = opts.hook ? ["S", "A", "B", "S", "A"] : ["S", "A", "B", "S", "A", "B"];
   let xc = 0;
   const addFin = (x, geo = finGeo) => { const f = new THREE.Mesh(geo, white); f.position.set(x - .15, 0, 0); f.castShadow = true; row.add(f); };
   seq.forEach((t, i) => {
-    if (t === "S") { if (i === 0) addFin(0, finB); row.add(bay(xc)); xc += SB; }
+    if (t === "S") { if (i === 0) addFin(0, finB); row.add(bay(xc)); if (style === "newgwen") row.add(pergola(xc - .5, SB + 1.0)); xc += SB; }
     else {
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
@@ -503,6 +513,19 @@ function buildSlate(style, opts = {}) {
     if (style === "angeline") {                                    // jendela samping lantai atas (kotak berbingkai gelap)
       row.add(box(.12, 1.9, 3.2, mk(0x3b3e46), x0 + EX + .02, gh + uh * .75, -3.2, false));
       const sw = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ color: 0xffd896 })); sw.rotation.y = Math.PI / 2; sw.position.set(x0 + EX + .09, gh + uh * .75, -3.2); row.add(sw);
+    }
+    if (style === "newgwen") {                                       // teras kayu sudut: kanopi polikarbonat melengkung, 2 kursi + meja, kerikil, bibir taman putih melengkung
+      const cw = EX + .6, cz = 2.9, hC = gh * .93, rc = 1.1;
+      const deck = box(cw - .4, .08, 3.0, new THREE.MeshStandardMaterial({ color: 0x9b6d49, roughness: .8 }), x0 + EX / 2, .04, cz, false); row.add(deck);
+      row.add(box(cw, .06, 1.3, mk(0x8d9194, 1), x0 + EX / 2, .03, cz + 2.2, false));
+      const can = box(cw, .1, 3.4, plate, x0 + EX / 2, hC, cz, false); row.add(can);
+      row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz - 1.7, false)); row.add(box(cw + .1, .1, .09, frameM, x0 + EX / 2, hC + .1, cz + 1.7, false));
+      for (let k = 0; k <= 4; k++) row.add(box(.07, .1, 3.4, frameM, x0 - .1 + k * (cw / 4), hC + .1, cz, false));
+      [[x0 - .1, cz + 1.7], [x0 + cw - .3, cz + 1.7]].forEach(([px, pz]) => row.add(box(.12, hC, .12, frameM, px, hC / 2, pz, false)));
+      const chair = (cx2, cz2, ry) => { const c = new THREE.Group(); c.add(box(.5, .06, .5, mk(0x6b3f27, .8), 0, .5, 0, false)); [[-.22, -.22], [.22, -.22], [-.22, .22], [.22, .22]].forEach(([a, b]) => c.add(box(.04, .5, .04, frameM, a, .25, b, false))); c.add(box(.5, .5, .05, frameM, 0, .78, -.24, false)); c.position.set(cx2, .08, cz2); c.rotation.y = ry; row.add(c); };
+      chair(x0 + EX / 2 - .7, cz - .2, .3); chair(x0 + EX / 2 + .7, cz - .2, -.3);
+      const tb = new THREE.Mesh(new THREE.CylinderGeometry(.28, .22, .5, 16), frameM); tb.position.set(x0 + EX / 2, .33, cz - .1); row.add(tb);
+      const curb = new THREE.Mesh(new THREE.TorusGeometry(5.6, .16, 6, 40, Math.PI * .5), mk(0xf2f2f4, .8)); curb.rotation.x = Math.PI / 2; curb.scale.set(1, 1, 1.0); curb.position.set(x0 + EX / 2, .3, cz - 1.7); curb.rotation.z = Math.PI * .75; row.add(curb);
     }
     total += EX;
   }

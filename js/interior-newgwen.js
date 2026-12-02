@@ -251,7 +251,7 @@ export function build() {
 export const ROOMS = [
   { key: "tamu",  label: "Ruang Tamu",   pos: [1.0, 1.55, -.55],  look: [4.4, .85, -2.3],  fov: 80,  photos: ["tamu", "tamu2"] },
   { key: "makan", label: "Ruang Makan",  pos: [3.7, 1.5, -1.0],   look: [1.0, .9, -3.7],   fov: 80,  photos: ["makan", "tamu2"] },
-  { key: "anak",  label: "Kamar Anak",   pos: [2.2, 1.55, -4.55], look: [.8, 1.0, -6.3],   fov: 100, photos: ["anak", "anak2"] },
+  { key: "anak",  label: "Kamar Anak",   pos: [2.25, 1.55, -4.5], look: [1.0, 1.1, -6.3], fov: 105, photos: ["anak", "anak2"] },
   { key: "utama", label: "Kamar Utama",  pos: [5.05, 1.55, -4.55], look: [4.0, .85, -7.1], fov: 100,  photos: ["utama", "utama2", "utama3"] },
   { key: "mandi", label: "Kamar Mandi",  pos: [2.9, 1.55, -7.62], look: [2.9, 1.0, -8.9],  fov: 100, photos: ["mandi", "mandi2", "mandi3"] },
   { key: "dapur", label: "Dapur",        pos: [2.0, 1.5, -6.7],   look: [.8, .9, -8.5],    fov: 100, photos: ["dapur"] },
