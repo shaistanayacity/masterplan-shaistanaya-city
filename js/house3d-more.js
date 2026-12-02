@@ -466,7 +466,8 @@ function buildSlate(style, opts = {}) {
     return u;
   }
   const row = new THREE.Group();
-  const seq = opts.hook ? ["S", "A", "B", "S", "A"] : ["S", "A", "B", "S", "A", "B", "S"];
+  const endBay = !!opts.hook && style === "newgwen";   // New Gwen Hook: ujung kanan = bagian sempit + sirip, sama seperti ujung kiri
+  const seq = opts.hook ? (endBay ? ["S", "A", "B", "S", "A", "S"] : ["S", "A", "B", "S", "A"]) : ["S", "A", "B", "S", "A", "B", "S"];
   let xc = 0;
   const addFin = (x, geo = finGeo) => { const f = new THREE.Mesh(geo, white); f.position.set(x - .15, 0, 0); f.castShadow = true; row.add(f); };
   seq.forEach((t, i) => {
@@ -475,12 +476,12 @@ function buildSlate(style, opts = {}) {
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
       xc += W;
-      if (t === "B") addFin(xc);                                  // sirip kanan B (batas dengan bagian sempit / ujung)
+      if (t === "B" || (t === "A" && seq[i + 1] === "S")) addFin(xc);                                  // sirip kanan B (batas dengan bagian sempit / ujung)
     }
   });
   const xEnd = xc;
-  const EX = 3.8;
-  if (opts.hook) addFin(xEnd, wallGeo);
+  const EX = endBay ? SB : 3.8;
+  if (opts.hook && !endBay) addFin(xEnd, wallGeo);
   let total = xEnd;
   if (opts.hook) {
     // unit pojok melebar: dinding kayu lantai bawah + dinding putih polos di atas, atap slate menerus,
@@ -488,7 +489,8 @@ function buildSlate(style, opts = {}) {
     const woodTex = canvasTex(256, 256, (c, w, h) => planks(c, w, h, 0, h, WOOD[style].a, WOOD[style].b, WOOD[style].a, Math.round(WOOD[style].step * 256 / 1.4)));
     woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(2, 1.2);
     const wood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: .85 });
-    const x0 = xEnd, cxx = x0 + EX / 2;
+    const x0 = endBay ? xEnd - SB : xEnd, cxx = x0 + EX / 2;
+    if (!endBay) {
     row.add(box(EX, yEave, D, white, cxx, yEave / 2, -D / 2));
     const wf = new THREE.Mesh(new THREE.PlaneGeometry(EX, gh), wood); wf.position.set(cxx, gh / 2, .02); row.add(wf);
     row.add(box(EX, .12, 1.0, mk(0x62656e), cxx, gh * .97, .5));
@@ -503,6 +505,7 @@ function buildSlate(style, opts = {}) {
     if (style === "angeline") {                                    // jendela samping lantai atas (kotak berbingkai gelap)
       row.add(box(.12, 1.9, 3.2, mk(0x3b3e46), x0 + EX + .02, gh + uh * .75, -3.2, false));
       const sw = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ color: 0xffd896 })); sw.rotation.y = Math.PI / 2; sw.position.set(x0 + EX + .09, gh + uh * .75, -3.2); row.add(sw);
+    }
     }
     if (style === "newgwen") {                                       // teras kayu sudut: kanopi polikarbonat melengkung, 2 kursi + meja, kerikil, bibir taman putih melengkung
       const cw = EX + .6, cz = 2.9, frameM = mk(0x15171b, .5);
@@ -529,7 +532,7 @@ function buildSlate(style, opts = {}) {
       for (let k = 0; k < 6; k++) { bush(row, lx0 + .7 + k * ((lx1 - lx0 - 1.4) / 5), lz1 - .7 - (k % 2) * .4, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .36 + (k % 3) * .07); bush(row, lx0 + 1.1 + k * ((lx1 - lx0 - 2) / 5), lz1 - .75 - (k % 2) * .4, flo[(k + 1) % 4], .19); }
       bush(row, lx0 + 1.0, lz0 + .8, 0x4f8f3d, .45); bush(row, lx0 + 2.2, lz0 + .7, flo[0], .26);
     }
-    total += EX;
+    if (!endBay) total += EX;
   }
   row.position.x = -total / 2; g.add(row);
   const gx = -total / 2;
