@@ -164,10 +164,17 @@ function masterRoom(g) {
   // meja rias putih + cermin lengkung emas
   const v = new THREE.Group(); v.position.set(3.65, 0, z1 + .22); v.add(box(.4, .75, .4, M(0xf0f0f2, .4), 0, .38, 0)); v.add(box(.4, .04, .44, M(0xdcdce0, .3), 0, .76, 0)); const mir = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .03, 24, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), M(0xd8dde2, .05, { metalness: .9 })); mir.position.set(-.18, 1.6, 0); v.add(mir); v.add(box(.03, .85, .5, M(0xd8dde2, .05, { metalness: .9 }), -.18, 1.2, 0)); v.add(cyl(.1, .1, .2, M(0x44474c, 1), .2, .1, .5)); v.add(cyl(.02, .02, .5, M(0x111, .4), .1, 1.0, -.1)); g.add(v);
   // lemari dinding (rak terbuka + gantungan baju + kabinet hitam)
-  const wd = new THREE.Group(); wd.position.set(x0 + .27, 0, -5.3);
-  wd.add(box(.5, 2.05, 1.3, M(0xfafafa, .3), 0, 1.03, 0)); wd.add(box(.46, .9, 1.22, M(0x14151a, .3), .0, .5, 0)); wd.add(box(.46, .03, 1.2, M(0xfafafa, .3), 0, .95, 0)); for (let i = 0; i < 4; i++) wd.add(box(.46, .03, .55, M(0xfafafa, .3), 0, 1.2 + i * .28, -.33));
-  wd.add(cyl(.012, .012, .62, M(0xcfcfd2, .3, { metalness: .8 }), 0, 1.8, .28)).rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) wd.add(box(.04, .5, .24, M([0xe9d98a, 0xf1f1ee, 0x2a2a2e, 0xdcd8c8, 0xece5c9][i], 1), 0, 1.5, .08 + i * .12));
-  [[.1, 1.05], [.1, 1.5], [.1, 1.95]].forEach(([x, y], i) => wd.add(box(.2, .18, .22, M(0xd8c8b0, 1), .0, y + .08 + i * .0, -.42)));
+  const wd = new THREE.Group(); wd.position.set(x0 + .27, 0, -5.3);                           // lokal +x = ke dalam kamar, z = lebar 1,3 m
+  const wh = M(0xfafafa, .3), bk = M(0x14151a, .3);
+  wd.add(box(.03, 2.1, 1.34, wh, -.235, 1.05, 0)); wd.add(box(.5, .04, 1.34, wh, 0, 2.1, 0));                         // panel belakang + atap
+  [-.66, 0, .66].forEach((z) => wd.add(box(.5, 2.1, .03, wh, 0, 1.05, z)));                                              // sisi + sekat tengah
+  wd.add(box(.46, .86, 1.28, bk, .02, .45, 0)); wd.add(box(.5, .03, 1.34, wh, 0, .9, 0));                               // kabinet hitam di bawah
+  for (let i = 0; i < 4; i++) wd.add(box(.46, .03, .62, wh, 0, 1.2 + i * .28, -.33));                                   // rak terbuka (kiri)
+  wd.add(box(.46, .03, .62, wh, 0, 1.78, .33));                                                                          // rak atas (kanan)
+  { const rodW = cyl(.012, .012, .62, M(0xcfcfd2, .3, { metalness: .8 }), 0, 1.72, .33); rodW.rotation.x = Math.PI / 2; wd.add(rodW); }
+  [0xe9d98a, 0xf1f1ee, 0x2a2a2e, 0xdcd8c8, 0xece5c9].forEach((c, i) => wd.add(box(.04, .55, .22, M(c, 1), 0, 1.4, .08 + i * .12)));                                 // baju tergantung
+  [0, 1, 2].forEach((i) => wd.add(box(.3, .06, .4, M(0xf3f1ec, 1), 0, 1.25 + i * .28, -.33)));                          // handuk terlipat
+  [[.12, 1.5, 0x2a2a2e], [.08, 1.78, 0xc8b99a]].forEach(([d, y, c]) => wd.add(box(.2, .26, .22, M(c, 1), 0, y + .1, -.36)));                                       // kotak & buku
   g.add(wd);
   windowDaylight(g, .6, 1.5, x1 - .06, .55, -6.3, -Math.PI / 2, 0x16171a, [1, 3]); curtain(g, x1 - .1, .5, -6.3, 1.0, 2.2, -Math.PI / 2);
   ac(g, 4.4, 2.45, z0 - .08, 0); framedArt(g, .55, .75, x1 - .05, 1.55, -5.1, -Math.PI / 2, "flower"); downlight(g, 4.6, HB, -5.9); downlight(g, 4.6, HB, -6.6);
@@ -182,7 +189,7 @@ function bathroom(g) {
   // closet duduk
   const wc = new THREE.Group(); wc.position.set(bx1 - .32, 0, bz1 + .5); wc.add(cyl(.2, .14, .4, M(0xf8f8f8, .15), 0, .2, 0)); const seat = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .04, 20), M(0xf4f4f4, .15)); seat.position.set(0, .42, .1); seat.scale.z = 1.25; wc.add(seat); wc.add(box(.36, .4, .16, M(0xf8f8f8, .15), 0, .55, -.2)); wc.add(cyl(.03, .03, .01, M(0xcfd2d6, .2, { metalness: .7 }), 0, .76, -.2)); g.add(wc);
   // shower: selang + hand-shower + kran krom + gantungan hitam + lubang air
-  g.add(cyl(.012, .012, .75, M(0xcfd2d6, .2, { metalness: .9 }), bx0 + .06, 1.3, bz1 + .45)).rotation.x = .0; g.add(cyl(.06, .05, .03, M(0xd6d9de, .2, { metalness: .9 }), bx0 + .07, 1.95, bz1 + .45)); g.add(box(.1, .06, .06, M(0xcfd2d6, .2, { metalness: .9 }), bx0 + .06, 1.05, bz1 + .45));
+  g.add(cyl(.012, .012, .75, M(0xcfd2d6, .2, { metalness: .9 }), bx0 + .06, 1.3, bz1 + .45)); g.add(cyl(.06, .05, .03, M(0xd6d9de, .2, { metalness: .9 }), bx0 + .07, 1.95, bz1 + .45)); g.add(box(.1, .06, .06, M(0xcfd2d6, .2, { metalness: .9 }), bx0 + .06, 1.05, bz1 + .45));
   [.4, .7].forEach((dz) => g.add(sph(.025, M(0x111, .3), bx0 + .05, 1.6, bz1 + dz))); g.add(cyl(.07, .07, .01, M(0xb9bcc2, .3, { metalness: .8 }), (bx0 + bx1) / 2, .005, bz1 + .5));
   // ceruk (niche) dengan tanaman + botol + pot hitam
   g.add(box(.5, .12, .02, M(0xdcd0b8, .3), (bx0 + bx1) / 2, 1.2, bz1 + .06)); g.add(cyl(.03, .03, .08, M(0x1a1a1c), (bx0 + bx1) / 2 - .1, 1.26, bz1 + .08)); g.add(cyl(.03, .03, .08, M(0x1a1a1c), (bx0 + bx1) / 2, 1.26, bz1 + .08)); g.add(sph(.03, M(0x4f8a3a, 1), (bx0 + bx1) / 2 + .15, 1.26, bz1 + .08));
@@ -242,12 +249,12 @@ export function build() {
 }
 
 export const ROOMS = [
-  { key: "tamu",  label: "Ruang Tamu",   pos: [4.7, 1.6, -4.0],   look: [1.0, 1.25, -1.2], fov: 78, photos: ["tamu", "tamu2"] },
-  { key: "makan", label: "Ruang Makan",  pos: [3.4, 1.6, -.9],    look: [.9, 1.05, -3.7],  fov: 78, photos: ["makan", "tamu2"] },
-  { key: "anak",  label: "Kamar Anak",   pos: [2.15, 1.45, -4.55], look: [.7, 1.05, -6.3],  fov: 95, photos: ["anak", "anak2"] },
-  { key: "utama", label: "Kamar Utama",  pos: [5.15, 1.55, -4.6], look: [4.5, 1.0, -7.3],  fov: 100, photos: ["utama", "utama2", "utama3"] },
-  { key: "mandi", label: "Kamar Mandi",  pos: [2.9, 1.5, -6.55],  look: [2.9, 1.1, -8.8],  fov: 95, photos: ["mandi", "mandi2", "mandi3"] },
-  { key: "dapur", label: "Dapur",        pos: [2.0, 1.5, -6.9],   look: [.8, .9, -8.7],    fov: 95, photos: ["dapur"] },
+  { key: "tamu",  label: "Ruang Tamu",   pos: [1.0, 1.55, -.55],  look: [4.4, .85, -2.3],  fov: 80,  photos: ["tamu", "tamu2"] },
+  { key: "makan", label: "Ruang Makan",  pos: [3.7, 1.5, -1.0],   look: [1.0, .9, -3.7],   fov: 80,  photos: ["makan", "tamu2"] },
+  { key: "anak",  label: "Kamar Anak",   pos: [2.2, 1.55, -4.55], look: [.8, 1.0, -6.3],   fov: 100, photos: ["anak", "anak2"] },
+  { key: "utama", label: "Kamar Utama",  pos: [5.05, 1.55, -4.55], look: [4.0, .85, -7.1], fov: 100,  photos: ["utama", "utama2", "utama3"] },
+  { key: "mandi", label: "Kamar Mandi",  pos: [2.9, 1.55, -7.62], look: [2.9, 1.0, -8.9],  fov: 100, photos: ["mandi", "mandi2", "mandi3"] },
+  { key: "dapur", label: "Dapur",        pos: [2.0, 1.5, -6.7],   look: [.8, .9, -8.5],    fov: 100, photos: ["dapur"] },
 ];
 
 // ---------- penampil: geser untuk melihat sekeliling, roda/cubit untuk zoom, tombol pindah ruangan ----------

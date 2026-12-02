@@ -239,6 +239,8 @@ Kunci memakai awalan nama tipe, jadi `"ANGELINE"` juga berlaku untuk varian Hook
 
 ## Interior 3D (New Gwen)
 
+(Perbaikan: kamera tiap ruangan sekarang benar-benar berada di dalam ruangannya; lemari kamar utama yang sebelumnya tergeletak karena terputar dibangun ulang sebagai rak terbuka berdiri.)
+
 (Disamakan lagi dengan video house tour New Gwen: lantai beige mengkilap, sofa abu muda, karpet abstrak hitam-putih, meja makan marmer putih
 dengan kursi abu-biru, tanaman berbunga di pot emas, dapur dengan lukisan botanikal.)
 
