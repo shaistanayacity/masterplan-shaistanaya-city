@@ -255,8 +255,8 @@ ubin bata putih berlantai gelap, aksesori hitam, cermin bulat, pemanas air Moden
 Tombol **Tampak Depan** di Interior memakai model tampak luar Arnica yang sama persis (`buildArnica` di `js/house3d.js`), jadi fasad
 nya identik dengan tab Tampak Luar.
 
-Foto asli unit contoh (kamar 1 dan 2 lantai 2, kolam, dapur) ada di `assets/interior/arnica-pool/` dan muncul di pojok kanan atas pada
-ruangan yang bersangkutan. Model disamakan dengan foto: lemari walnut berlaci putih, dinding lamel krem, kepala ranjang kain abu,
+Foto asli unit contoh ada di `assets/interior/` tetapi **tidak ditampilkan** di overlay (permintaan); yang tampil di pojok kanan atas hanya
+denah lantai Arnica. Untuk menampilkannya lagi, kembalikan baris `r.photos` di `onRoom` pada `js/app.js`. Model disamakan dengan foto: lemari walnut berlaci putih, dinding lamel krem, kepala ranjang kain abu,
 kolam bermozaik biru dengan tangga stainless dan dek kayu, serta dapur berlemari walnut dengan backsplash marmer. Ruang tamu dan
 makan juga mengikuti foto: sofa hijau-abu, meja makan bundar hitam, lemari di bawah tangga (dispenser + microwave), dinding TV kayu
 terang dengan lamel walnut, rak marmer berlampu, dan lampu gantung cincin emas; kamar lantai 1 berkasur single berkepala biru tua.
