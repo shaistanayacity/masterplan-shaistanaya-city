@@ -119,7 +119,7 @@ export function box(w, h, d, mat, x, y, z, cast = true) {
   m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; return m;
 }
 
-function buildArnica(opts = {}) {
+export function buildArnica(opts = {}) {
   const g = new THREE.Group();
   const gh = G * W, h1 = H1 * W, rise = RISE * W, topH = T * W;       // meter
   const sideMat = new THREE.MeshStandardMaterial({ color: 0xcfd3e0, roughness: .85 });
