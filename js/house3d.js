@@ -2,7 +2,7 @@
 // url "builtin:<nama>" di js/models.js. Setiap model = fungsi yang mengembalikan THREE.Group.
 import * as THREE from "./vendor/three.module.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { EXTRA_MODELS, addCornerWing } from "./house3d-more.js";
+import { EXTRA_MODELS, addCornerWing, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./house3d-fasum.js";
 
 export function canvasTex(w, h, draw) {
@@ -208,38 +208,13 @@ export function buildArnica(opts = {}) {
 
   // lingkungan
   const mk = (c, r = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mk(0x6b8f4a)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
-  const pave = canvasTex(256, 256, (c, w, h) => {
-    c.fillStyle = "#9c9da1"; c.fillRect(0, 0, w, h); c.strokeStyle = "#85868b"; c.lineWidth = 2;
-    for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); for (let x = (y / 32 % 2) * 32; x < w; x += 64) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 32); c.stroke(); } }
-  });
-  pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(12, 2);
-  const drive = new THREE.Mesh(new THREE.BoxGeometry(total + 8, .06, 6), new THREE.MeshStandardMaterial({ map: pave, roughness: .9 }));
-  drive.position.set(0, .03, 3.3); drive.receiveShadow = true; g.add(drive);
-  g.add(box(total + 8, .05, 7, mk(0x55575c, .95), 0, .02, 9.5, false));
-  g.add(box(total + 8, .2, .3, mk(0xb9b9b6), 0, .1, 6.4, false));                        // kerb
   const gx = -total / 2;
-  g.add(box(11, .08, 2.2, mk(0x7fb04a), gx + 17.5, .05, 5.2, false));                      // petak rumput tengah
-
-  // mobil (siluet samping diekstrusi): sedan hitam, mini kuning, SUV hitam, sedan perak
-  const car = (x, z, col, len = 4.6, hh = 1.35) => {
-    const c = new THREE.Group();
-    const sp = new THREE.Shape(); [[0, .3], [0, .78], [.9, .88], [1.5, hh], [len - 1.5, hh], [len - .8, .88], [len, .8], [len, .3]].forEach(([a, b], i) => i ? sp.lineTo(a, b) : sp.moveTo(a, b));
-    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sp, { depth: 1.8, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: col, metalness: .5, roughness: .3 }));
-    body.position.set(-len / 2, 0, -.9); c.add(body);
-    const gs = new THREE.Shape(); [[1.55, .9], [1.65, hh - .06], [len - 1.65, hh - .06], [len - 1.05, .9]].forEach(([a, b], i) => i ? gs.lineTo(a, b) : gs.moveTo(a, b));
-    const gl = new THREE.Mesh(new THREE.ExtrudeGeometry(gs, { depth: 1.84, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x141a24, metalness: .7, roughness: .15 }));
-    gl.position.set(-len / 2, 0, -.92); c.add(gl);
-    [[.95, .9], [len - .95, .9], [.95, -.9], [len - .95, -.9]].forEach(([a, b]) => {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .25, 18), new THREE.MeshStandardMaterial({ color: 0x0e0e0f })); w.rotation.x = Math.PI / 2;
-      w.position.set(a - len / 2, .34, b); c.add(w);
-    });
-    c.traverse((o) => { o.castShadow = true; });
-    c.position.set(x, 0, z); return c;
-  };
-  if (hook) g.add(car(gx + 4.6, 3.5, 0x181a20), car(gx + 9.8, 3.4, 0xd9b13f, 3.9, 1.3), car(gx + 14.6, 3.6, 0xc9ced6, 4.6));
-  else g.add(car(gx + 4.6, 3.5, 0x181a20), car(gx + 20.7, 3.4, 0xd9b13f, 3.9, 1.3), car(gx + 25.3, 3.6, 0x1c1e22, 4.8, 1.5), car(gx + 30.3, 3.5, 0xb9bec7));
-
+  const bayXs = []; for (let k = 0; k < (hook ? 2 : 2); k++) bayXs.push(gx + k * blockW + spW / 2);
+  if (hook) bayXs[1] = gx + blockW + spW / 2; else bayXs.push(gx + 2 * blockW - spW / 2 + .2);
+  const arPal = [[0x181a20, 4.6, 1.45], [0xd9b13f, 3.9, 1.3], [0xc9ced6, 4.6, 1.4], [0x1c1e22, 4.8, 1.5]];
+  environment(g, { x0: gx, x1: gx + total, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
+  g.add(motor(gx + blockW + spW + W * .5, 2.4, 0xc0262d, .35));
+  g.add(box(11, .08, 2.2, mk(0x7fb04a), gx + 17.5, .05, 2.4, false));                      // petak rumput tengah
   // orang
   const person = (x, z, shirt, h = 1.75, pants = 0x2a2d3a) => {
     const p = new THREE.Group();
@@ -248,8 +223,8 @@ export function buildArnica(opts = {}) {
     const hd = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), mk(0xd9a98a)); hd.position.y = h * .9; p.add(hd);
     p.traverse((o) => { o.castShadow = true; }); p.position.set(x, 0, z); return p;
   };
-  g.add(person(gx + 17.4, 4.6, 0x8c93a8), person(gx + 18.2, 4.4, 0x9a9aa6, 1.65, 0x4a5568),
-        person(gx + 8.5, 4.4, 0xf1f1f1), person(gx + 9.7, 4.6, 0xd96b8c, 1.2, 0x555b6e));
+  g.add(person(gx + 17.4, 2.7, 0x8c93a8), person(gx + 18.2, 2.5, 0x9a9aa6, 1.65, 0x4a5568),
+        person(gx + 8.5, 2.5, 0xf1f1f1), person(gx + 9.7, 2.7, 0xd96b8c, 1.2, 0x555b6e));
 
   // pohon tengah + semak + bunga merah
   const tree = new THREE.Group();
@@ -258,9 +233,9 @@ export function buildArnica(opts = {}) {
     const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.45 + (k % 3) * .12, 1), mk(k % 2 ? 0x8cc15a : 0x6fa747));
     const a = k * 2.4; f.position.set(Math.cos(a) * (.5 + (k % 5) * .35), 3.6 + k * .22, Math.sin(a) * .8); f.scale.y = .6; f.castShadow = true; tree.add(f);
   }
-  tree.position.set(gx + 17.6, 0, 5.3); g.add(tree);
+  tree.position.set(gx + total + (hook ? 5 : 1.8), 0, hook ? 5.2 : 3.4); g.add(tree);
   const bush = (x, z, col, r) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mk(col)); b.position.set(x, r * .8, z); b.castShadow = true; g.add(b); };
-  for (let k = 0; k < 7; k++) bush(gx + 11 + k * 1.1, 5.0 + (k % 2) * .5, k % 2 ? 0x3f7a35 : 0x5a9a42, .5 + (k % 3) * .12);
+  for (let k = 0; k < 3; k++) { bush(gx + blockW + spW + W - 1.4 + k * 1.4, 2.5, k % 2 ? 0x3f7a35 : 0x5a9a42, .42); bush(gx + spW + W - 1.4 + k * 1.4, 2.5, k % 2 ? 0x3f7a35 : 0x5a9a42, .42); }
   for (let k = 0; k < 14; k++) bush(gx + 2 + k * 2.6, 13.5 + (k % 3), 0xd9472b, .45 + (k % 4) * .1);
   for (let k = 0; k < 6; k++) bush(gx - 1 + k * 2, 12.8, 0xe6c93a, .4);
 
