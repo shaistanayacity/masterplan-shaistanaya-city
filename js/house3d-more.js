@@ -98,11 +98,8 @@ export function parking(g, o) {
   const lineM = mk(0xeeeeea, .9);
   for (let k = 0; k < Math.floor((w + 8) / 6.5); k++) g.add(box(2.4, .02, .14, lineM, x0 - 4 + 2 + k * 6.5, .06, roadZ, false));   // marka jalan putus-putus
   bays.forEach((b) => {
-    const bx = b.x, bw = 2.9;
-    [-1, 1].forEach((sd) => g.add(box(.09, .015, 4.9, lineM, bx + sd * bw / 2, .066, 3.85, false)));   // garis petak parkir
-    g.add(box(bw, .015, .09, lineM, bx, .066, 1.4, false));
-    g.add(box(1.5, .13, .22, mk(0xbdbdb8, .9), bx, .1, 1.62, false));                  // stopper roda beton
-    if (b.car) g.add(car(bx, 3.85, b.car[0], b.car[1] || 4.6, b.car[2] || 1.4, Math.PI / 2));
+    const bx = b.x;
+    if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, driveEnd - cl / 2 - .2, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // moncong mobil menempel ke kerb di ujung paving
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
   doors.forEach((d0, i) => {                                                          // taman depan pintu: bingkai batu, semak, bunga, pohon kecil (seperti foto render)
@@ -284,7 +281,7 @@ function buildBianca(opts = {}) {
   let x = 0;
   const seq = opts.hook ? [false, true, false] : [false, true, false, true];
   const bayXs = [], doorXs = [];
-  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + sp / 2 + .1); doorXs.push({ x: x + sp + W / 2, w: W - .35, treeSide: m ? -1 : 1 }); x += sp + W; });
+  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + .27 * W); doorXs.push({ x: x + sp + W / 2, w: W - .35, treeSide: m ? -1 : 1 }); x += sp + W; });
   const endP = spacer(x, true); endP.children.length = 1; row.add(endP);
   let total = x + .12 * W;
   if (opts.hook) addCornerWing(row, { x: x + .12 * W, W, gh, h1, D, sideMat, roofMat, upper: true });
