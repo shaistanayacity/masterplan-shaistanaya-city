@@ -212,7 +212,7 @@ export function buildArnica(opts = {}) {
   const bayXs = []; for (let k = 0; k < (hook ? 2 : 2); k++) bayXs.push(gx + k * blockW + spW / 2);
   if (hook) bayXs[1] = gx + blockW + spW / 2; else bayXs.push(gx + 2 * blockW - spW / 2 + .2);
   const arPal = [[0x181a20, 4.6, 1.45], [0xd9b13f, 3.9, 1.3], [0xc9ced6, 4.6, 1.4], [0x1c1e22, 4.8, 1.5]];
-  const doorXs = []; for (let k = 0; k < (hook ? 1 : 2); k++) doorXs.push({ x: gx + k * blockW + spW + W, w: 5.2, treeSide: k % 2 ? -1 : 1 }); if (hook) doorXs.push({ x: gx + blockW + spW + W * .93, w: 3, treeSide: -1 });
+  const doorXs = []; for (let k = 0; k < (hook ? 1 : 2); k++) doorXs.push({ x: gx + k * blockW + spW + W, w: 2 * W - .35, treeSide: k % 2 ? -1 : 1 }); if (hook) doorXs.push({ x: gx + blockW + spW + W / 2, w: W - .35, treeSide: -1 });
   environment(g, { x0: gx, x1: gx + total, doors: doorXs, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
   g.add(motor(gx + blockW + spW + W * .5, 2.4, 0xc0262d, .35));
   // orang

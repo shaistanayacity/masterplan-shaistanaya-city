@@ -284,7 +284,7 @@ function buildBianca(opts = {}) {
   let x = 0;
   const seq = opts.hook ? [false, true, false] : [false, true, false, true];
   const bayXs = [], doorXs = [];
-  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + sp / 2 + .1); doorXs.push({ x: x + sp + (m ? W * .07 + 1.15 : W * .93 - 1.15), w: 2.7, treeSide: m ? -1 : 1 }); x += sp + W; });
+  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + sp / 2 + .1); doorXs.push({ x: x + sp + W / 2, w: W - .35, treeSide: m ? -1 : 1 }); x += sp + W; });
   const endP = spacer(x, true); endP.children.length = 1; row.add(endP);
   let total = x + .12 * W;
   if (opts.hook) addCornerWing(row, { x: x + .12 * W, W, gh, h1, D, sideMat, roofMat, upper: true });
@@ -542,7 +542,7 @@ function buildSlate(style, opts = {}) {
   seq.forEach((t, i) => {
     if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); if (!(endBay && i === seq.length - 1)) bayXs.push(xc + SB / 2); xc += SB; }
     else {
-      if (t === "A") doorXs.push(xc + W);
+      if (t === "A") doorXs.push({ x: xc + W, w: 2 * W - .5 });
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
       xc += W;
@@ -609,10 +609,10 @@ function buildSlate(style, opts = {}) {
   const palette = [[0xf2f3f5, 4.7, 1.5], [0x16181d, 4.6, 1.5], [0xb8bcc4, 4.5, 1.4], [0x6d1f26, 4.5, 1.45], [0x2d4a6e, 4.6, 1.45]];
   const bays = bayXs.map((bx, i) => ({ x: gx + bx, car: palette[i % palette.length] }));
   environment(g, {
-    x0: gx, x1: gx + total, bays, doors: doorXs.map((d) => gx + d),
-    people: [[gx + (doorXs[0] || 9) - 1.2, 2.5, 0xd8c7b0, 1.7, 0xd8c7b0], [gx + (doorXs[0] || 9) - .4, 2.4, 0xe3dccf]],
+    x0: gx, x1: gx + total, bays, doors: doorXs.map((d) => ({ ...d, x: gx + d.x })),
+    people: [[gx + (doorXs[0] ? doorXs[0].x : 9) - 1.2, 2.5, 0xd8c7b0, 1.7, 0xd8c7b0], [gx + (doorXs[0] ? doorXs[0].x : 9) - .4, 2.4, 0xe3dccf]],
   });
-  if (doorXs.length) g.add(motor(gx + doorXs[0] + 2.6, 2.0, 0xc0262d, -.5));
+  if (doorXs.length) g.add(motor(gx + doorXs[0].x + 2.6, 2.0, 0xc0262d, -.5));
   return g;
 }
 
