@@ -60,6 +60,15 @@ export function person(x, z, shirt, h = 1.75, pants = 0x2a2d3a, o = {}) {
   p.position.set(x, o.sit ? -h * .18 : 0, z); p.rotation.y = o.rot || 0; return p;
 }
 export function bush(g, x, z, col, r) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mk(col)); b.position.set(x, r * .8, z); b.castShadow = true; g.add(b); }
+export function palm(g, x, z, h = 2.6) {
+  const t = new THREE.Group(), tr = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, h, 6), mk(0x6b5a3a)); tr.position.y = h / 2; t.add(tr);
+  for (let k = 0; k < 7; k++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), mk(k % 2 ? 0x4f9a3a : 0x3f8a3a));
+    f.scale.set(.75, .03, .17); const a = k * (Math.PI * 2 / 7);
+    f.position.set(Math.cos(a) * .6, h + .02 - .12, Math.sin(a) * .6); f.rotation.y = -a; f.rotation.z = -.35; t.add(f);
+  }
+  t.traverse((o) => { o.castShadow = true; }); t.position.set(x, 0, z); g.add(t);
+}
 export function tree(g, x, z, h = 7, sc = 1) {
   const t = new THREE.Group();
   const tr = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, h, 8), mk(0x5b4636)); tr.position.y = h / 2; t.add(tr);
@@ -102,27 +111,21 @@ export function parking(g, o) {
     if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, 3.35, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // mobil parkir di carport, tepat di depan rumah (seperti foto render)
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
-  doors.forEach((d0, i) => {                                                          // taman depan pintu: bingkai batu, semak, bunga, pohon kecil (seperti foto render)
-    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .12);
-    g.add(box(gw, .09, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));
-    g.add(box(gw + .24, .13, .12, stone, dx, .1, gz1 + .06, false));
-    [-1, 1].forEach((sd) => g.add(box(.12, .13, gz1 - gz0, stone, dx + sd * (gw / 2 + .06), .1, (gz0 + gz1) / 2, false)));
-    const fl = [0xe86fa3, 0xf4f1ea, 0xe0572b, 0xf0b6d0], n = Math.max(3, Math.round(gw / .75));
-    for (let k = 0; k < n; k++) {
-      const bx = dx - gw / 2 + .45 + k * ((gw - .9) / (n - 1));
-      bush(g, bx, gz0 + .55 + (k % 2) * .45, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .38 + (k % 3) * .08);
-      bush(g, bx + .2, gz1 - .45 - (k % 2) * .25, fl[(k + i) % 4], .2 + (k % 2) * .06);
+  doors.forEach((d0, i) => {                                                          // taman depan pintu seperti render: hamparan rumput rata sampai kerb, semak berbunga & palem di dekat pintu, pohon ramping
+    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .1);
+    g.add(box(gw, .08, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));          // rumput rata, tanpa bibir batu
+    const pink = [0xd77bb0, 0xb04aa8, 0xeaa7cf, 0xf0d4e6];
+    palm(g, dx - gw * .32, gz0 + .55, 2.6); palm(g, dx - gw * .12, gz0 + .4, 3.1); if (gw > 3.2) palm(g, dx + gw * .28, gz0 + .5, 2.3);
+    const n = Math.max(4, Math.round(gw / .6));
+    for (let k = 0; k < n; k++) {                                                        // semak berbunga (pink/ungu) bergerombol di belakang
+      const bx = dx - gw / 2 + .4 + k * ((gw - .8) / (n - 1)), bz = gz0 + 1.0 + (k % 3) * .35;
+      bush(g, bx, bz, pink[(k + i) % 4], .36 + (k % 2) * .1);
+      bush(g, bx + .15, bz + .6, k % 2 ? 0x3f8a3a : 0x5aa042, .26 + (k % 3) * .05);
     }
-    for (let zz = gz0 + 1.3, k = 0; zz < gz1 - 1.5; zz += .95, k++) [-1, 1].forEach((sd) => bush(g, dx + sd * (gw / 2 - .35), zz, k % 2 ? 0x3f8a3a : 0x5a9a42, .28 + (k % 3) * .05));   // semak sepanjang kedua batas
-    const lrx = Math.min(gw / 2 - .5, 2.5), lrz = Math.min(1.6, (gz1 - gz0) / 3), lcz = gz1 - lrz - .5;                // hamparan rumput bundar di depan, bibir batu putih
-    const lawnE = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .05, 28), mk(0x7fb04a, 1)); lawnE.scale.set(lrx, 1, lrz); lawnE.position.set(dx, .12, lcz); lawnE.receiveShadow = true; g.add(lawnE);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 6, 40), mk(0xe6e6e1, .8)); ring.rotation.x = Math.PI / 2; ring.scale.set(lrx, lrz, 1); ring.position.set(dx, .14, lcz); g.add(ring);
-    if (d.tree !== false) {
-      const tx = dx + (d.treeSide || 1) * Math.min(gw * .12, .8);
-      tree(g, tx, gz0 + .75, 5.4, .85);
-      for (let k = 0; k < 4; k++) bush(g, tx - .8 + k * .55, gz0 + .35 + (k % 2) * .3, k % 2 ? 0x4f8f3d : 0x3f8a3a, .34);
-    }
-    g.add(box(.5, .5, .5, stone, dx - (d.treeSide || 1) * (gw / 2 - .5), .3, gz1 - .5, false));   // pot beton
+    for (let k = 0; k < n + 1; k++) bush(g, dx - gw / 2 + .3 + k * ((gw - .6) / n), gz0 + 2.15 + (k % 2) * .2, 0x4f9a3a, .2);   // tanaman penutup tanah
+    bush(g, dx + gw * .1, gz0 + .6, 0x3a8a3a, .55);                                       // tanaman berdaun lebar
+    g.add(box(.9, .45, .45, mk(0xd8d8d4, .85), dx + gw * .12, .28, gz0 + 1.7, false));   // bangku/blok beton putih di antara semak
+    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .1, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
   });
   const lampXs = [x0 - 1.5, x1 + 1.5];
   for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
