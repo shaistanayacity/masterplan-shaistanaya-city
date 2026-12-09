@@ -103,7 +103,7 @@ export function parking(g, o) {
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
   doors.forEach((d0, i) => {                                                          // taman depan pintu: bingkai batu, semak, bunga, pohon kecil (seperti foto render)
-    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || 3.2;
+    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .12);
     g.add(box(gw, .09, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));
     g.add(box(gw + .24, .13, .12, stone, dx, .1, gz1 + .06, false));
     [-1, 1].forEach((sd) => g.add(box(.12, .13, gz1 - gz0, stone, dx + sd * (gw / 2 + .06), .1, (gz0 + gz1) / 2, false)));
@@ -113,7 +113,8 @@ export function parking(g, o) {
       bush(g, bx, gz0 + .55 + (k % 2) * .45, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .38 + (k % 3) * .08);
       bush(g, bx + .2, gz1 - .45 - (k % 2) * .25, fl[(k + i) % 4], .2 + (k % 2) * .06);
     }
-    const lrx = Math.min(gw / 2 - .35, 2.5), lrz = .85, lcz = gz1 - .75;                // hamparan rumput bundar di depan, bibir batu putih
+    for (let zz = gz0 + 1.3, k = 0; zz < gz1 - 1.5; zz += .95, k++) [-1, 1].forEach((sd) => bush(g, dx + sd * (gw / 2 - .35), zz, k % 2 ? 0x3f8a3a : 0x5a9a42, .28 + (k % 3) * .05));   // semak sepanjang kedua batas
+    const lrx = Math.min(gw / 2 - .5, 2.5), lrz = Math.min(1.6, (gz1 - gz0) / 3), lcz = gz1 - lrz - .5;                // hamparan rumput bundar di depan, bibir batu putih
     const lawnE = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .05, 28), mk(0x7fb04a, 1)); lawnE.scale.set(lrx, 1, lrz); lawnE.position.set(dx, .12, lcz); lawnE.receiveShadow = true; g.add(lawnE);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 6, 40), mk(0xe6e6e1, .8)); ring.rotation.x = Math.PI / 2; ring.scale.set(lrx, lrz, 1); ring.position.set(dx, .14, lcz); g.add(ring);
     if (d.tree !== false) {
@@ -548,7 +549,7 @@ function buildSlate(style, opts = {}) {
   seq.forEach((t, i) => {
     if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); if (!(endBay && i === seq.length - 1)) bayXs.push(xc + SB / 2); xc += SB; }
     else {
-      if (t === "A") doorXs.push({ x: xc + W, w: 2 * W - .5 });
+      if (t === "A") doorXs.push({ x: xc + W, w: W * .84 + .4 });
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
       xc += W;
