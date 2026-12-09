@@ -130,7 +130,12 @@ export function parking(g, o) {
     for (let k = 0; k < n + 1; k++) bush(g, dx - gw / 2 + .3 + k * ((gw - .6) / n), gz0 + 2.15 + (k % 2) * .2, 0x4f9a3a, .2);   // tanaman penutup tanah
     bush(g, dx + gw * .1, gz0 + .6, 0x3a8a3a, .55);                                       // tanaman berdaun lebar
     g.add(box(.9, .45, .45, mk(0xd8d8d4, .85), dx + gw * .12, .28, gz0 + 1.7, false));   // bangku/blok beton putih di antara semak
-    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .1, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
+    if (d.split) {                                                                        // dinding pembatas antar rumah (A | B), dari fasad sampai ujung kavling
+      const wm = mk(0xeceae6, .8);
+      g.add(box(.16, 1.0, gz1 - .05, wm, dx, .5, (gz1 + .05) / 2, true));
+      g.add(box(.3, .08, gz1 - .05, mk(0xd6d4cf, .8), dx, 1.04, (gz1 + .05) / 2, false));   // tutup dinding
+    }
+    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .25, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
   });
   const lampXs = [x0 - 1.5, x1 + 1.5];
   for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
@@ -557,7 +562,7 @@ function buildSlate(style, opts = {}) {
   seq.forEach((t, i) => {
     if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); if (!(endBay && i === seq.length - 1)) bayXs.push(xc + SB / 2); xc += SB; }
     else {
-      if (t === "A") doorXs.push({ x: xc + W, w: W * .84 + .4 });
+      if (t === "A") doorXs.push({ x: xc + W, w: W * .84 + .4, split: true });
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
       xc += W;

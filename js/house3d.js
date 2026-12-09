@@ -214,7 +214,7 @@ export function buildArnica(opts = {}) {
   for (let k = 0; k < (hook ? 1 : 2); k++) {
     const px = gx + k * blockW + spW;
     bayXs.push(px + .25 * W, px + 1.75 * W);
-    doorXs.push({ x: px + W, w: .8 * W, treeSide: 0 });
+    doorXs.push({ x: px + W, w: .8 * W, treeSide: 0, split: true });
   }
   if (hook) { const ux = gx + blockW + spW; bayXs.push(ux + .27 * W); doorXs.push({ x: ux + .75 * W, w: .5 * W - .2, treeSide: 0 }); }
   environment(g, { x0: gx, x1: gx + total, doors: doorXs, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
