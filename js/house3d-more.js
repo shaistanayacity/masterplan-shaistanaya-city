@@ -111,9 +111,14 @@ export function parking(g, o) {
     if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, 3.35, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // mobil parkir di carport, tepat di depan rumah (seperti foto render)
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
+  const tile = canvasTex(128, 128, (c, ww, hh) => { c.fillStyle = "#d3d5d9"; c.fillRect(0, 0, ww, hh); c.strokeStyle = "#aeb1b7"; c.lineWidth = 3; c.strokeRect(0, 0, ww, hh); c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(6, 6, 54, 54); });
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(5, 3);
   doors.forEach((d0, i) => {                                                          // taman depan pintu seperti render: hamparan rumput rata sampai kerb, semak berbunga & palem di dekat pintu, pohon ramping
     const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .1);
     g.add(box(gw, .08, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));          // rumput rata, tanpa bibir batu
+    g.add(box(gw + .6, .02, gz0 + .05, new THREE.MeshStandardMaterial({ map: tile, roughness: .45 }), dx, .075, (gz0 + .05) / 2, false));   // teras keramik di depan pintu
+    g.add(box(gw + .6, .3, .18, mk(0xe4e4e0, .8), dx, .15, gz0 + .05, false));                                                             // bibir beton putih bak tanaman, tepat di belakang taman
+
     const pink = [0xd77bb0, 0xb04aa8, 0xeaa7cf, 0xf0d4e6];
     palm(g, dx - gw * .32, gz0 + .55, 2.6); palm(g, dx - gw * .12, gz0 + .4, 3.1); if (gw > 3.2) palm(g, dx + gw * .28, gz0 + .5, 2.3);
     const n = Math.max(4, Math.round(gw / .6));
@@ -125,7 +130,11 @@ export function parking(g, o) {
     for (let k = 0; k < n + 1; k++) bush(g, dx - gw / 2 + .3 + k * ((gw - .6) / n), gz0 + 2.15 + (k % 2) * .2, 0x4f9a3a, .2);   // tanaman penutup tanah
     bush(g, dx + gw * .1, gz0 + .6, 0x3a8a3a, .55);                                       // tanaman berdaun lebar
     g.add(box(.9, .45, .45, mk(0xd8d8d4, .85), dx + gw * .12, .28, gz0 + 1.7, false));   // bangku/blok beton putih di antara semak
-    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .1, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
+    if (d.split) {                                                                        // dinding pembatas tinggi antar pintu A|B, abu tua, setinggi kanopi (seperti render)
+      const sh = d.splitH || 3.1, sd2 = d.splitD || 1.0;
+      g.add(box(.34, sh, sd2, mk(0x6d7078, .7), dx, sh / 2, sd2 / 2, true));
+    }
+    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .25, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
   });
   const lampXs = [x0 - 1.5, x1 + 1.5];
   for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
