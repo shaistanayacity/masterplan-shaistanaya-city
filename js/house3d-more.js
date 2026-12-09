@@ -99,7 +99,7 @@ export function parking(g, o) {
   for (let k = 0; k < Math.floor((w + 8) / 6.5); k++) g.add(box(2.4, .02, .14, lineM, x0 - 4 + 2 + k * 6.5, .06, roadZ, false));   // marka jalan putus-putus
   bays.forEach((b) => {
     const bx = b.x;
-    if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, driveEnd - cl / 2 - .2, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // moncong mobil menempel ke kerb di ujung paving
+    if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, 3.35, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // mobil parkir di carport, tepat di depan rumah (seperti foto render)
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
   doors.forEach((d0, i) => {                                                          // taman depan pintu: bingkai batu, semak, bunga, pohon kecil (seperti foto render)
@@ -113,10 +113,13 @@ export function parking(g, o) {
       bush(g, bx, gz0 + .55 + (k % 2) * .45, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .38 + (k % 3) * .08);
       bush(g, bx + .2, gz1 - .45 - (k % 2) * .25, fl[(k + i) % 4], .2 + (k % 2) * .06);
     }
+    const lrx = Math.min(gw / 2 - .35, 2.5), lrz = .85, lcz = gz1 - .75;                // hamparan rumput bundar di depan, bibir batu putih
+    const lawnE = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .05, 28), mk(0x7fb04a, 1)); lawnE.scale.set(lrx, 1, lrz); lawnE.position.set(dx, .12, lcz); lawnE.receiveShadow = true; g.add(lawnE);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 6, 40), mk(0xe6e6e1, .8)); ring.rotation.x = Math.PI / 2; ring.scale.set(lrx, lrz, 1); ring.position.set(dx, .14, lcz); g.add(ring);
     if (d.tree !== false) {
-      const tx = dx + (d.treeSide || 1) * (gw / 2 - .55);
-      tree(g, tx, gz1 - .7, 4.6, .5);
-      for (let k = 0; k < 3; k++) bush(g, tx - .5 + k * .5, gz1 - .35, 0x4f8f3d, .3);
+      const tx = dx + (d.treeSide || 1) * Math.min(gw * .12, .8);
+      tree(g, tx, gz0 + .75, 5.4, .85);
+      for (let k = 0; k < 4; k++) bush(g, tx - .8 + k * .55, gz0 + .35 + (k % 2) * .3, k % 2 ? 0x4f8f3d : 0x3f8a3a, .34);
     }
     g.add(box(.5, .5, .5, stone, dx - (d.treeSide || 1) * (gw / 2 - .5), .3, gz1 - .5, false));   // pot beton
   });
