@@ -60,14 +60,14 @@ export function person(x, z, shirt, h = 1.75, pants = 0x2a2d3a, o = {}) {
   p.position.set(x, o.sit ? -h * .18 : 0, z); p.rotation.y = o.rot || 0; return p;
 }
 export function bush(g, x, z, col, r) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mk(col)); b.position.set(x, r * .8, z); b.castShadow = true; g.add(b); }
-export function tree(g, x, z, h = 7) {
+export function tree(g, x, z, h = 7, sc = 1) {
   const t = new THREE.Group();
   const tr = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, h, 8), mk(0x5b4636)); tr.position.y = h / 2; t.add(tr);
   for (let k = 0; k < 16; k++) {
     const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.45 + (k % 3) * .12, 1), mk(k % 2 ? 0x8cc15a : 0x6fa747));
     const a = k * 2.4; f.position.set(Math.cos(a) * (.5 + (k % 5) * .35), h * .5 + k * .2, Math.sin(a) * .8); f.scale.y = .6; f.castShadow = true; t.add(f);
   }
-  t.position.set(x, 0, z); g.add(t);
+  t.position.set(x, 0, z); t.scale.setScalar(sc); g.add(t);
 }
 // ---------- parkiran: paving blok, petak parkir bergaris, mobil nose-in, kerb granit, taman depan pintu, PJU ----------
 export function motor(x, z, col = 0xc0262d, rotY = 0) {
@@ -105,13 +105,23 @@ export function parking(g, o) {
     if (b.car) g.add(car(bx, 3.85, b.car[0], b.car[1] || 4.6, b.car[2] || 1.4, Math.PI / 2));
   });
   const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
-  doors.forEach((dx, i) => {                                                           // petak taman kecil di depan pintu, bingkai batu
-    const gw = 4.4, gz0 = 1.45, gz1 = 3.2;
+  doors.forEach((d0, i) => {                                                          // taman depan pintu: bingkai batu, semak, bunga, pohon kecil (seperti foto render)
+    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || 3.2;
     g.add(box(gw, .09, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));
     g.add(box(gw + .24, .13, .12, stone, dx, .1, gz1 + .06, false));
     [-1, 1].forEach((sd) => g.add(box(.12, .13, gz1 - gz0, stone, dx + sd * (gw / 2 + .06), .1, (gz0 + gz1) / 2, false)));
-    [-1, 1].forEach((sd) => { bush(g, dx + sd * 1.3, 2.4, 0x3f8a3a, .42); bush(g, dx + sd * 1.45, 2.8, [0xe86fa3, 0xf4f1ea][(i + (sd > 0)) % 2], .22); bush(g, dx + sd * .7, 2.7, 0x5a9a42, .32); });
-    g.add(box(.5, .5, .5, stone, dx + 1.9, .3, 2.9, false));                           // pot beton
+    const fl = [0xe86fa3, 0xf4f1ea, 0xe0572b, 0xf0b6d0], n = Math.max(3, Math.round(gw / .75));
+    for (let k = 0; k < n; k++) {
+      const bx = dx - gw / 2 + .45 + k * ((gw - .9) / (n - 1));
+      bush(g, bx, gz0 + .55 + (k % 2) * .45, k % 3 === 1 ? 0x3f8a3a : 0x5a9a42, .38 + (k % 3) * .08);
+      bush(g, bx + .2, gz1 - .45 - (k % 2) * .25, fl[(k + i) % 4], .2 + (k % 2) * .06);
+    }
+    if (d.tree !== false) {
+      const tx = dx + (d.treeSide || 1) * (gw / 2 - .55);
+      tree(g, tx, gz1 - .7, 4.6, .5);
+      for (let k = 0; k < 3; k++) bush(g, tx - .5 + k * .5, gz1 - .35, 0x4f8f3d, .3);
+    }
+    g.add(box(.5, .5, .5, stone, dx - (d.treeSide || 1) * (gw / 2 - .5), .3, gz1 - .5, false));   // pot beton
   });
   const lampXs = bays.length > 1 ? bays.filter((_, i) => i % 2 === 0).map((b) => b.x) : [cx];
   for (const lx of lampXs) {                                                           // lampu jalan (PJU), sejajar tengah petak parkir
@@ -273,8 +283,8 @@ function buildBianca(opts = {}) {
   const row = new THREE.Group();
   let x = 0;
   const seq = opts.hook ? [false, true, false] : [false, true, false, true];
-  const bayXs = [];
-  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + sp / 2 + .1); x += sp + W; });
+  const bayXs = [], doorXs = [];
+  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + sp / 2 + .1); doorXs.push({ x: x + sp + (m ? W * .07 + 1.15 : W * .93 - 1.15), w: 2.7, treeSide: m ? -1 : 1 }); x += sp + W; });
   const endP = spacer(x, true); endP.children.length = 1; row.add(endP);
   let total = x + .12 * W;
   if (opts.hook) addCornerWing(row, { x: x + .12 * W, W, gh, h1, D, sideMat, roofMat, upper: true });
@@ -285,6 +295,7 @@ function buildBianca(opts = {}) {
   environment(g, {
     x0: gx, x1: gx + total,
     bays: bayXs.map((bx, i) => ({ x: gx + bx, car: pal[i % pal.length] })),
+    doors: doorXs.map((d) => ({ ...d, x: gx + d.x })),
     people: [[gx + bayXs[1] + 2.2, 2.6, 0xefe7d8, 1.65, 0xefe7d8], [gx + bayXs[1] + 3.1, 2.5, 0x4b5a78]],
   });
   g.add(motor(gx + bayXs[bayXs.length - 1] + 2.6, 2.3, 0x2c5fb0, .4));

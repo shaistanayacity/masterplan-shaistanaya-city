@@ -212,9 +212,9 @@ export function buildArnica(opts = {}) {
   const bayXs = []; for (let k = 0; k < (hook ? 2 : 2); k++) bayXs.push(gx + k * blockW + spW / 2);
   if (hook) bayXs[1] = gx + blockW + spW / 2; else bayXs.push(gx + 2 * blockW - spW / 2 + .2);
   const arPal = [[0x181a20, 4.6, 1.45], [0xd9b13f, 3.9, 1.3], [0xc9ced6, 4.6, 1.4], [0x1c1e22, 4.8, 1.5]];
-  environment(g, { x0: gx, x1: gx + total, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
+  const doorXs = []; for (let k = 0; k < (hook ? 1 : 2); k++) doorXs.push({ x: gx + k * blockW + spW + W, w: 5.2, treeSide: k % 2 ? -1 : 1 }); if (hook) doorXs.push({ x: gx + blockW + spW + W * .93, w: 3, treeSide: -1 });
+  environment(g, { x0: gx, x1: gx + total, doors: doorXs, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
   g.add(motor(gx + blockW + spW + W * .5, 2.4, 0xc0262d, .35));
-  g.add(box(11, .08, 2.2, mk(0x7fb04a), gx + 17.5, .05, 2.4, false));                      // petak rumput tengah
   // orang
   const person = (x, z, shirt, h = 1.75, pants = 0x2a2d3a) => {
     const p = new THREE.Group();
@@ -235,7 +235,6 @@ export function buildArnica(opts = {}) {
   }
   tree.position.set(gx + total + (hook ? 5 : 1.8), 0, hook ? 5.2 : 3.4); g.add(tree);
   const bush = (x, z, col, r) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mk(col)); b.position.set(x, r * .8, z); b.castShadow = true; g.add(b); };
-  for (let k = 0; k < 3; k++) { bush(gx + blockW + spW + W - 1.4 + k * 1.4, 2.5, k % 2 ? 0x3f7a35 : 0x5a9a42, .42); bush(gx + spW + W - 1.4 + k * 1.4, 2.5, k % 2 ? 0x3f7a35 : 0x5a9a42, .42); }
   for (let k = 0; k < 14; k++) bush(gx + 2 + k * 2.6, 13.5 + (k % 3), 0xd9472b, .45 + (k % 4) * .1);
   for (let k = 0; k < 6; k++) bush(gx - 1 + k * 2, 12.8, 0xe6c93a, .4);
 
