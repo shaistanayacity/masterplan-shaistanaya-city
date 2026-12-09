@@ -123,8 +123,8 @@ export function parking(g, o) {
     }
     g.add(box(.5, .5, .5, stone, dx - (d.treeSide || 1) * (gw / 2 - .5), .3, gz1 - .5, false));   // pot beton
   });
-  const lampXs = bays.length > 1 ? bays.filter((_, i) => i % 2 === 0).map((b) => b.x) : [cx];
-  for (const lx of lampXs) {                                                           // lampu jalan (PJU), sejajar tengah petak parkir
+  const lampXs = [x0 - 1.5, x1 + 1.5];
+  for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
     const pole = mk(0x2b2d33, .5);
     g.add(box(.12, 4.6, .12, pole, lx, 2.3, driveEnd + .55, true));
     g.add(box(.9, .1, .16, pole, lx - .4, 4.62, driveEnd + .55, false));
@@ -284,7 +284,13 @@ function buildBianca(opts = {}) {
   let x = 0;
   const seq = opts.hook ? [false, true, false] : [false, true, false, true];
   const bayXs = [], doorXs = [];
-  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); bayXs.push(x + .27 * W); doorXs.push({ x: x + sp + W / 2, w: W - .35, treeSide: m ? -1 : 1 }); x += sp + W; });
+  seq.forEach((m) => {                                              // mobil di depan bagian jendela/dinding kayu, taman di depan bagian pintu (seperti foto render)
+    row.add(spacer(x, true)); row.add(unit(x + sp, m));
+    const ux = x + sp;
+    bayXs.push(ux + (m ? .73 : .27) * W);
+    doorXs.push({ x: ux + (m ? .25 : .75) * W, w: .5 * W - .2, treeSide: 0 });
+    x += sp + W;
+  });
   const endP = spacer(x, true); endP.children.length = 1; row.add(endP);
   let total = x + .12 * W;
   if (opts.hook) addCornerWing(row, { x: x + .12 * W, W, gh, h1, D, sideMat, roofMat, upper: true });
@@ -296,9 +302,9 @@ function buildBianca(opts = {}) {
     x0: gx, x1: gx + total,
     bays: bayXs.map((bx, i) => ({ x: gx + bx, car: pal[i % pal.length] })),
     doors: doorXs.map((d) => ({ ...d, x: gx + d.x })),
-    people: [[gx + bayXs[1] + 2.2, 2.6, 0xefe7d8, 1.65, 0xefe7d8], [gx + bayXs[1] + 3.1, 2.5, 0x4b5a78]],
+    people: [[gx + doorXs[1].x + .5, 3.4, 0xefe7d8, 1.65, 0xefe7d8], [gx + doorXs[1].x + 1.3, 3.3, 0x4b5a78]],
   });
-  g.add(motor(gx + bayXs[bayXs.length - 1] + 2.6, 2.3, 0x2c5fb0, .4));
+  g.add(motor(gx + (bayXs[2] + doorXs[2].x) / 2, 2.1, 0x2c5fb0, .4));
   return g;
 }
 

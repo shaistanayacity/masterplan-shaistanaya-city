@@ -209,12 +209,16 @@ export function buildArnica(opts = {}) {
   // lingkungan
   const mk = (c, r = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
   const gx = -total / 2;
-  const bayXs = []; for (let k = 0; k < (hook ? 2 : 2); k++) bayXs.push(gx + k * blockW + .27 * W);
-  if (hook) bayXs[1] = gx + blockW + .27 * W; else bayXs.push(gx + 2 * blockW - spW / 2 + .2);
   const arPal = [[0x181a20, 4.6, 1.45], [0xd9b13f, 3.9, 1.3], [0xc9ced6, 4.6, 1.4], [0x1c1e22, 4.8, 1.5]];
-  const doorXs = []; for (let k = 0; k < (hook ? 1 : 2); k++) doorXs.push({ x: gx + k * blockW + spW + W, w: 2 * W - .35, treeSide: k % 2 ? -1 : 1 }); if (hook) doorXs.push({ x: gx + blockW + spW + W / 2, w: W - .35, treeSide: -1 });
+  const bayXs = [], doorXs = [];                                                     // mobil di depan jendela/dinding kayu, taman di depan pasangan pintu
+  for (let k = 0; k < (hook ? 1 : 2); k++) {
+    const px = gx + k * blockW + spW;
+    bayXs.push(px + .25 * W, px + 1.75 * W);
+    doorXs.push({ x: px + W, w: .8 * W, treeSide: 0 });
+  }
+  if (hook) { const ux = gx + blockW + spW; bayXs.push(ux + .27 * W); doorXs.push({ x: ux + .75 * W, w: .5 * W - .2, treeSide: 0 }); }
   environment(g, { x0: gx, x1: gx + total, doors: doorXs, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: 0x2f5a35 });
-  g.add(motor(gx + blockW + spW + W * .5, 2.4, 0xc0262d, .35));
+  g.add(motor(bayXs[1] - 1.3, 2.1, 0xc0262d, .35));
   // orang
   const person = (x, z, shirt, h = 1.75, pants = 0x2a2d3a) => {
     const p = new THREE.Group();
