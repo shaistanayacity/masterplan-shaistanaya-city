@@ -60,15 +60,82 @@ export function person(x, z, shirt, h = 1.75, pants = 0x2a2d3a, o = {}) {
   p.position.set(x, o.sit ? -h * .18 : 0, z); p.rotation.y = o.rot || 0; return p;
 }
 export function bush(g, x, z, col, r) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mk(col)); b.position.set(x, r * .8, z); b.castShadow = true; g.add(b); }
-export function tree(g, x, z, h = 7) {
+export function palm(g, x, z, h = 2.6) {
+  const t = new THREE.Group(), tr = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, h, 6), mk(0x6b5a3a)); tr.position.y = h / 2; t.add(tr);
+  for (let k = 0; k < 7; k++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), mk(k % 2 ? 0x4f9a3a : 0x3f8a3a));
+    f.scale.set(.75, .03, .17); const a = k * (Math.PI * 2 / 7);
+    f.position.set(Math.cos(a) * .6, h + .02 - .12, Math.sin(a) * .6); f.rotation.y = -a; f.rotation.z = -.35; t.add(f);
+  }
+  t.traverse((o) => { o.castShadow = true; }); t.position.set(x, 0, z); g.add(t);
+}
+export function tree(g, x, z, h = 7, sc = 1) {
   const t = new THREE.Group();
   const tr = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, h, 8), mk(0x5b4636)); tr.position.y = h / 2; t.add(tr);
   for (let k = 0; k < 16; k++) {
     const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.45 + (k % 3) * .12, 1), mk(k % 2 ? 0x8cc15a : 0x6fa747));
     const a = k * 2.4; f.position.set(Math.cos(a) * (.5 + (k % 5) * .35), h * .5 + k * .2, Math.sin(a) * .8); f.scale.y = .6; f.castShadow = true; t.add(f);
   }
-  t.position.set(x, 0, z); g.add(t);
+  t.position.set(x, 0, z); t.scale.setScalar(sc); g.add(t);
 }
+// ---------- parkiran: paving blok, petak parkir bergaris, mobil nose-in, kerb granit, taman depan pintu, PJU ----------
+export function motor(x, z, col = 0xc0262d, rotY = 0) {
+  const m = new THREE.Group(), dark = mk(0x17181b, .6), paint = mk(col, .35, { metalness: .4 });
+  [-.5, .5].forEach((a) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .12, 16), dark); w.rotation.x = Math.PI / 2; w.position.set(a, .27, 0); m.add(w); });
+  m.add(box(.9, .22, .3, paint, 0, .55, 0, false)); m.add(box(.5, .08, .26, dark, -.05, .76, 0, false));
+  m.add(box(.35, .5, .32, paint, .46, .7, 0, false)); m.add(box(.06, .06, .6, dark, .52, 1.0, 0, false));
+  m.add(box(.5, .2, .28, paint, -.55, .62, 0, false));
+  m.traverse((o) => { o.castShadow = true; }); m.position.set(x, 0, z); m.rotation.y = rotY; return m;
+}
+export function parking(g, o) {
+  const { x0, x1, bays = [], doors = [], roadZ = 9.5, driveEnd = 6.3 } = o;
+  const w = x1 - x0, cx = (x0 + x1) / 2;
+  const pave = canvasTex(256, 256, (c, ww, hh) => {                                  // paving blok 20x10 cm, susunan bata, nada abu kebiruan
+    const tones = ["#a3a6ad", "#9a9da5", "#abaeb5", "#9396a0"];
+    for (let r = 0; r < 16; r++) for (let k = 0; k < 8; k++) {
+      const xx = (k * 32 + (r % 2) * 16) % ww; c.fillStyle = tones[(r * 3 + k * 5 + (r % 3)) % 4]; c.fillRect(xx, r * 16, 31, 15);
+      if (xx + 31 > ww) c.fillRect(xx - ww, r * 16, 31, 15);
+    }
+  });
+  pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(Math.max(4, (w + 8) / 2), driveEnd / 2);
+  const drive = new THREE.Mesh(new THREE.BoxGeometry(w + 8, .06, driveEnd), new THREE.MeshStandardMaterial({ map: pave, roughness: .92 }));
+  drive.position.set(cx, .03, driveEnd / 2); drive.receiveShadow = true; g.add(drive);
+  const kerbM = mk(0xc4c4c0, .85), kerbD = mk(0x8b8d92, .9);
+  for (let k = 0; k < Math.floor((w + 8) / 1.0); k++) g.add(box(.94, .2, .3, k % 2 ? kerbM : mk(0xb9b9b6, .85), x0 - 4 + .5 + k, .1, driveEnd + .15, false));   // kerb granit per segmen
+  g.add(box(w + 8, .05, .22, kerbD, cx, .04, driveEnd - .25, false));                  // talang air / saluran tepi
+  g.add(box(w + 8, .04, .5, mk(0x6a6d74, .95), cx, .035, driveEnd - .62, false));      // jalur paving gelap penegas tepi
+  const lineM = mk(0xeeeeea, .9);
+  for (let k = 0; k < Math.floor((w + 8) / 6.5); k++) g.add(box(2.4, .02, .14, lineM, x0 - 4 + 2 + k * 6.5, .06, roadZ, false));   // marka jalan putus-putus
+  bays.forEach((b) => {
+    const bx = b.x;
+    if (b.car) { const cl = b.car[1] || 4.6; g.add(car(bx, 3.35, b.car[0], cl, b.car[2] || 1.4, Math.PI / 2)); }       // mobil parkir di carport, tepat di depan rumah (seperti foto render)
+  });
+  const stone = mk(0xd2d2cd, .85), grass = mk(0x6fa845, 1);
+  doors.forEach((d0, i) => {                                                          // taman depan pintu seperti render: hamparan rumput rata sampai kerb, semak berbunga & palem di dekat pintu, pohon ramping
+    const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .1);
+    g.add(box(gw, .08, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));          // rumput rata, tanpa bibir batu
+    const pink = [0xd77bb0, 0xb04aa8, 0xeaa7cf, 0xf0d4e6];
+    palm(g, dx - gw * .32, gz0 + .55, 2.6); palm(g, dx - gw * .12, gz0 + .4, 3.1); if (gw > 3.2) palm(g, dx + gw * .28, gz0 + .5, 2.3);
+    const n = Math.max(4, Math.round(gw / .6));
+    for (let k = 0; k < n; k++) {                                                        // semak berbunga (pink/ungu) bergerombol di belakang
+      const bx = dx - gw / 2 + .4 + k * ((gw - .8) / (n - 1)), bz = gz0 + 1.0 + (k % 3) * .35;
+      bush(g, bx, bz, pink[(k + i) % 4], .36 + (k % 2) * .1);
+      bush(g, bx + .15, bz + .6, k % 2 ? 0x3f8a3a : 0x5aa042, .26 + (k % 3) * .05);
+    }
+    for (let k = 0; k < n + 1; k++) bush(g, dx - gw / 2 + .3 + k * ((gw - .6) / n), gz0 + 2.15 + (k % 2) * .2, 0x4f9a3a, .2);   // tanaman penutup tanah
+    bush(g, dx + gw * .1, gz0 + .6, 0x3a8a3a, .55);                                       // tanaman berdaun lebar
+    g.add(box(.9, .45, .45, mk(0xd8d8d4, .85), dx + gw * .12, .28, gz0 + 1.7, false));   // bangku/blok beton putih di antara semak
+    if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .1, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
+  });
+  const lampXs = [x0 - 1.5, x1 + 1.5];
+  for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
+    const pole = mk(0x2b2d33, .5);
+    g.add(box(.12, 4.6, .12, pole, lx, 2.3, driveEnd + .55, true));
+    g.add(box(.9, .1, .16, pole, lx - .4, 4.62, driveEnd + .55, false));
+    g.add(box(.5, .12, .24, new THREE.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffe9a8, emissiveIntensity: .8 }), lx - .75, 4.55, driveEnd + .55, false));
+  }
+}
+
 export function environment(g, o) {
   const { x0, x1, cars = [], people = [], bg = 0x2f5a35, roadZ = 9.5, lawn = null, flowers = true } = o;
   const w = x1 - x0, cx = (x0 + x1) / 2;
@@ -78,10 +145,13 @@ export function environment(g, o) {
     for (let y = 0; y < hh; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(ww, y); c.stroke(); for (let x = (y / 32 % 2) * 32; x < ww; x += 64) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 32); c.stroke(); } }
   });
   pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(Math.max(4, w / 3), 2);
-  const drive = new THREE.Mesh(new THREE.BoxGeometry(w + 8, .06, 6), new THREE.MeshStandardMaterial({ map: pave, roughness: .9 }));
-  drive.position.set(cx, .03, 3.3); drive.receiveShadow = true; g.add(drive);
   g.add(box(w + 8, .05, 7, mk(0x55575c, .95), cx, .02, roadZ, false));
-  g.add(box(w + 8, .2, .3, mk(0xb9b9b6), cx, .1, roadZ - 3.1, false));
+  if (o.bays) parking(g, { x0, x1, bays: o.bays, doors: o.doors || [], roadZ });
+  else {
+    const drive = new THREE.Mesh(new THREE.BoxGeometry(w + 8, .06, 6), new THREE.MeshStandardMaterial({ map: pave, roughness: .9 }));
+    drive.position.set(cx, .03, 3.3); drive.receiveShadow = true; g.add(drive);
+    g.add(box(w + 8, .2, .3, mk(0xb9b9b6), cx, .1, roadZ - 3.1, false));
+  }
   if (lawn) g.add(box(lawn.w, .08, lawn.d, mk(0x7fb04a), lawn.x, .05, lawn.z, false));
   cars.forEach(([x, z, col, len, hh, rot]) => g.add(car(x, z, col, len, hh, rot)));
   people.forEach(([x, z, c, h, p]) => g.add(person(x, z, c, h, p)));
@@ -217,20 +287,28 @@ function buildBianca(opts = {}) {
   const row = new THREE.Group();
   let x = 0;
   const seq = opts.hook ? [false, true, false] : [false, true, false, true];
-  seq.forEach((m) => { row.add(spacer(x, true)); row.add(unit(x + sp, m)); x += sp + W; });
+  const bayXs = [], doorXs = [];
+  seq.forEach((m) => {                                              // mobil di depan bagian jendela/dinding kayu, taman di depan bagian pintu (seperti foto render)
+    row.add(spacer(x, true)); row.add(unit(x + sp, m));
+    const ux = x + sp;
+    bayXs.push(ux + (m ? .73 : .27) * W);
+    doorXs.push({ x: ux + (m ? .25 : .75) * W, w: .5 * W - .2, treeSide: 0 });
+    x += sp + W;
+  });
   const endP = spacer(x, true); endP.children.length = 1; row.add(endP);
   let total = x + .12 * W;
   if (opts.hook) addCornerWing(row, { x: x + .12 * W, W, gh, h1, D, sideMat, roofMat, upper: true });
   if (opts.hook) total += 5;
   row.position.x = -total / 2; g.add(row);
   const gx = -total / 2;
+  const pal = [[0xc9ced6, 4.6, 1.4], [0xb9bec7, 4.9, 1.3], [0x16181d, 4.6, 1.45], [0xf2f3f5, 4.5, 1.4]];
   environment(g, {
     x0: gx, x1: gx + total,
-    cars: opts.hook ? [[gx + 9, 3.6, 0xb9bec7], [gx + 14.6, 3.6, 0xc9ced6, 4.4]] : [[gx + 4.6, 3.5, 0xc9ced6], [gx + 19.5, 3.5, 0xb9bec7, 4.9, 1.3], [gx + 25.3, 3.6, 0xb8bcc4]],
-    people: opts.hook ? [[gx + total - 6, 6.5, 0xc7d8c2, 1.65, 0x3b4a6b], [gx + total - 5, 6.4, 0x8da0c0]] : [[gx + 10, 4.6, 0xefe7d8, 1.65, 0xefe7d8], [gx + 12.8, 4.4, 0x4b5a78]],
-    lawn: { x: gx + total - 9, z: 6.6, w: 16, d: 4.5 },
+    bays: bayXs.map((bx, i) => ({ x: gx + bx, car: pal[i % pal.length] })),
+    doors: doorXs.map((d) => ({ ...d, x: gx + d.x })),
+    people: [[gx + doorXs[1].x + .5, 3.4, 0xefe7d8, 1.65, 0xefe7d8], [gx + doorXs[1].x + 1.3, 3.3, 0x4b5a78]],
   });
-  tree(g, gx + (opts.hook ? 4 : 17), 5.3, 6.5);
+  g.add(motor(gx + (bayXs[2] + doorXs[2].x) / 2, 2.1, 0x2c5fb0, .4));
   return g;
 }
 
@@ -469,10 +547,12 @@ function buildSlate(style, opts = {}) {
   const endBay = !!opts.hook && style === "newgwen";   // New Gwen Hook: ujung kanan = bagian sempit + sirip, sama seperti ujung kiri
   const seq = opts.hook ? (endBay ? ["S", "A", "B", "S", "A", "B", "S"] : ["S", "A", "B", "S", "A"]) : ["S", "A", "B", "S", "A", "B", "S"];
   let xc = 0;
+  const bayXs = [], doorXs = [];
   const addFin = (x, geo = finGeo) => { const f = new THREE.Mesh(geo, white); f.position.set(x - .15, 0, 0); f.castShadow = true; row.add(f); };
   seq.forEach((t, i) => {
-    if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); xc += SB; }
+    if (t === "S") { if (i === 0) addFin(0, finB); if (i === seq.length - 1) addFin(xc + SB, finB); row.add(bay(xc)); if (!(endBay && i === seq.length - 1)) bayXs.push(xc + SB / 2); xc += SB; }
     else {
+      if (t === "A") doorXs.push({ x: xc + W, w: W * .84 + .4 });
       row.add(unit(xc, t === "B"));
       if (t === "A") addFin(xc); else addFin(xc);               // sirip di sisi kiri tiap rumah
       xc += W;
@@ -536,15 +616,13 @@ function buildSlate(style, opts = {}) {
   }
   row.position.x = -total / 2; g.add(row);
   const gx = -total / 2;
-  const hookCars = [[gx + 3.2, 3.6, 0xf2f3f5, 4.7, 1.5], [gx + 16.0, 3.6, 0x16181d, 4.6, 1.5]];
-  const rowCars = [[gx + 3.2, 3.5, 0xf2f3f5, 4.7, 1.5], [gx + 20.5, 3.5, 0x1c1e22, 4.6, 1.5], [gx + 30.8, 3.5, 0xb8bcc4, 4.5, 1.4]];
+  const palette = [[0xf2f3f5, 4.7, 1.5], [0x16181d, 4.6, 1.5], [0xb8bcc4, 4.5, 1.4], [0x6d1f26, 4.5, 1.45], [0x2d4a6e, 4.6, 1.45]];
+  const bays = bayXs.map((bx, i) => ({ x: gx + bx, car: palette[i % palette.length] }));
   environment(g, {
-    x0: gx, x1: gx + total, cars: opts.hook ? hookCars : rowCars,
-    people: opts.hook ? [[gx + total - 2.5, 7.2, 0xefece4, 1.7, 0xefece4], [gx + total - 1.6, 7.1, 0x777b86]] : [[gx + 9.9, 4.7, 0xd8c7b0, 1.7, 0xd8c7b0], [gx + 11.3, 4.6, 0xe3dccf]],
-    lawn: { x: gx + (opts.hook ? total - 9 : 9.5), z: 6.2, w: opts.hook ? 18 : 9, d: opts.hook ? 5.5 : 2.4 },
+    x0: gx, x1: gx + total, bays, doors: doorXs.map((d) => ({ ...d, x: gx + d.x })),
+    people: [[gx + (doorXs[0] ? doorXs[0].x : 9) - 1.2, 2.5, 0xd8c7b0, 1.7, 0xd8c7b0], [gx + (doorXs[0] ? doorXs[0].x : 9) - .4, 2.4, 0xe3dccf]],
   });
-  if (!opts.hook) { for (let k = 0; k < 6; k++) bush(g, gx + 6 + k * 1.4, 5.0 + (k % 2) * .4, k % 2 ? 0x3f8a3a : 0x5a9a42, .55 + (k % 3) * .1); }
-  else { for (let k = 0; k < 10; k++) bush(g, gx + total - 16 + k * 1.3, 5.3, k % 2 ? 0x3f8a3a : 0x5a9a42, .6); }
+  if (doorXs.length) g.add(motor(gx + doorXs[0].x + 2.6, 2.0, 0xc0262d, -.5));
   return g;
 }
 
