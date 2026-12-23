@@ -703,7 +703,7 @@
   // ---------- Popup ----------
   function openPopup(block, unit) {
     const code = `SC-${block.id}-${unit.no}`;
-    upCode.textContent = code;
+    upCode.textContent = unit.title ? `${unit.title} - ${block.id}-${unit.no}` : code;
     currentUnitView = { code, unit };
     upView3d.hidden = !(unit.render || (findHouseView(unit.type) || {}).url);
     upStatus.hidden = false;
@@ -731,11 +731,11 @@
       unit.status === "HOLD" ? "status-badge--hold" : "status-badge--tersedia"
     );
 
-    const typeName = unit.title || unit.type;
+    const typeName = unit.title ? "" : unit.type;
     upType.textContent = (unit.lb && unit.lt)
       ? `${typeName} · LB ${fmtLT(unit.lb)}/LT ${fmtLT(unit.lt)} m²`
       : unit.lt
-      ? `${typeName} · LT ${fmtLT(unit.lt)} m²`
+      ? (typeName ? `${typeName} · ` : "") + `LT ${fmtLT(unit.lt)} m²`
       : typeName;
     upAddr.textContent = `${block.street || ("Blok " + block.id)} No. ${unit.no} — Shaistanaya City`;
 
