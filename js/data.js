@@ -968,7 +968,7 @@ const MASTERPLAN_DATA = {
           "price": 795000000,
           "render": "assets/renders/darlene.jpg",
           "color": "#f87171",
-          "status": "TERSEDIA",
+          "status": "SOLD",
           "statusLabel": null,
           "clipPath": null
         },
@@ -2169,7 +2169,7 @@ const MASTERPLAN_DATA = {
           "price": 660000000,
           "render": "assets/renders/gwen.jpg",
           "color": "#f472b6",
-          "status": "TERSEDIA",
+          "status": "SOLD",
           "statusLabel": null,
           "clipPath": null
         },
@@ -2208,7 +2208,7 @@ const MASTERPLAN_DATA = {
           "price": 800000000,
           "render": "assets/renders/gwen-hook.jpg",
           "color": "#f472b6",
-          "status": "SOLD",
+          "status": "TERSEDIA",
           "statusLabel": null,
           "clipPath": null
         }
