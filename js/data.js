@@ -2568,6 +2568,7 @@ const MASTERPLAN_DATA = {
           "no": "06",
           "cell": 0,
           "type": "RUKO",
+          "title": "MARKETING GALLERY",
           "lb": null,
           "lt": 60,
           "price": null,

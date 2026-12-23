@@ -350,7 +350,7 @@
 
         const g = svgEl("g", { class: "mp-unit " + statusClass });
         const titleEl = svgEl("title");
-        titleEl.textContent = `${block.id}-${unit.no} · ${unit.type} · ${unit.status}`;
+        titleEl.textContent = `${block.id}-${unit.no} · ${unit.title || unit.type} · ${unit.status}`;
         g.appendChild(titleEl);
 
         let cell;
@@ -703,7 +703,7 @@
   // ---------- Popup ----------
   function openPopup(block, unit) {
     const code = `SC-${block.id}-${unit.no}`;
-    upCode.textContent = code;
+    upCode.textContent = unit.title ? `${unit.title} - ${block.id}-${unit.no}` : code;
     currentUnitView = { code, unit };
     upView3d.hidden = !(unit.render || (findHouseView(unit.type) || {}).url);
     upStatus.hidden = false;
@@ -721,6 +721,7 @@
       upRender.removeAttribute("src");
     }
     upCluster.textContent = CLUSTER_LABEL[block.cluster] || block.cluster;
+    upCluster.hidden = !!unit.title;
 
     upStatus.textContent =
       unit.status === "SOLD" ? "SOLD" :
@@ -730,11 +731,12 @@
       unit.status === "HOLD" ? "status-badge--hold" : "status-badge--tersedia"
     );
 
+    const typeName = unit.title ? "" : unit.type;
     upType.textContent = (unit.lb && unit.lt)
-      ? `${unit.type} · LB ${fmtLT(unit.lb)}/LT ${fmtLT(unit.lt)} m²`
+      ? `${typeName} · LB ${fmtLT(unit.lb)}/LT ${fmtLT(unit.lt)} m²`
       : unit.lt
-      ? `${unit.type} · LT ${fmtLT(unit.lt)} m²`
-      : unit.type;
+      ? (typeName ? `${typeName} · ` : "") + `LT ${fmtLT(unit.lt)} m²`
+      : typeName;
     upAddr.textContent = `${block.street || ("Blok " + block.id)} No. ${unit.no} — Shaistanaya City`;
 
     popup.hidden = false;
