@@ -2208,7 +2208,7 @@ const MASTERPLAN_DATA = {
           "price": 800000000,
           "render": "assets/renders/gwen-hook.jpg",
           "color": "#f472b6",
-          "status": "SOLD",
+          "status": "TERSEDIA",
           "statusLabel": null,
           "clipPath": null
         }
