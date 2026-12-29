@@ -289,7 +289,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   let castKey = ""; const castFor = (k) => { if (!opts.rich || k === castKey) return; castKey = k; casters.forEach((o) => { o.castShadow = k === "all" || o.userData.floor === k; }); renderer.shadowMap.needsUpdate = true; };
   let yaw = 0, pitch = 0, fov = 72, tw = null;
-  const walk = opts.walk || null;                                                          // mode jalan: joystick + denah mini + tombol tangga (meniru video referensi)
+  const walk = opts.walk || null;                                                          // mode jalan: joystick + tombol tangga (meniru video referensi)
   let curRoom = rooms[0], curFloor = 1, walkOn = false; const mv = { x: 0, y: 0 }, keys = new Set();
   const ui = {};
   // ---------- mode maket: rumah utuh diputar dari luar, atap terangkat, lantai dipotong dengan bidang potong ----------
@@ -374,10 +374,9 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   let moved = false;                                                                       // sebelum berjalan, label = ruang yang dipilih
   function nearestRoom() { if (!moved) return curRoom; const z = (walk.floors[curFloor].zones || []).find(([, b]) => inBox(b, cam.position.x, cam.position.z)); if (z) return rooms.find((r) => r.key === z[0]); let best = null, bd = 1e9; rooms.forEach((r) => { if (r.walk === false || (r.floor || 1) !== curFloor) return; const d = Math.hypot((r.mark ? r.mark[0] : r.pos[0]) - cam.position.x, (r.mark ? r.mark[1] : r.pos[2]) - cam.position.z); if (d < bd) { bd = d; best = r; } }); return best; }
-  const mini = { ortho: new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60), objs: null };
   function buildUi() {
     const mk$ = (cls, parent = el) => { const d = document.createElement("div"); d.className = cls; parent.appendChild(d); return d; };
-    ui.label = mk$("hv-roomlabel"); ui.mini = mk$("hv-mini"); ui.dot = mk$("hv-mini__dot", ui.mini); ui.dir = mk$("hv-mini__dir", ui.dot); ui.cap = mk$("hv-mini__cap", ui.mini);
+    ui.label = mk$("hv-roomlabel");
     ui.joy = mk$("hv-joy"); ui.knob = mk$("hv-joy__knob", ui.joy); ui.joy.insertAdjacentHTML("afterbegin", '<span class="hv-joy__cap">Jalan</span>');
     ui.stairs = document.createElement("button"); ui.stairs.type = "button"; ui.stairs.className = "hv-stairs"; el.appendChild(ui.stairs);
     ui.stairs.addEventListener("click", () => curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down));
@@ -394,22 +393,9 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   let lastRoom = "";
   function syncUi() {
-    if (!ui.label) return; const on = walkOn; ["label", "mini", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return; if (walk.single) ui.stairs.style.display = "none";
-    const f = walk.floors[curFloor], w = f.x[1] - f.x[0], h = f.z[1] - f.z[0], mw = Math.min(104, 168 * w / h), mh = mw * h / w;
-    ui.mini.style.width = mw + "px"; ui.mini.style.height = mh + "px";
-    ui.dot.style.left = ((cam.position.x - f.x[0]) / w * mw) + "px"; ui.dot.style.top = ((cam.position.z - f.z[0]) / h * mh) + "px"; ui.dir.style.transform = `rotate(${yaw}rad)`;
-    const nr = nearestRoom(); if (nr && nr.key !== lastRoom) { lastRoom = nr.key; window.dispatchEvent(new CustomEvent("sc:room", { detail: { label: nr.label } })); } ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = walk.single ? "Denah" : "Lantai " + (curFloor === 1 ? "bawah" : "atas");
+    if (!ui.label) return; const on = walkOn; ["label", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return; if (walk.single) ui.stairs.style.display = "none";
+    const nr = nearestRoom(); if (nr && nr.key !== lastRoom) { lastRoom = nr.key; window.dispatchEvent(new CustomEvent("sc:room", { detail: { label: nr.label } })); } ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : "";
     ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
-  }
-  function drawMini() {
-    if (!mini.objs) mini.objs = []; if (!mini.objs.length) scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") mini.objs.push(o); });
-    const f = walk.floors[curFloor], r = ui.mini.getBoundingClientRect(), rr = el.getBoundingClientRect(); if (!r.width) return;
-    const o = mini.ortho, cx = (f.x[0] + f.x[1]) / 2, cz = (f.z[0] + f.z[1]) / 2; o.left = -(f.x[1] - f.x[0]) / 2; o.right = -o.left; o.top = (f.z[1] - f.z[0]) / 2; o.bottom = -o.top; o.updateProjectionMatrix();
-    o.position.set(cx, 40, cz); o.up.set(0, 0, -1); o.lookAt(cx, 0, cz);
-    const saved = mini.objs.map((q) => q.visible); mini.objs.forEach((q) => { q.visible = q.name === "upper" ? curFloor === 2 : false; });
-    const pr = renderer.getPixelRatio(), x = (r.left - rr.left) * pr, y = (rr.bottom - r.bottom) * pr, w = r.width * pr, h = r.height * pr;
-    renderer.setScissorTest(true); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(scene, o); renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, rr.width, rr.height); mini.objs.forEach((q, i) => { q.visible = saved[i]; });
   }
   if (walk) buildUi();
   let raf = 0, last = performance.now();
@@ -417,8 +403,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) tw = null; if (walk) syncUi(); }
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw) stepWalk(dt);
-    renderer.render(scene, cam);
-    if (walk && walkOn) drawMini(); };
+    renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
   return { goTo, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
