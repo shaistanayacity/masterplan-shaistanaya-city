@@ -13,20 +13,20 @@ export const H = 3.0, YC = 5.0, ZF = -5, ZP = -3.8, XM = 3;                     
 // zA/zC: dinding kamar mandi, zB: belakang kamar utama, zK: belakang ruang makan, zP: tepi atap dapur, zE: batas belakang
 // win: jendela lantai bawah {a, b, l: daun [dari, sampai, jumlah kaca]}, box: kotak jendela atas {l0, l1, gl: kaca [a, b, kolom, baris], sl: panel kisi, louv: kisi penuh}
 export const TYPES = {
-  gwen:     { W: 6, gs: 1.8, zA: -8, zC: -9.25, zB: -12, zK: -9.25, zP: -10.15, zE: -12, zR: -8.2, win: [{ a: 2.25, b: 3.76, l: [[2.25, 2.92, 1], [3.09, 3.76, 1]] }],
+  gwen:     { W: 6, bw: 4.25, gs: 1.8, zA: -8, zC: -9.25, zB: -12, zK: -9.25, zP: -10.15, zE: -12, zR: -8.2, win: [{ a: 2.25, b: 3.76, l: [[2.25, 2.92, 1], [3.09, 3.76, 1]] }],
     box: { l0: 2.3, l1: 5.4, gl: [3.72, 5.28, 3, 2], sl: [[2.42, 3.68]] }, cars: 1 },
-  angeline: { W: 6, gs: 1.8, zA: -8, zC: -9.4, zB: -12.4, zK: -10.7, zP: -12.35, zE: -15, zR: -8.7, mezz: true, win: [{ a: .3, b: 1.62, l: [[.3, 1.62, 2]] }, { a: 3.09, b: 3.76, l: [[3.09, 3.76, 1]] }],
+  angeline: { W: 6, kRight: true, gs: 1.8, zA: -8, zC: -9.4, zB: -12.4, zK: -10.7, zP: -12.35, zE: -15, zR: -8.7, mezz: true, win: [{ a: .3, b: 1.62, l: [[.3, 1.62, 2]] }, { a: 3.09, b: 3.76, l: [[3.09, 3.76, 1]] }],
     box: { l0: 2.3, l1: 5.78, gl: [3.1, 5.08, 4, 3], sl: [[2.42, 3.06], [5.12, 5.66]] }, cars: 2 },
   darlene:  { W: 6.5, gs: 1.95, zA: -8, zC: -9.25, zB: -12, zK: -10.25, zP: -11.45, zE: -14, zR: -8.4, mezz: true, win: [{ a: 2.26, b: 4.4, l: [[2.26, 2.92, 1], [3.09, 4.4, 2]] }],
     box: { l0: 2.4, l1: 5.95, gl: [3.1, 5.25, 3, 2], sl: [[2.52, 3.06], [5.29, 5.83]], louv: true }, cars: 2 },
 };
-const kitW = (B, W, mirror) => { const X = mirror ? (x) => W - x : (x) => x; return { X, bx: (m, a, b, y0, y1, z0, z1, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(z0, z1), Math.max(z0, z1), u); } }; };
+export const kitW = (B, W, mirror) => { const X = mirror ? (x) => W - x : (x) => x; return { X, bx: (m, a, b, y0, y1, z0, z1, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(z0, z1), Math.max(z0, z1), u); } }; };
 export const wide = (S) => [[ZF + .8, 4.6], [S.zR, 7.6], [S.zB, 3.35]], low = (S) => [[ZF + .35, 3.05], [S.zR, 6.95], [S.zB, 3.2]];     // garis atap [z, y]
-const at = (P, z) => { const [a, r, b] = P; return z > r[0] ? a[1] + (r[1] - a[1]) * (a[0] - z) / (a[0] - r[0]) : r[1] + (b[1] - r[1]) * (r[0] - z) / (r[0] - b[0]); };
+export const at = (P, z) => { const [a, r, b] = P; return z > r[0] ? a[1] + (r[1] - a[1]) * (a[0] - z) / (a[0] - r[0]) : r[1] + (b[1] - r[1]) * (r[0] - z) / (r[0] - b[0]); };
 /** Kotak jendela berbingkai abu yang menonjol: bukaan a..b, y0..y1, muka dinding z, tonjolan d */
-const frameBox = (bx, m, a, b, y0, y1, z, d, f) => { bx(m, a, a + f, y0, y1, z, z + d); bx(m, b - f, b, y0, y1, z, z + d); bx(m, a + f, b - f, y1 - f, y1, z, z + d); bx(m, a + f, b - f, y0, y0 + f, z, z + d); };
+export const frameBox = (bx, m, a, b, y0, y1, z, d, f) => { bx(m, a, a + f, y0, y1, z, z + d); bx(m, b - f, b, y0, y1, z, z + d); bx(m, a + f, b - f, y1 - f, y1, z, z + d); bx(m, a + f, b - f, y0, y0 + f, z, z + d); };
 const slatPanel = (bx, m, back, a, b, y0, y1, z, step = .085) => { bx(back, a, b, y0, y1, z, z + .03); const n = Math.max(3, Math.round((b - a) / step)); for (let i = 0; i < n; i++) { const c = a + (i + .5) * (b - a) / n; bx(m, c - .02, c + .02, y0, y1, z + .03, z + .075); } };
-const bars = (bx, m, [a, b, nx, ny], y0, y1, z) => { const k = .045; bx(m, a, b, y1 - k, y1, z, z + .06); bx(m, a, b, y0, y0 + k, z, z + .06); [a, b - k].forEach((x) => bx(m, x, x + k, y0, y1, z, z + .06)); for (let i = 1; i < nx; i++) { const c = a + (b - a) * i / nx; bx(m, c - .014, c + .014, y0, y1, z + .01, z + .05); } for (let i = 1; i < ny; i++) { const c = y0 + (y1 - y0) * i / ny; bx(m, a, b, c - .014, c + .014, z + .01, z + .05); } };
+export const bars = (bx, m, [a, b, nx, ny], y0, y1, z) => { const k = .045; bx(m, a, b, y1 - k, y1, z, z + .06); bx(m, a, b, y0, y0 + k, z, z + .06); [a, b - k].forEach((x) => bx(m, x, x + k, y0, y1, z, z + .06)); for (let i = 1; i < nx; i++) { const c = a + (b - a) * i / nx; bx(m, c - .014, c + .014, y0, y1, z + .01, z + .05); } for (let i = 1; i < ny; i++) { const c = y0 + (y1 - y0) * i / ny; bx(m, a, b, c - .014, c + .014, z + .01, z + .05); } };
 
 /** Fasad depan. o: mirror, clear (kaca bening, untuk interior), split (batas angkat atap), side (sisi kanan teras terbuka: Hook) */
 export function front(S, o = {}) {
@@ -71,12 +71,12 @@ export function top(S, o = {}) {
 /** Badan dan halaman belakang; hook = sisi kanan terbuka ke taman samping. */
 export function body(S, o = {}) {
   const g = new THREE.Group(), M = mats(), m = bm(), B = new Bag(), { W } = S, { X, bx } = kitW(B, W, o.mirror), pane = paneFn(bx, X, M), I = m.ivory, k = S.zK;
-  bx(I, 0, XM, 0, H, S.zB, ZF); bx(I, XM, W, 0, H, k, ZF); pane(3.08, 3.95, .1, 2.2, k, 1, -1); pane(3.97, S === TYPES.gwen ? 4.25 : 4.6, .9, 2.2, k, 1, -1); if (S.zE < S.zB - .1) pane(2.26, 2.9, .9, 2.3, S.zB, 1, -1);
+  bx(I, 0, XM, 0, H, S.zB, ZF); bx(I, XM, W, 0, H, k, ZF); pane(3.08, 3.95, .1, 2.2, k, 1, -1); pane(3.97, S.bw || 4.6, .9, 2.2, k, 1, -1); if (S.zE < S.zB - .1) pane(2.26, 2.9, .9, 2.3, S.zB, 1, -1);
   bx(M.conc, XM, W, 0, .06, S.zP, k); bx(m.slate, XM, W, 2.62, 2.72, S.zP, k); bx(M.white, XM, W, 2.6, 2.76, S.zP - .05, S.zP);                      // dapur beratap datar
-  if (S.mezz && S.zP < -12) { bx(M.slat, W - .62, W - .1, .06, .82, S.zP + .1, k - .1); bx(M.white, W - .64, W - .1, .82, .87, S.zP + .1, k - .1); } else { bx(M.slat, W - 1.65, W - .1, .06, .82, k - .52, k); bx(M.white, W - 1.65, W - .1, .82, .87, k - .54, k); }
+  if (S.kRight) { bx(M.slat, W - .62, W - .1, .06, .82, S.zP + .1, k - .1); bx(M.white, W - .64, W - .1, .82, .87, S.zP + .1, k - .1); } else { bx(M.slat, W - 1.65, W - .1, .06, .82, k - .52, k); bx(M.white, W - 1.65, W - .1, .82, .87, k - .54, k); }
   bx(m.lawn, S.zE < S.zB - .1 ? .1 : XM + .05, W - .05, 0, .07, S.zE + .1, Math.min(S.zP, S.zB)); if (S.zB < S.zP) bx(m.lawn, XM + .05, W - .05, 0, .07, S.zB, S.zP); else if (S.zP < S.zB) bx(m.lawn, .1, XM, 0, .07, S.zP, S.zB);
   bx(I, 0, W, 0, 2.1, S.zE, S.zE + .1); bx(I, W - .08, W, 0, o.hook ? 2.1 : 2.6, S.zP, k); if (!o.hook) bx(I, W - .08, W, 0, 2.1, S.zE, S.zP); if (S.zE < S.zB) bx(I, 0, .1, 0, 2.1, S.zE, S.zB);
-  B.flush(g); wash(g, X(W - 1), 2.55, k - .012, Math.PI, 1.0, 1.5); g.add(top(S, o)); return g;
+  B.flush(g); wash(g, X(W - 1), 2.55, k - .012, Math.PI, 1.0, 1.5); g.add((S.ext ? S.ext.top : top)(S, o)); return g;
 }
 /** Sisi samping Hook. Gwen: jendela bawah berkanopi. Angeline: tiga lajur putih + kotak jendela atas. */
 export function side(S, o = {}) {

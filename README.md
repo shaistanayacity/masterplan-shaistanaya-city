@@ -68,13 +68,11 @@ per-unit, yaitu:
 - **Ruko (Blok A)**: 18 unit ruko (14 di baris diagonal utama + 4 di
   kavling pojok kanan gerbang ROW 19) — semua **SOLD** (tidak ada data
   harga, jadi popup-nya cuma tampilkan status).
-- **Tahap 1 (Sold Out)**: B1, B2, C1, C2, D1, D2 — dua kolom kavling
-  abu-abu di sisi timur site (tidak berwarna di legenda PDF, tidak ada di
-  pricelist). Ini tahap penjualan lama yang **sudah terjual semua**, jadi
-  seluruh unitnya ditandai SOLD tanpa harga (lihat `TYPES.TAHAP1` di
-  `scripts/generate_data.py`). Jumlah unit per kolom (B2=8, C2=26, D2=16,
-  B1=5, C1=27, D1=16) sesuai angka yang diberikan pemilik data, bukan hasil
-  deteksi otomatis.
+- **Tahap 1 (Sold Out)**: B1 = TANAKA (53/90), B2 = NAYAKA (66/91), C2 & D2 =
+  KANAYA (40/90), C1 & D1 = JENAYA (38/72), sesuai pembagian pemilik data. Tahap
+  penjualan lama tanpa harga. Tipe, LB/LT, dan render diisi langsung di
+  `js/data.js` (jangan generate ulang). LT unit paling ujung tiap blok dikosongkan
+  karena kavling sudut bisa lebih luas dari LT standar.
 
 E7 sekarang juga interaktif, tapi **bukan** blok yang sudah habis terjual:
 cuma unit 05 yang RC (rumah contoh) dan unit 06 yang SOLD — sisanya masih
