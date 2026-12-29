@@ -19,6 +19,11 @@
       </div>
     </div>
     <div class="topbar__actions">
+      <div class="mp-mode" id="mp-mode" role="group" aria-label="Warna kavling">
+        <button type="button" data-w="status" class="is-on">Status</button>
+        <button type="button" data-w="tipe">Tipe</button>
+        <button type="button" data-w="cetak">Versi cetak</button>
+      </div>
       <button id="btn-legend" class="chip-btn" type="button">Legenda</button>
     </div>
   </header>
@@ -27,8 +32,8 @@
     <div class="stage__scroll">
       <div class="stage__inner" id="stage-inner">
         <div class="zoom-target" id="zoom-target">
-          <img id="mp-image" class="mp-image" src="assets/masterplan.jpg" alt="Master Plan Shaistanaya City" draggable="false" />
-          <svg id="mp-overlay" class="mp-overlay" viewBox="0 0 2381 3368" preserveAspectRatio="none"></svg>
+          <img id="mp-image" class="mp-image" src="assets/masterplan-3d.webp" alt="Masterplan Shaistanaya City tampak atas" draggable="false" />
+          <svg id="mp-overlay" class="mp-overlay" preserveAspectRatio="none"></svg>
         </div>
         <div class="zoom-controls" id="zoom-controls">
           <button type="button" id="zoom-in" aria-label="Perbesar">+</button>
@@ -40,28 +45,40 @@
 
     <div class="legend-panel" id="legend-panel">
       <div class="legend-panel__section">
-        <h3>Legenda Tipe</h3>
-        <div id="legend-types" class="legend-list"></div>
+        <h3>Status kavling</h3>
+        <div class="legend-list" id="legend-status"></div>
       </div>
       <div class="legend-panel__section">
-        <h3>Keterangan</h3>
-        <div class="legend-list">
-          <div class="legend-row"><span class="dot dot--sold"></span> Terjual</div>
-          <div class="legend-row"><span class="dot dot--hold"></span> Show Unit</div>
-          <div class="legend-row"><span class="dot dot--unreleased"></span> Hold / Belum Dijual</div>
-        </div>
+        <h3>Tipe</h3>
+        <div id="legend-types" class="legend-list"></div>
       </div>
     </div>
   </main>
 
-  <button class="kw-open" id="kw-open" type="button">Jelajahi Kawasan 3D</button>
-  <div class="house-view kawasan" id="kawasan" hidden role="dialog" aria-modal="true" aria-label="Jelajahi kawasan 3D">
+  <button class="kw-open" id="kw-open" type="button">Mulai tur 3D</button>
+
+  <!-- Halaman pilihan saat pertama dibuka -->
+  <div class="gerbang" id="pilihan" role="dialog" aria-modal="true" aria-labelledby="pilihan-judul">
+    <div class="gerbang__in">
+      <img class="gerbang__logo" src="assets/logo-icon.png" alt="" width="34" height="54" />
+      <h2 id="pilihan-judul">Selamat datang di Shaistanaya City</h2>
+      <p>Mau melihat kawasan dengan cara apa?</p>
+      <div class="gerbang__pilih">
+        <button type="button" class="pil pil--tur" id="pilih-tur"><img src="assets/pilih-tur.webp" alt="" /><span><b>Mulai tur 3D</b><small>Naik motor dari depan gerbang, tap kartu, lalu bebas keliling kawasan.</small></span></button>
+        <button type="button" class="pil" id="pilih-peta"><img src="assets/pilih-peta.webp" alt="" /><span><b>Jelajahi masterplan</b><small>Lihat seluruh kavling, tipe rumah, dan status penjualannya.</small></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="house-view kawasan" id="kawasan" hidden role="dialog" aria-modal="true" aria-label="Tur 3D kawasan">
     <div class="house-view__bar">
-      <div>
-        <div class="house-view__code">Jelajahi Kawasan</div>
+      <button class="kw-back" id="kw-back" type="button">Masterplan</button>
+      <div class="kw-judul">
+        <div class="house-view__code">Tur 3D</div>
         <div class="house-view__type" id="kw-place">Shaistanaya City</div>
       </div>
-      <button class="house-view__close" id="kw-close" type="button" aria-label="Tutup">&times;</button>
+      <button class="kw-sun" data-suasana type="button"></button>
+      <button class="house-view__close" id="kw-close" type="button" aria-label="Keluar dari tur">&times;</button>
     </div>
     <div class="house-view__body hv-has-walk" id="kw-body"></div>
   </div>
@@ -92,6 +109,7 @@
         <button type="button" class="hv-tab is-on" data-mode="luar">Tampak Luar</button>
         <button type="button" class="hv-tab" data-mode="dalam">Interior</button>
       </div>
+      <button class="kw-sun" data-suasana type="button"></button>
       <button class="house-view__close" id="hv-close" type="button" aria-label="Tutup">&times;</button>
     </div>
     <div class="house-view__body" id="hv-body"></div>
@@ -100,6 +118,7 @@
   <div class="hv-lightbox" id="hv-lightbox" hidden><img id="hv-lightbox-img" alt="Foto unit contoh" /></div>
 
   <script src="js/data.js"></script>
+  <script src="js/lahan.js"></script>
   <script src="js/models.js"></script>
   <script src="js/app.js"></script>
   <script src="js/whatsapp.js"></script>
