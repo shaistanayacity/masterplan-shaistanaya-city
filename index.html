@@ -21,14 +21,17 @@
     </div>
     <div class="topbar__actions">
       <div class="mp-mode" id="mp-mode" role="group" aria-label="Tampilan peta">
-        <button type="button" data-w="status" class="is-on">Status</button>
+        <button type="button" data-w="status" class="is-on">Tipe &amp; status</button>
         <button type="button" data-w="asli">Rumah asli</button>
       </div>
-      <button id="btn-legend" class="chip-btn" type="button">Legenda</button>
     </div>
   </header>
 
   <main class="stage" id="stage">
+    <section class="tipe" id="tipe" aria-label="Keterangan warna dan status">
+      <div class="tipe__warna"></div>
+      <div class="tipe__status" id="tipe-status"></div>
+    </section>
     <div class="stage__scroll">
       <div class="stage__inner" id="stage-inner">
         <div class="zoom-target" id="zoom-target">
@@ -42,13 +45,6 @@
         </div>
       </div>
     </div>
-
-    <div class="legend-panel" id="legend-panel">
-      <div class="legend-panel__section">
-        <h3>Status kavling</h3>
-        <div class="legend-list" id="legend-status"></div>
-      </div>
-    </div>
   </main>
 
   <div class="mp-aksi">
@@ -59,7 +55,7 @@
     <div class="cari__in">
       <div class="cari__head"><h2 id="cari-judul">Cari kavling</h2><button id="cari-tutup" type="button" aria-label="Tutup">&times;</button></div>
       <h3>Blok</h3><div class="cari__blok" id="cari-blok"></div>
-      <h3>Nomor</h3><div class="cari__no" id="cari-no"></div>
+      <p class="cari__tipe" id="cari-tipe"></p><h3>Nomor</h3><div class="cari__no" id="cari-no"></div>
     </div>
   </div>
 

@@ -595,10 +595,7 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 .zoom-target { overflow: hidden; }
 .mp-overlay text { font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .mp-unit { cursor: pointer; }
-.mp-unit__cell { stroke: rgba(255,255,255,.55); stroke-width: 1.3; fill: rgba(12,16,20,.22); transition: fill .15s, stroke .15s; }
-.mp-unit--tersedia .mp-unit__cell { fill: rgba(20,196,116,.56); stroke: #fff; stroke-width: 2; }
-.mp-unit--show .mp-unit__cell { fill: rgba(240,178,52,.62); stroke: #fff; }
-.mp-unit--belum .mp-unit__cell { fill: rgba(255,255,255,.3); }
+.mp-unit__cell { stroke: rgba(255,255,255,.55); stroke-width: 1.3; fill: var(--tipe); fill-opacity: .56; transition: fill .15s, stroke .15s; }
 .mp-unit__no { font-weight: 800; fill: #fff; stroke: rgba(8,12,10,.72); stroke-width: 3.4px; stroke-linejoin: round; paint-order: stroke; }
 .mp-chip__t { font-weight: 800; letter-spacing: .04em; fill: #fff; }
 .mp-chip--sold rect { fill: #c9302c; }
@@ -744,4 +741,23 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 /* "Rumah asli": hanya rumah, nama blok, dan nama jalan; kavling yang diketuk tetap ditandai */
 .mp-overlay[data-w="asli"] .mp-unit:not(.is-pilih):not(:hover) .mp-unit__cell { fill: transparent; stroke: transparent; }
 .mp-overlay[data-w="asli"] .mp-unit:hover .mp-unit__cell, .mp-overlay[data-w="asli"] .mp-unit.is-pilih .mp-unit__cell { fill: rgba(255,255,255,.12); }
-.mp-overlay[data-w="asli"] .mp-unit__lab, .mp-overlay[data-w="asli"] .mp-lahan, .legend-panel[data-w="asli"], .chip-btn[hidden] { display: none; }
+.mp-overlay[data-w="asli"] .mp-unit__lab, .mp-overlay[data-w="asli"] .mp-lahan, .tipe[hidden] { display: none; }
+/* ---------- Warna = tipe, label = status ---------- */
+.mp-unit--tersedia .mp-unit__cell { fill-opacity: .8; stroke: #fff; stroke-width: 2.4; }
+.mp-unit--belum .mp-unit__cell { fill-opacity: .38; }
+.mp-chip--belum rect { fill: #fff; } .mp-chip--belum .mp-chip__t { fill: #1b1f1c; }
+.mp-unit.is-redup { opacity: .16; }
+.stage { flex-direction: column; align-items: center; gap: 14px; }
+.tipe { width: 100%; max-width: 780px; }
+.tipe__warna { display: flex; flex-wrap: wrap; gap: 7px; }
+.tipe__warna button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 5px 14px 5px 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 13px; font: inherit; text-align: left; color: var(--text); background: rgba(255,255,255,.05); cursor: pointer; }
+.tipe__warna i { flex: none; width: 22px; height: 30px; border-radius: 6px; border: 1px solid rgba(255,255,255,.5); }
+.tipe__warna b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.tipe__warna small { display: block; font-size: 11.5px; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.tipe__warna .is-on { color: #111; background: #fff; border-color: #fff; } .tipe__warna .is-on small { color: #555; }
+.tipe__status { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 11px; font-size: 12.5px; color: var(--muted); }
+.tipe__status span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; } .tipe__status b { font-weight: 600; color: var(--text); }
+.tipe__status em { padding: 2px 6px; border-radius: 5px; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .03em; color: #fff; }
+.k-bebas { border: 1.5px solid #fff; background: rgba(255,255,255,.2); } .k-sold { background: #c9302c; } .k-show { background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.35); } .tipe__status .k-belum { color: #111; background: #fff; }
+.cari__tipe { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+@media (max-width: 860px) { .stage { align-items: stretch; } .tipe { max-width: none; } .tipe__warna { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; } .tipe__warna::-webkit-scrollbar { display: none; } .tipe__warna button { flex: none; } }
