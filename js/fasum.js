@@ -1,6 +1,8 @@
 // Fasilitas umum & gerbang Shaistanaya City. Masjid, lapangan basket 3x3, outdoor gym + BBQ + taman, dan playground mengikuti FOTO/VIDEO kondisi asli
 // dari pemilik; gerbang Sierra, Montana, dan gerbang utama mengikuti render resmi. Satuan meter, muka bangunan menghadap +z.
 import * as THREE from "./vendor/three.module.js";
+import { buildGerbang, buildPalang, buildTulisan, papan, paveDepan } from "./depan.js";
+import { buildMotor } from "./kendaraan.js";
 import * as F from "./fasum-kit.js";
 import { mats, leafTree, shrub } from "./arnica-facade.js";
 import { biancaFront, biancaBody } from "./bianca.js";
@@ -123,25 +125,17 @@ export function buildMontana() {
   g.add(car(9.8, -.8, 0xd3d8de, 4.8, 1.42, Q)); g.add(person(4.6, -.2, 0xb8a58c, 1.8, 0xb8a58c), person(5.4, -.3, 0x3f6184, 1.68, 0x3f6184), person(6.0, -.1, 0xc9a86a, 1.2, 0x4a4d58)); foreground(g, [0xc9302e, 0xf2b6c8, 0xf3e6cf]); back(g, -62, 13, 12); [[-24, -12], [-14, -13], [-7, -15], [22, -12], [28, -10]].forEach(([x, z]) => leafTree(g, x, z, 9.5, 3, 0x4f7a34, 1300, .085)); return g;
 }
 // ===================== GERBANG UTAMA (render resmi) =====================
-export function buildEntrance() {
-  const g = new THREE.Group(); F.ground(g); F.flat(g, 130, 40, F.paveM(), 0, .02, 8, 2.4); F.flat(g, 13, 60, F.paveM(), 3.4, .022, -40, 2.4);
-  const shops = (x, z, ry, names) => { if (core) return; const u = new THREE.Group(); u.position.set(x, 0, z); u.rotation.y = ry; g.add(u); names.forEach((s, i) => { const q = new THREE.Group(); q.position.x = i * 5; q.add(rukoFront({ sign: s }), rukoBody(i ? "book" : "digi")); u.add(q); }); return u; };
-  shops(-23.5, -9, .2, [["DIGIGRAM", "#35bfe6", false], ["BOOKstore", "#b7dc2c", false]]); shops(14.5, -6.6, -.1, [["Fresh Cake", "#c8e03a", true], ["Skin Care", "#f6f6f2", true]]);
-  // kanopi kayu di atas tiang + pilar kayu
-  const wood = mat(0x9a6238, .7), D = mat(0x3b3a3a, .6), sof = F.plankM("#a5692f", "#7b4a1c"); bx(g, 23, .22, 7, D, 1.8, 6.35, -14); bx(g, 22.8, .06, 6.8, sof, 1.8, 6.21, -14); [-7.6, -4.6, -1.4, 1.6, 11.6].forEach((x) => [-1.6, 1.6].forEach((o) => bx(g, .16, 6.2, .16, D, x, 3.1, -14 + o))); [[-7.2, 4.6, 2.6], [11.8, 5.2, 2.4], [-.2, 3.4, 2.6]].forEach(([x, h, w]) => { bx(g, w, h, 1.3, wood, x, h / 2, -13.6); F.slats(g, x - w / 2, x + w / 2, .05, h, -12.95, mat(0xa56c40, .7), null, .3, .03); }); bx(g, 2.6, 2.8, 2.6, mat(0xd9b48a, .6), 2.4, 1.4, -14.4); bx(g, 2.2, 1.2, .05, glow(0xffdca0, .9), 2.4, 1.9, -13.08); [-6, 0, 6, 10].forEach((x) => cy(g, .12, .12, .03, glow(0xffe2b4, 4), x, 6.17, -13));
-  // palang parkir jingga (foto One Gate System)
-  F.pad(g, [[4.2, -16], [5.4, -16], [5.4, -8.6, .5], [4.2, -8.6, .5]], .2, F.grassM(), .16); const O = mat(0xd98a1c, .5); bx(g, .42, 1.15, .36, O, 4.8, .77, -12); const arm = bx(g, 5.4, .1, .06, mat(0xf1f1ee, .5), 7.6, 1.2, -11.9); [0, 1, 2, 3].forEach((i) => bx(g, .7, .105, .065, mat(0xd23a2e, .5), 5.9 + i * 1.35, 1.2, -11.9)); tube(g, [[4.8, .2, -10.2], [4.8, 1.45, -10.2], [4.9, 1.62, -10.2], [5.15, 1.62, -10.2]], .06, mat(0xc9581c, .5)); bx(g, .3, .3, .18, mat(0xc9581c, .5), 5.3, 1.6, -10.2);
-  // median berhuruf besar + empat palem kipas
-  F.pad(g, [[-24, 4.0, .6], [3.4, 4.0, 1], [3.4, 7.2, 1], [-24, 7.2, .6]], .22, F.grassM(), .28); F.letters(g, "SHAISTANAYA CITY", 25, 2.05, -10.4, .55, 5.7, { depth: .45, n: 14, side: 0xb9bdc4, glow: .55, weight: 700 }); F.hedge(g, -23.4, 2.9, 6.5, .75, 0x3f7a2e, 0, .8, 170); F.hedge(g, -23.4, 2.9, 4.8, .6, 0x4c8a38, 0, .7, 90); [[-21.2, 8.6], [-15.6, 9.2], [-9.4, 10.4], [-2.6, 11]].forEach(([x, h]) => F.palm(g, x, 5.0, h, "fan", 1.25));
-  // cemara, mobil, orang, sepeda
-  [[-10.6, -9], [-9.3, -10.4], [-11.7, -10.8], [13.4, -11]].forEach(([x, z], i) => { const c = new THREE.Group(); g.add(c); for (let k = 0; k < 3; k++) shrub(c, x, z, .75 - k * .12, 0x35602c, 0, 260); const q = c.children; q.forEach((m, k) => { m.scale.set(1, 2.2, 1); m.position.y = k * 1.35; }); });
-  g.add(car(8.2, -7.5, 0xf0f1f3, 4.7, 1.8, Q), car(16.4, -1.6, 0xf0f1f3, 4.4, 1.45, Q), car(20.2, -1.2, 0xcf9a2e, 3.9, 1.4, Q), car(24, -.9, 0xd9dce1, 4.7, 1.45, Q), car(-18, -3.8, 0xc9ccd1, 4.5, 1.45, Q)); g.add(person(13.4, -.6, 0xdfe2e6, 1.7, 0x3a5a8a), person(18.2, 1.2, 0x23262c, 1.75), person(22, 1.8, 0xb8a58c, 1.72, 0x5a708a), person(22.8, 1.7, 0x8a8f96, 1.65, 0x2b2e36), person(26, .6, 0xc23a3a, 1.65), person(-25.6, 1.4, 0x26272c, 1.78)); F.bike(g, 14.6, 5.2, Math.PI); g.add(person(14.7, 5.2, 0x1f2126, 1.72, 0x2b2e36, { sit: true })); bx(g, 14, 2.4, .2, mat(0xc9a596, .9), -32, 1.2, -7); bx(g, 14, 2.4, .2, mat(0xc9a596, .9), 32.5, 1.2, -6);
-  for (let i = 0; i < 5; i++) { house(g, -4.2 - 5, -24 - i * 6, i % 2 === 1, Q, "bianca"); } foreground2(g); back(g, -62, 13, 10); [[-29, -10], [-35, -14], [-14, -20], [27, -14], [33, -11], [18, -22], [12, -26]].forEach(([x, z]) => leafTree(g, x, z, 9, 3, 0x5a8a38, 1300, .085)); return g;
+export function buildEntrance() {                                                                      // sesuai foto lapangan: gerbang, tulisan nama, dan ruko dari js/depan.js + js/ruko.js
+  const g = new THREE.Group(); F.ground(g); F.flat(g, 150, 34, paveDepan(), -8, .02, 4, 1.6); F.flat(g, 17, 60, F.paveM(), 0, .022, -40, 2.4); F.flat(g, 150, 12, mat(0x5b5d62, .95), -8, .02, 27, 1);
+  g.add(buildGerbang(), buildPalang().root); const t = buildTulisan(21); t.position.set(24, 0, 5.4); g.add(t);
+  const row = (x, n, papanDi) => { for (let i = 0; i < n; i++) { const q = new THREE.Group(); q.position.set(x + i * 5, 0, -5.5); q.add(rukoFront({ tur: true }), rukoBody("tur")); g.add(q); const p = papanDi[i]; if (p) { const o = papan(p); o.position.set(x + i * 5 + 2.5, p === "galeri" ? 6.35 : 3.45, -5.5 + (p === "galeri" ? .48 : .14)); g.add(o); } } }; row(9.9, 9, ["kursus", "motor", "galeri", 0, 0, 0, "hijau"]); row(-20.4, 2, []);
+  [[12.5, 1.6], [16.4, 1.7], [17.5, 1.5], [22.2, 1.6]].forEach(([x, z], i) => { const m = buildMotor(); m.rider.visible = false; m.lamp.visible = false; m.root.position.set(x, .02, z - 4.4); m.root.rotation.y = Math.PI + .3 - i * .1; g.add(m.root); }); g.add(car(-4.9, 9.4, 0xf0f1f3, 4.5, 1.45, Q), car(33, -1.6, 0xcfd3d8, 4.5, 1.5, Q));
+  F.pad(g, [[-1.1, -60, .6], [1.1, -60, .6], [1.1, -9, 1], [-1.1, -9, 1]], .2, F.coverM(), .16); for (let i = 0; i < 6; i++) F.palm(g, 0, -12 - i * 8, 6.4, "royal", .95);
+  for (let i = 0; i < 5; i++) { house(g, -10.5, -24 - i * 6, i % 2 === 1, Q, "bianca"); house(g, 10.5, -24 - i * 6, i % 2 === 0, -Q, "bianca"); } back(g, -70, 15, 10); return g;
 }
-function foreground2(g) { if (core) return; F.pad(g, [[-50, 20], [50, 20], [50, 30], [-50, 30]], .15, F.grassM(), .3); for (let k = 0; k < 9; k++) shrub(g, 4 + k * 1.1, 21 + (k % 2) * .5, .6, 0x4c7a34, 0xf0a0b8, 170); for (let k = 0; k < 6; k++) shrub(g, -20 + k * 1.2, 21, .65, 0x7a9a3a, 0xd9c23c, 170); }
 
 export const FASUM_MODELS = {
   masjid: { build: buildMasjid, target: [-.8, 3.6, -2], pos: [-10, 2.6, 23], rich: true, wide: 1.45 }, basket: { build: buildBasket, target: [-.2, 2.2, -3], pos: [2.2, 2.6, 13.5], rich: true, wide: 1.45 },
   gym: { build: buildGym, target: [0, 2.0, -3], pos: [2.5, 5.2, 19], rich: true, wide: 1.45 }, play: { build: buildPlay, target: [0, 2.0, -2], pos: [-1.5, 3.4, 18], rich: true, wide: 1.45 },
-  sierra: { build: buildSierra, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, montana: { build: buildMontana, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, entrance: { build: buildEntrance, target: [-1.2, 5.6, -3], pos: [5, 3.0, 48], rich: true, wide: 1.75 },
+  sierra: { build: buildSierra, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, montana: { build: buildMontana, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, entrance: { build: buildEntrance, target: [5, 3.6, 1], pos: [-9, 2.6, 27], rich: true, wide: 1.75 },
 };
