@@ -269,7 +269,7 @@ function frontFacade(g) {
   const doorT = canvasTex(64, 128, (c, w, h) => { c.fillStyle = "#d98a4e"; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { c.fillStyle = "rgba(120,60,20,.25)"; c.fillRect(x, 0, 1, h); } });
   g.add(plane(.82, 2.1, new THREE.MeshStandardMaterial({ map: doorT, roughness: .6 }), 5.15, 1.05, zL + .035)); g.add(box(.96, .07, .1, M(0x46464a, .5), 5.15, 2.25, zL + .06, false));
   // ---- pilaster putih dengan alas abu gelap + jendela kecil bersinar di lantai atas ----
-  [[-.1, 0], [W + .1, 1]].forEach(([x]) => { g.add(box(.3, 6.8, .75, M(0xd7d8d4, .8), x, 3.4, -4.65)); g.add(box(.34, .6, .8, dgrey, x, .3, -4.65)); });
+  [[-.1, 0], [W + .1, 1]].forEach(([x]) => { g.add(box(.3, 6.04, .75, M(0xd7d8d4, .8), x, 3.02, -4.65)); g.add(box(.34, .6, .8, dgrey, x, .3, -4.65)); });
   g.add(box(W + .2, .2, .1, dgrey, W / 2, H + .1, zL + .04, false));
   // ---- lantai atas: panel abu muda berbingkai abu gelap ----
   const yT = Y2 + HU;
@@ -278,8 +278,8 @@ function frontFacade(g) {
   g.add(box(.14, yT - Y2 + .05, .08, grey, .04, (Y2 + yT) / 2, zU + .04, false)); g.add(box(.14, yT - Y2 + .05, .08, grey, W - .04, (Y2 + yT) / 2, zU + .04, false)); g.add(box(W, .12, .08, grey, W / 2, yT + .02, zU + .04, false));
   // ---- pelana kayu vertikal dengan bingkai abu tebal ----
   const gb = new THREE.Shape(); [[0, yT], [W, yT], [W / 2, yT + 1.8]].forEach(([a, b], i) => i ? gb.lineTo(a, b) : gb.moveTo(a, b));
-  const gbm = new THREE.Mesh(new THREE.ShapeGeometry(gb), new THREE.MeshStandardMaterial({ map: (() => { const t = vw.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 2); return t; })(), roughness: .8 })); gbm.position.set(0, 0, zU + .05); g.add(gbm);
-  const edge = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), e = box(l, .16, .1, grey, (x0 + x1) / 2, (y0 + y1) / 2, zU + .06, false); e.rotation.z = Math.atan2(y1 - y0, x1 - x0); g.add(e); };
+  const gbm = new THREE.Mesh(new THREE.ShapeGeometry(gb), new THREE.MeshStandardMaterial({ map: (() => { const t = vw.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 2); return t; })(), roughness: .8 })); gbm.position.set(0, 0, zU + .05); gbm.name = "ceil2"; g.add(gbm);
+  const edge = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), e = box(l, .16, .1, grey, (x0 + x1) / 2, (y0 + y1) / 2, zU + .06, false); e.rotation.z = Math.atan2(y1 - y0, x1 - x0); e.name = "ceil2"; g.add(e); };
   edge(0, yT, W / 2, yT + 1.8); edge(W / 2, yT + 1.8, W, yT);
   // ---- dinding kaca peach lebar: gradasi hangat, persegi terang, kisi tipis; kanopi gelap di atasnya ----
   const glT = canvasTex(256, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fbdcae"); gr.addColorStop(1, "#f0b76e"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,240,215,.7)"; [[.06, .22, .12, .1], [.3, .3, .1, .12], [.5, .16, .14, .1], [.72, .26, .12, .12], [.84, .52, .1, .1], [.14, .56, .12, .1]].forEach(([x, y, a, b]) => c.fillRect(w * x, h * y, w * a, h * b)); });
@@ -327,19 +327,22 @@ export function build() {
 }
 
 export const ROOMS = [
-    { key: "carport", label: "Tampak Depan",  floor: 1, pos: [EXT_X - 10, 3.2, 40], look: [EXT_X, 5.5, 0], fov: 34, hide: [], photos: [] },
-  { key: "tamu",    label: "Ruang Tamu",    floor: 1, pos: [1.9, 1.55, -8.8],  look: [5.7, 1.35, -7.3],  fov: 82, photos: ["tamu1", "tamu2"] },
-  { key: "makan",   label: "Makan & Tangga", floor: 1, pos: [4.5, 1.5, -8.6], look: [1.0, 1.0, -6.4],  fov: 85, photos: ["makan1", "makan2"] },
-  { key: "dapur",   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: ["dapur"] },
-  { key: "tidur",   label: "Kamar Tidur",   floor: 1, pos: [1.75, 1.5, -9.35], look: [.9, .6, -11.1],  fov: 88, photos: ["kamar-lt1"] },
-  { key: "mandi",   label: "Kamar Mandi",   floor: 1, pos: [1.5, 1.5, -7.92], look: [.45, 1.0, -8.95], fov: 105, photos: ["mandi1"] },
-  { key: "kolam",   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: ["kolam"] },
-  { key: "atas",    label: "Denah Lt. 1",   floor: 1, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil", "upper"], photos: [] },
-  { key: "santai",  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: ["santai1", "santai2"] },
-  { key: "tidur1",  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: ["kamar1"] },
-  { key: "tidur2",  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.05, Y2 + 1.6, -4.75], look: [5.4, Y2 + .55, -6.6], fov: 100, photos: ["kamar2a", "kamar2b"] },
-  { key: "mandi2",  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.55, Y2 + 1.6, -5.6], look: [1.3, Y2 + .8, -4.5], fov: 100, photos: ["mandi2", "mandi2b"] },
-  { key: "balkon",  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
-  { key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
+    { walk: false, key: "carport", label: "Tampak Depan",  floor: 1, pos: [EXT_X - 10, 3.2, 40], look: [EXT_X, 5.5, 0], fov: 34, hide: [], photos: [] },
+  { key: "tamu", mark: [4.7, -6.9],    label: "Ruang Tamu",    floor: 1, pos: [1.9, 1.55, -8.8],  look: [5.7, 1.35, -7.3],  fov: 82, photos: ["tamu1", "tamu2"] },
+  { key: "makan", mark: [2.1, -6.2],   label: "Makan & Tangga", floor: 1, pos: [4.5, 1.5, -8.6], look: [1.0, 1.0, -6.4],  fov: 85, photos: ["makan1", "makan2"] },
+  { key: "dapur", mark: [4.4, -10.1],   label: "Dapur",         floor: 1, pos: [3.6, 1.55, -9.5], look: [5.6, .9, -10.3], fov: 90, photos: ["dapur"] },
+  { key: "tidur", mark: [1.7, -10.4],   label: "Kamar Tidur",   floor: 1, pos: [1.75, 1.5, -9.35], look: [.9, .6, -11.1],  fov: 88, photos: ["kamar-lt1"] },
+  { key: "mandi", mark: [0.9, -8.4],   label: "Kamar Mandi",   floor: 1, pos: [1.5, 1.5, -7.92], look: [.45, 1.0, -8.95], fov: 105, photos: ["mandi1"] },
+  { key: "kolam", mark: [3, -13.2],   label: "Kolam Renang",  floor: 1, pos: [4.3, 1.6, -10.2], look: [2.8, -.4, -14.0],  fov: 90, photos: ["kolam"] },
+  { walk: false, key: "atas",    label: "Denah Lt. 1",   floor: 1, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil", "upper"], photos: [] },
+  { key: "santai", mark: [2, -7.4],  label: "Ruang Santai (Lt.2)", floor: 2, pos: [2.3, Y2 + 1.6, -8.65], look: [1.3, Y2 + .5, -6.2], fov: 92, photos: ["santai1", "santai2"] },
+  { key: "tidur1", mark: [4.3, -9.1],  label: "Kamar Tidur 1 (Lt.2)", floor: 2, pos: [3.1, Y2 + 1.55, -8.75], look: [5.2, Y2 + .45, -10.6], fov: 100, photos: ["kamar1"] },
+  { key: "tidur2", mark: [4.3, -6],  label: "Kamar Tidur 2 (Lt.2)", floor: 2, pos: [3.05, Y2 + 1.6, -4.75], look: [5.4, Y2 + .55, -6.6], fov: 100, photos: ["kamar2a", "kamar2b"] },
+  { key: "mandi2", mark: [1.9, -5],  label: "Kamar Mandi (Lt.2)", floor: 2, pos: [2.55, Y2 + 1.6, -5.6], look: [1.3, Y2 + .8, -4.5], fov: 100, photos: ["mandi2", "mandi2b"] },
+  { key: "balkon", mark: [4.4, -3.75],  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
+  { walk: false, key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
 ];
-export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS, { bg: 0xbcd8f0 }); }
+const WALK = { speed: 1.7, maket: { x: [-.12, W + .12], z: [-15.12, 0], target: [3, 2.2, -7.5], radius: 8.2, split: Y2 - .02, cut: Y2 + HU + .02 }, stairs: { up: "santai", down: "makan" }, floors: { 1: { eye: 1.55, x: [.25, WX - .25], z: [-11.7, ZF - .25],
+  zones: [["kolam", [0, 6, -15, ZB]], ["tidur", [0, 3, ZB, ZM]], ["dapur", [3, 6, ZB, ZM]], ["mandi", [0, 1.8, ZM, -7.78]], ["tamu", [1.8, 6, ZM, -7.78]], ["tamu", [3.2, 6, -7.78, 0]], ["makan", [0, 3.2, -7.78, 0]]] }, 2: { eye: Y2 + 1.55, x: [.25, WX - .25], z: [-10.25, -3.45], pass: [[3.5, 5.4, -5.0, -3.6]],
+  zones: [["balkon", [0, 6, -4.3, 0]], ["tidur1", [2.95, 6, -11, -7.74]], ["tidur2", [2.95, 6, -7.74, -4.3]], ["mandi2", [1, 2.95, -5.8, -4.3]], ["santai", [0, 2.95, -11, -4.3]]] } } };
+export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS, { bg: 0xbcd8f0, walk: WALK }); }

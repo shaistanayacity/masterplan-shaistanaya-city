@@ -267,27 +267,133 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
   const cam = new THREE.PerspectiveCamera(72, 1, .05, 60);
   let yaw = 0, pitch = 0, fov = 72, tw = null;
+  const walk = opts.walk || null;                                                          // mode jalan: joystick + denah mini + tombol tangga (meniru video referensi)
+  let curRoom = rooms[0], curFloor = 1, walkOn = false; const mv = { x: 0, y: 0 }, keys = new Set();
+  const ui = {};
+  // ---------- mode maket: rumah utuh diputar dari luar, atap terangkat, lantai dipotong dengan bidang potong ----------
+  const mk = walk && walk.maket ? { on: false, mode: "utuh", az: .65, el: .5, zoom: 1, spin: true, lift: 0, top: 30, low: -5, badges: [] } : null;
+  const FAR = 1e4, planes = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]].map((n) => new THREE.Plane(new THREE.Vector3(...n), FAR));
+  if (mk) renderer.clippingPlanes = planes;
+  const skyBg = scene.background, mkBg = new THREE.Color(0xe6dfcf); let roof = null;
+  const roofs = () => { if (!roof) { roof = []; scene.traverse((o) => { if (o.name === "ceil2") roof.push([o, o.position.y]); }); } return roof; };
+  function leaveMaket() {
+    if (!mk || !mk.on) return; mk.on = false; el.classList.remove("hv-maket"); planes.forEach((q) => { q.constant = FAR; }); scene.background = skyBg;
+    roofs().forEach(([o, y]) => { o.position.y = y; }); mk.badges.forEach((b) => { b.style.display = "none"; }); ui.modes.style.display = "none";
+    const t = walk.maket.target; [yaw, pitch] = orient(t, cam.position.toArray()); fov = cam.fov;
+  }
+  function maket(mode) {
+    if (!mk) return; const first = !mk.on; mk.on = true; mk.mode = mode || (first ? "utuh" : mk.mode); tw = null; walkOn = false; keys.clear(); scene.background = mkBg;
+    if (first) { mk.lift = 0; mk.top = 30; mk.low = -.3; mk.elGoal = .5; el.classList.add("hv-maket"); mk.zoom = 1; mk.spin = true; scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") o.visible = true; }); }
+    if (mode) { mk.elGoal = mk.mode === "utuh" ? .5 : .95; if (first) mk.el = .5; }
+    ui.modes.style.display = ""; [...ui.modes.children].forEach((b) => b.classList.toggle("is-on", b.dataset.m === mk.mode)); syncUi(); if (first && onRoom) onRoom({ key: "maket", floor: 1, photos: [] });
+  }
+  function stepMaket(dt) {
+    const c = walk.maket, [gl, gt, gb] = { utuh: [0, 30, -.3], tanpa: [1, c.cut, -.3], atas: [1, c.cut, c.split], bawah: [1, c.split - .3, -.3] }[mk.mode], k = 1 - Math.exp(-dt * 4.5);
+    mk.lift += (gl - mk.lift) * k; mk.low += (gb - mk.low) * k; if (mk.elGoal != null) { mk.el += (mk.elGoal - mk.el) * k; }
+    if (gt === 30) mk.top = 30; else if (mk.lift > .96) mk.top = mk.top > c.cut ? c.cut : mk.top + (gt - mk.top) * k;      // potong dinding setelah atap terangkat
+    roofs().forEach(([o, y]) => { o.position.y = y + mk.lift * 9; o.visible = mk.lift < .97; });
+    planes[0].constant = -c.x[0]; planes[1].constant = c.x[1]; planes[2].constant = -c.z[0]; planes[3].constant = c.z[1]; planes[4].constant = -mk.low; planes[5].constant = mk.top;
+    if (mk.spin) mk.az += dt * .16;
+    const t = c.target, F = 30, half = Math.tan(F * Math.PI / 360), dist = c.radius / (half * Math.min(1, cam.aspect)) * mk.zoom;
+    cam.position.set(t[0] + Math.sin(mk.az) * Math.cos(mk.el) * dist, t[1] + Math.sin(mk.el) * dist, t[2] + Math.cos(mk.az) * Math.cos(mk.el) * dist);
+    cam.fov = F; cam.updateProjectionMatrix(); cam.lookAt(t[0], t[1], t[2]); cam.updateMatrixWorld();
+    const show = mk.mode === "bawah" ? 1 : mk.mode === "utuh" ? 0 : 2, v = new THREE.Vector3(), w = el.clientWidth, h = el.clientHeight;
+    mk.badges.forEach((b) => { const q = b.__r, on = q.floor === show && mk.lift > .6; b.style.display = on ? "" : "none"; if (!on) return; const m = q.mark || [q.pos[0], q.pos[2]];
+      v.set(m[0], (q.floor === 2 ? c.split : 0) + 1.2, m[1]).project(cam); b.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
+  }
   const orient = (look, pos) => { const d = new THREE.Vector3(...look).sub(new THREE.Vector3(...pos)); return [Math.atan2(d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function goTo(key, instant) {
+    if (key === "maket") return maket(); leaveMaket();
     const r = rooms.find((q) => q.key === key) || rooms[0]; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
+    moved = false; curRoom = r; curFloor = r.floor || 1; walkOn = !!walk && r.walk !== false; if (walk) syncUi();
     if (onRoom) onRoom(r);
   }
   let drag = null;
   const pd = (e) => { drag = { x: e.clientX, y: e.clientY }; renderer.domElement.style.cursor = "grabbing"; renderer.domElement.setPointerCapture(e.pointerId); };
-  const pm = (e) => { if (!drag) return; const k = fov / 80 * .0045; yaw += (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * k)); drag = { x: e.clientX, y: e.clientY }; tw = null; apply(); };
+  const pm = (e) => { if (!drag) return;
+    if (mk && mk.on) { mk.az -= (e.clientX - drag.x) * .007; mk.el = Math.max(.12, Math.min(1.45, mk.el + (e.clientY - drag.y) * .006)); mk.spin = false; mk.elGoal = null; drag = { x: e.clientX, y: e.clientY }; return; }
+    const k = fov / 80 * .0045; yaw += (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * k)); drag = { x: e.clientX, y: e.clientY }; tw = null; apply(); if (walk) syncUi(); };
   const pu = () => { drag = null; renderer.domElement.style.cursor = "grab"; };
   renderer.domElement.addEventListener("pointerdown", pd); renderer.domElement.addEventListener("pointermove", pm); renderer.domElement.addEventListener("pointerup", pu); renderer.domElement.addEventListener("pointercancel", pu);
-  renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); fov = Math.max(40, Math.min(105, fov + e.deltaY * .04)); apply(); }, { passive: false });
+  renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); if (mk && mk.on) { mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp(e.deltaY * .001))); return; } fov = Math.max(40, Math.min(105, fov + e.deltaY * .04)); apply(); }, { passive: false });
+  // cubit dua jari = zoom (jalan maupun maket)
+  if (walk) { const pts = new Map(); let pd0 = 0; const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, c = renderer.domElement;
+    c.addEventListener("pointerdown", (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { pd0 = gap(); drag = null; } });
+    c.addEventListener("pointermove", (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size !== 2) return; drag = null; const g = gap(), q = pd0 / (g || 1); pd0 = g; if (mk && mk.on) mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * q)); else { fov = Math.max(40, Math.min(105, fov * q)); apply(); } });
+    ["pointerup", "pointercancel"].forEach((n) => c.addEventListener(n, (e) => pts.delete(e.pointerId))); }
   const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  // ---------- mode jalan ----------
+  const ray = new THREE.Raycaster(); let solids = null;
+  const collect = () => { solids = []; scene.traverse((o) => { if (o.isMesh && o.name !== "ceil" && o.name !== "ceil2" && o.position.x < 100) solids.push(o); }); };
+  // Halangan dicek hanya ke ARAH gerak, jadi titik awal yang mepet perabot tidak pernah membuat pengunjung terjebak.
+  const R = 0.22, vo = new THREE.Vector3(), vd = new THREE.Vector3();
+  const inBox = (b, x, z) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3];
+  const can = (x, z, dx, dz) => { if (!solids) collect(); const f = walk.floors[curFloor], nx = x + dx, nz = z + dz;
+    if ((nx < f.x[0] && dx < 0) || (nx > f.x[1] && dx > 0) || (nz < f.z[0] && dz < 0) || (nz > f.z[1] && dz > 0)) return false;
+    if ((f.pass || []).some((b) => inBox(b, x, z) && inBox(b, nx, nz))) return true;
+    const l = Math.hypot(dx, dz); if (!l) return true; vd.set(dx / l, 0, dz / l); ray.far = l + R;
+    for (const y of [f.eye - .75, f.eye - 1.2]) for (const o of [0, -.13, .13]) { ray.set(vo.set(x + vd.z * o, y, z - vd.x * o), vd); if (ray.intersectObjects(solids, false).length) return false; }
+    return true; };
+  const slide = (dx, dz) => { const c = cam.position; if (dx && can(c.x, c.z, dx, 0)) c.x += dx; if (dz && can(c.x, c.z, 0, dz)) c.z += dz; };
+  function stepWalk(dt) {
+    let ix = mv.x, iy = mv.y; if (keys.has("KeyW") || keys.has("ArrowUp")) iy += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) iy -= 1; if (keys.has("KeyD")) ix += 1; if (keys.has("KeyA")) ix -= 1;
+    const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
+    const sp = (walk.speed || 1.6) * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = Math.sin(yaw);
+    const dx = (fx * iy + rx * ix) * sp, dz = (fz * iy + rz * ix) * sp;
+    slide(dx, dz);
+    cam.position.y = walk.floors[curFloor].eye; moved = true; syncUi();
+  }
+  let moved = false;                                                                       // sebelum berjalan, label = ruang yang dipilih
+  function nearestRoom() { if (!moved) return curRoom; const z = (walk.floors[curFloor].zones || []).find(([, b]) => inBox(b, cam.position.x, cam.position.z)); if (z) return rooms.find((r) => r.key === z[0]); let best = null, bd = 1e9; rooms.forEach((r) => { if (r.walk === false || (r.floor || 1) !== curFloor) return; const d = Math.hypot((r.mark ? r.mark[0] : r.pos[0]) - cam.position.x, (r.mark ? r.mark[1] : r.pos[2]) - cam.position.z); if (d < bd) { bd = d; best = r; } }); return best; }
+  const mini = { ortho: new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60), objs: null };
+  function buildUi() {
+    const mk$ = (cls, parent = el) => { const d = document.createElement("div"); d.className = cls; parent.appendChild(d); return d; };
+    ui.label = mk$("hv-roomlabel"); ui.mini = mk$("hv-mini"); ui.dot = mk$("hv-mini__dot", ui.mini); ui.dir = mk$("hv-mini__dir", ui.dot); ui.cap = mk$("hv-mini__cap", ui.mini);
+    ui.joy = mk$("hv-joy"); ui.knob = mk$("hv-joy__knob", ui.joy); ui.joy.insertAdjacentHTML("afterbegin", '<span class="hv-joy__cap">Jalan</span>');
+    ui.stairs = document.createElement("button"); ui.stairs.type = "button"; ui.stairs.className = "hv-stairs"; el.appendChild(ui.stairs);
+    ui.stairs.addEventListener("click", () => goTo(curFloor === 1 ? walk.stairs.up : walk.stairs.down));
+    ui.modes = mk$("hv-modes"); ui.modes.style.display = "none";
+    [["utuh", "Utuh"], ["tanpa", "Tanpa atap"], ["atas", "Lantai atas"], ["bawah", "Lantai bawah"]].forEach(([m, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.textContent = t; b.addEventListener("click", () => maket(m)); ui.modes.appendChild(b); });
+    if (mk) rooms.filter((q) => q.walk !== false).forEach((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-badge"; b.textContent = i + 1; b.title = q.label; b.setAttribute("aria-label", q.label); b.style.display = "none"; b.__r = q; b.addEventListener("click", () => goTo(q.key)); el.appendChild(b); mk.badges.push(b); });
+    const jp = (e) => { const r = ui.joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, m = r.width / 2 - 14; let x = (e.clientX - cx) / m, y = (e.clientY - cy) / m; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } mv.x = x; mv.y = -y; ui.knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
+    ui.joy.addEventListener("pointerdown", (e) => { e.stopPropagation(); ui.joy.setPointerCapture(e.pointerId); tw = null; jp(e); ui.joy.dataset.on = "1"; });
+    ui.joy.addEventListener("pointermove", (e) => { if (ui.joy.dataset.on) jp(e); });
+    const jend = () => { delete ui.joy.dataset.on; mv.x = mv.y = 0; ui.knob.style.transform = ""; };
+    ui.joy.addEventListener("pointerup", jend); ui.joy.addEventListener("pointercancel", jend);
+    ui.kd = (e) => { if (/^(KeyW|KeyA|KeyS|KeyD|ArrowUp|ArrowDown)$/.test(e.code)) { if (!walkOn || /INPUT|TEXTAREA/.test(e.target.tagName || "")) return; keys.add(e.code); tw = null; e.preventDefault(); } }; ui.ku = (e) => keys.delete(e.code);
+    window.addEventListener("keydown", ui.kd); window.addEventListener("keyup", ui.ku);
+  }
+  function syncUi() {
+    if (!ui.label) return; const on = walkOn; ["label", "mini", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return;
+    const f = walk.floors[curFloor], w = f.x[1] - f.x[0], h = f.z[1] - f.z[0], mw = Math.min(104, 168 * w / h), mh = mw * h / w;
+    ui.mini.style.width = mw + "px"; ui.mini.style.height = mh + "px";
+    ui.dot.style.left = ((cam.position.x - f.x[0]) / w * mw) + "px"; ui.dot.style.top = ((cam.position.z - f.z[0]) / h * mh) + "px"; ui.dir.style.transform = `rotate(${yaw}rad)`;
+    const nr = nearestRoom(); ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = "Lantai " + (curFloor === 1 ? "bawah" : "atas");
+    ui.stairs.textContent = curFloor === 1 ? "Naik ke lantai atas" : "Turun ke lantai bawah";
+  }
+  function drawMini() {
+    if (!mini.objs) mini.objs = []; if (!mini.objs.length) scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") mini.objs.push(o); });
+    const f = walk.floors[curFloor], r = ui.mini.getBoundingClientRect(), rr = el.getBoundingClientRect(); if (!r.width) return;
+    const o = mini.ortho, cx = (f.x[0] + f.x[1]) / 2, cz = (f.z[0] + f.z[1]) / 2; o.left = -(f.x[1] - f.x[0]) / 2; o.right = -o.left; o.top = (f.z[1] - f.z[0]) / 2; o.bottom = -o.top; o.updateProjectionMatrix();
+    o.position.set(cx, 40, cz); o.up.set(0, 0, -1); o.lookAt(cx, 0, cz);
+    const saved = mini.objs.map((q) => q.visible); mini.objs.forEach((q) => { q.visible = q.name === "upper" ? curFloor === 2 : false; });
+    const pr = renderer.getPixelRatio(), x = (r.left - rr.left) * pr, y = (rr.bottom - r.bottom) * pr, w = r.width * pr, h = r.height * pr;
+    renderer.setScissorTest(true); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(scene, o); renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, rr.width, rr.height); mini.objs.forEach((q, i) => { q.visible = saved[i]; });
+  }
+  if (walk) buildUi();
   let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
-    if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) tw = null; }
-    renderer.render(scene, cam); };
-  goTo(rooms[0].key, true); loop(last);
-  return { goTo, dispose() { cancelAnimationFrame(raf); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+    if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) tw = null; if (walk) syncUi(); }
+    if (mk && mk.on) stepMaket(dt);
+    if (walk && walkOn && !tw) stepWalk(dt);
+    renderer.render(scene, cam);
+    if (walk && walkOn) drawMini(); };
+  if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
+  return { goTo, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
