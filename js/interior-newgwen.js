@@ -278,7 +278,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); const built = buildFn(); scene.add(built); el.__scene = scene;
   const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
-  const cam = new THREE.PerspectiveCamera(72, 1, .05, 60); let solids = null, casters = [];
+  const cam = new THREE.PerspectiveCamera(72, 1, .05, 220); let solids = null, casters = [];
   if (opts.rich) {                                                                         // tampilan hangat ala render: tone mapping, pantulan lingkungan, bayangan perabot
     solids = optimize(built); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
     const es = new THREE.Scene(), rm = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), new THREE.MeshBasicMaterial({ color: 0xb9b2a6, side: THREE.BackSide })); es.add(rm); [[0, 1.45, 0, 2, .05, 2, 0xffffff, 6], [2.95, 0, 0, .05, 2, 3, 0xfffaf0, 5], [-2.95, .3, 1, .05, .6, 2, 0xffd9a0, 3]].forEach(([x, y, z, w, h, d, c, k]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); es.add(m); });
@@ -398,7 +398,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.mini.style.width = mw + "px"; ui.mini.style.height = mh + "px";
     ui.dot.style.left = ((cam.position.x - f.x[0]) / w * mw) + "px"; ui.dot.style.top = ((cam.position.z - f.z[0]) / h * mh) + "px"; ui.dir.style.transform = `rotate(${yaw}rad)`;
     const nr = nearestRoom(); ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = "Lantai " + (curFloor === 1 ? "bawah" : "atas");
-    ui.stairs.textContent = curFloor === 1 ? "Naik ke lantai atas" : "Turun ke lantai bawah";
+    ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
   }
   function drawMini() {
     if (!mini.objs) mini.objs = []; if (!mini.objs.length) scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") mini.objs.push(o); });

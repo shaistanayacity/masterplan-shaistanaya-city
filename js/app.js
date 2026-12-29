@@ -195,11 +195,22 @@
     Object.keys(v).forEach((k) => { if (t.startsWith(k.toUpperCase()) && (!best || k.length > best.length)) best = k; });
     return best ? v[best] : null;
   }
+  // ikon garis tipis (hitam putih) untuk tombol interior
+  const hvIcon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const HV_ICONS = {
+    maket: hvIcon('<path d="M3.5 10.5 12 4l8.5 6.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="M9.5 20v-5h5v5"/>'),
+    masuk: hvIcon('<path d="M6 20V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15M3.5 20h17"/><circle cx="14.6" cy="12.4" r=".6"/>'),
+    daftar: hvIcon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>'),
+    lihat: hvIcon('<path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.8"/>'),
+    tutup: hvIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
+  };
+  let hvSeq = 0;                                                                     // cegah viewer lama ikut termuat kalau tab diketuk cepat
   function showInterior(cfg) {
+    const seq = ++hvSeq;
     if (disposeHouse) { disposeHouse(); disposeHouse = null; }
     hvBody.innerHTML = "";
     import("./interior-" + (cfg.module || "newgwen") + ".js").then((m) => {
-      if (houseView.hidden) return;
+      if (houseView.hidden || seq !== hvSeq) return;
       const rooms = document.createElement("div"); rooms.className = "hv-rooms";
       const photos = document.createElement("div"); photos.className = "hv-photos";
       const hint = document.createElement("div"); hint.className = "hv-hint"; hint.textContent = "Geser untuk melihat sekeliling · scroll/cubit untuk zoom";
@@ -223,15 +234,17 @@
       rooms.classList.add("hv-rooms--sheet"); hvBody.classList.add("hv-has-walk");
       hint.textContent = "Geser untuk memutar · cubit/scroll untuk zoom";
       const bar = document.createElement("div"); bar.className = "hv-bar"; hvBody.appendChild(bar);
-      const barBtn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.className = cls; b.addEventListener("click", fn); bar.appendChild(b); return b; };
-      const bMaket = barBtn("Lihat maket", "", () => viewer.goTo("maket"));
-      const bMasuk = barBtn("Masuk ke rumah", "", () => viewer.goTo(walkable[0].key));
-      const pick = barBtn("Daftar ruang", "hv-bar__pick", () => sheet.classList.toggle("is-open"));
+      const barBtn = (label, icon, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = HV_ICONS[icon] + "<span></span>"; b.lastChild.textContent = label; b.title = label; b.setAttribute("aria-label", label); b.addEventListener("click", fn); bar.appendChild(b); return b; };
+      let curKey = "maket";
+      const markBar = () => { const open = sheet.classList.contains("is-open"); pick.classList.toggle("is-on", open); bMaket.classList.toggle("is-on", !open && curKey === "maket"); bMasuk.classList.toggle("is-on", !open && curKey !== "maket"); };
+      const bMaket = barBtn("Lihat maket", "maket", () => viewer.goTo("maket"));
+      const bMasuk = barBtn("Masuk ke rumah", "masuk", () => viewer.goTo(walkable[0].key));
+      const pick = barBtn("Daftar ruang", "daftar", () => { sheet.classList.toggle("is-open"); markBar(); });
       const sheet = document.createElement("div"); sheet.className = "hv-sheet"; hvBody.appendChild(sheet);
       const walkable = m.ROOMS.filter((r) => r.walk !== false);
       const buildSheet = (activeKey) => {
-        bMaket.classList.toggle("is-on", activeKey === "maket"); bMasuk.classList.toggle("is-on", walkable.some((r) => r.key === activeKey));
-        sheet.innerHTML = '<div class="hv-sheet__head"><span>Pilih ruang untuk masuk</span><button type="button" data-x="1">Tutup</button></div>';
+        curKey = activeKey; markBar();
+        sheet.innerHTML = '<div class="hv-sheet__head"><span>Pilih ruang</span><button type="button" data-x="1" aria-label="Tutup">' + HV_ICONS.tutup + "</button></div>";
         let n = 0;
         [1, 2].forEach((fl) => {
           const list = walkable.filter((r) => (r.floor || 1) === fl); if (!list.length) return;
@@ -239,10 +252,10 @@
           list.forEach((r) => { n += 1; const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>" + n + "</b><span></span>"; b.lastChild.textContent = r.label.replace(/\s*\(Lt\.\d\)/, ""); sheet.appendChild(b); });
         });
         const ex = document.createElement("div"); ex.className = "hv-sheet__grp"; ex.textContent = "TAMPILAN LAIN"; sheet.appendChild(ex);
-        m.ROOMS.filter((r) => r.walk === false).forEach((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>•</b><span></span>"; b.lastChild.textContent = r.label; sheet.appendChild(b); });
+        m.ROOMS.filter((r) => r.walk === false).forEach((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>" + HV_ICONS.lihat + "</b><span></span>"; b.lastChild.textContent = r.label; sheet.appendChild(b); });
       };
       buildSheet("maket");
-      sheet.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { sheet.classList.remove("is-open"); return; } const b = e.target.closest(".hv-sheet__row"); if (!b) return; viewer.goTo(b.dataset.key); sheet.classList.remove("is-open"); });
+      sheet.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { sheet.classList.remove("is-open"); markBar(); return; } const b = e.target.closest(".hv-sheet__row"); if (!b) return; viewer.goTo(b.dataset.key); sheet.classList.remove("is-open"); markBar(); });
       refreshSheet = buildSheet;
       disposeHouse = viewer.dispose;
     }).catch(() => { hvBody.textContent = "Interior 3D gagal dimuat."; });
@@ -255,6 +268,7 @@
 
   function openHouseView(keepTabs) {
     if (!currentUnitView) return;
+    const seq = ++hvSeq;
     const { code, unit } = currentUnitView;
     if (keepTabs !== true) {
       const ic = unit.facility ? null : findInterior(unit.type);
@@ -276,7 +290,7 @@
         }
       };
       import("./house3d.js").then((m) => {
-        if (houseView.hidden) return;
+        if (houseView.hidden || seq !== hvSeq) return;
         disposeHouse = m.mount(hvBody, url.slice(8));
         const note = document.createElement("div");
         note.className = "house-view__note";
