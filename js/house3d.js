@@ -35,7 +35,7 @@ export function box(w, h, d, mat, x, y, z, cast = true) {
 export function buildArnica(opts = {}) {
   const g = new THREE.Group();
   const gh = G * W, h1 = H1 * W, rise = RISE * W, topH = T * W;       // meter
-  const sideMat = new THREE.MeshStandardMaterial({ color: 0xdccfba, roughness: .9 });
+  const sideMat = new THREE.MeshStandardMaterial({ color: 0xf7f3e8, roughness: .9 });
   const roofTex = canvasTex(256, 256, (c, w, h) => {
     c.fillStyle = "#313a4b"; c.fillRect(0, 0, w, h); c.strokeStyle = "#252c3a"; c.lineWidth = 2;
     for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
@@ -134,7 +134,7 @@ export function mount(el, name) {
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  if (def.rich) { const bl = new THREE.DirectionalLight(0xfff0dc, 1.3); bl.position.set(-12, 22, -30); scene.add(bl); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16 }); }
+  if (def.rich) { const bl = new THREE.DirectionalLight(0xfff3e2, 2.1); bl.position.set(-12, 22, -30); scene.add(bl); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16 }); }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   el.appendChild(renderer.domElement);
