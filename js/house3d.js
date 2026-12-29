@@ -8,6 +8,7 @@ import { arnicaUnit, arnicaRecess, arnicaBack, leafTree, shrub } from "./arnica-
 import { buildBianca } from "./bianca.js";
 import { buildNewGwen } from "./newgwen.js";
 import { MONTANA_MODELS } from "./montana.js";
+import { T1_MODELS } from "./tahap1.js";
 import { buildRuko } from "./ruko.js";
 
 export function canvasTex(w, h, draw) {
@@ -119,7 +120,7 @@ const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5
 }
 
 const MODELS = () => ({ arnica: { build: buildArnica, target: [0, 5.5, 0], pos: [-10, 3.2, 40], rich: true },
-  "arnica-hook": { build: () => buildArnica({ hook: true }), target: [3, 5, 0], pos: [26, 4, 36], rich: true }, ...EXTRA_MODELS, ...MONTANA_MODELS, ...FASUM_MODELS,
+  "arnica-hook": { build: () => buildArnica({ hook: true }), target: [3, 5, 0], pos: [26, 4, 36], rich: true }, ...EXTRA_MODELS, ...MONTANA_MODELS, ...T1_MODELS, ...FASUM_MODELS,
   ruko: { build: () => buildRuko(), target: [0, 4.4, 0], pos: [-4.5, 2.2, 23], rich: true },
   newgwen: { build: () => buildNewGwen(), target: [0, 3.2, 0], pos: [-9, 3, 29], rich: true }, "newgwen-hook": { build: () => buildNewGwen({ hook: true }), target: [7.5, 3.0, 0], pos: [23, 3, 23], rich: true },
   bianca: { build: () => buildBianca(), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-deluxe": { build: () => buildBianca({ deluxe: true }), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-hook": { build: () => buildBianca({ hook: true, deluxe: true }), target: [-3, 4.4, 0], pos: [-26, 3.6, 28], rich: true } });      // fungsi: modul saling impor, jadi dibaca saat dipakai

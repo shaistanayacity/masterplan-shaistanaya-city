@@ -29,6 +29,11 @@ window.HOUSE_VIEWS = {
   "ARNICA GARDEN (HOOK)":  { url: "builtin:arnica-hook" },
   "ARNICA POOL (HOOK)":    { url: "builtin:arnica-hook" },
   "ARNICA (E8)":           { url: "builtin:arnica-hook" },
+  // Tahap 1: B1 Tanaka, B2 Nayaka, C2 & D2 Kanaya, C1 & D1 Jenaya (js/tahap1.js)
+  "TANAKA":                { url: "builtin:tanaka" },
+  "NAYAKA":                { url: "builtin:nayaka" },
+  "KANAYA":                { url: "builtin:kanaya" },
+  "JENAYA":                { url: "builtin:jenaya" },
   "RUKO":                  { url: "builtin:ruko" },
   // Fasilitas umum (dicocokkan dengan awal nama fasilitas di data)
   "MASJID AN-NUR":         { url: "builtin:masjid" },
@@ -55,6 +60,11 @@ window.HOUSE_INTERIORS = {
   "ANGELINE": { module: "mt-angeline", plans: { 1: "assets/interior/angeline/denah.jpg", 2: "assets/interior/angeline/denah-lt2.jpg" } },
   "ANGELINE (HOOK)": { module: "mt-angeline-hook", plans: { 1: "assets/interior/angeline/denah.jpg", 2: "assets/interior/angeline/denah-lt2.jpg" } },
   "DARLENE": { module: "mt-darlene", plans: { 1: "assets/interior/darlene/denah.jpg", 2: "assets/interior/darlene/denah-lt2.jpg" } },
+  // TAHAP 1: denah dari brosur. Kanaya & Jenaya mengikuti foto show unit; Tanaka & Nayaka belum ada foto interior, gayanya disamakan.
+  "KANAYA": { module: "kanaya", plans: { 1: "assets/interior/kanaya/denah.jpg" } },
+  "JENAYA": { module: "jenaya", plans: { 1: "assets/interior/jenaya/denah.jpg" } },
+  "TANAKA": { module: "tanaka", plans: { 1: "assets/interior/tanaka/denah.jpg", 2: "assets/interior/tanaka/denah-lt2.jpg" } },
+  "NAYAKA": { module: "nayaka", plans: { 1: "assets/interior/nayaka/denah.jpg", 2: "assets/interior/nayaka/denah-lt2.jpg" } },
   "NEW GWEN": { module: "gwen", plans: { 1: "assets/interior/new-gwen/denah.jpg" } },
   "NEW GWEN (HOOK)": { module: "gwen-hook", plans: { 1: "assets/interior/new-gwen/denah-hook.jpg" } },
   "BIANCA DELUXE": { module: "bianca-deluxe" },
