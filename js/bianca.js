@@ -68,7 +68,7 @@ export function biancaGarden(g, X = (x) => x, deluxe = false) {
   const fc = [0xd96aa0, 0xf1efe8, 0xe9a13a]; for (let i = 0; i < 7; i++) shrub(g, X(.5 + i * .83), ZE + .42, .32 + (i % 3) * .08, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? fc[i % 3] : 0, 100); shrub(g, X(.45), -9.1, .36, 0x4c7a34, fc[0], 90); shrub(g, X(5.5), ZE + 1.15, .5, 0x3f6b30, 0, 120); leafTree(g, X(1.0), ZE + 1.4, 3.6, .9, 0x7fae40, 400);
 }
 /** Sisi sudut unit Hook (menghadap jalan samping, ke arah -x): volume putih polos + pelana samping berjendela tinggi, papan kayu di bawah. */
-function biancaCorner() {
+export function biancaCorner() {
   const g = new THREE.Group(), M = mats(), m = bm(), B = new Bag(), s = new THREE.Group(); s.rotation.y = -Math.PI / 2; s.position.set(0, 0, ZBB); g.add(s);   // lokal: x = z + 9.75, z = keluar ke samping
   const bx = (mt, a, b, y0, y1, z0, z1, u) => B.box(mt, a, b, y0, y1, z0, z1, u), pane = paneFn((mt, a, b, y0, y1, z0, z1, u) => bx(mt, a, b, y0, y1, Math.min(z0, z1), Math.max(z0, z1), u), (x) => x, M);
   const L = 4.75, d = .5, w = 2.8, e = 7.3, ap = 9.0, zf = d + .03; bx(M.plank, 0, 3.4, 0, BH, 0, .07); bx(M.plank, 3.4, L, 2.45, BH, 0, .07); bx(M.white, 3.4, L, 0, 2.45, 0, .04); pane(3.55, 4.6, .1, 2.35, .04, 2); bx(M.grey, 3.42, 3.55, 0, 2.47, 0, .2); bx(M.grey, 4.6, L, 0, 2.47, 0, .2); bx(M.greyL, 3.2, L + .1, 2.6, 2.7, 0, .9);

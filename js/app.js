@@ -202,6 +202,8 @@
     masuk: hvIcon('<path d="M6 20V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15M3.5 20h17"/><circle cx="14.6" cy="12.4" r=".6"/>'),
     daftar: hvIcon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>'),
     lihat: hvIcon('<path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.8"/>'),
+    jalan: hvIcon('<circle cx="13" cy="4.6" r="1.7"/><path d="M12.500 8.500 9 11l-.8 3M12.500 8.500l1 5.500 3 6M12.500 8.500l2.500 3 2.700.8M13 14l-2 3-3 3.500"/>'),
+    atas: hvIcon('<path d="M4 7l5-2.500 6 2.500 5-2.500V17l-5 2.500-6-2.500-5 2.500Z"/><path d="M9 4.500V17M15 7v12.500"/>'),
     tutup: hvIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
   };
   let hvSeq = 0;                                                                     // cegah viewer lama ikut termuat kalau tab diketuk cepat
@@ -333,9 +335,46 @@
     houseView.hidden = true;
     if (disposeHouse) { disposeHouse(); disposeHouse = null; }
     hvBody.innerHTML = ""; // hentikan iframe/model
+    if (kawasan) kawasan.resume();
   }
 
   upView3d.addEventListener("click", () => openHouseView());
+
+  // ---------- Jelajahi Kawasan: semua unit dalam satu dunia 3D (js/kawasan-view.js) ----------
+  const kwView = document.getElementById("kawasan"), kwBody = document.getElementById("kw-body"), kwPlace = document.getElementById("kw-place");
+  let kawasan = null, kwAbort = null, kwSeq = 0;
+  function closeKawasan() { kwSeq++; if (kwAbort) kwAbort(); kwAbort = null; if (kawasan) kawasan.dispose(); kawasan = null; kwBody.innerHTML = ""; kwView.hidden = true; }
+  function openKawasan() {
+    if (!kwView.hidden) return; closePopup(); const seq = ++kwSeq; kwView.hidden = false; kwBody.innerHTML = ""; kwPlace.textContent = "Shaistanaya City";
+    const el = (tag, cls, parent) => { const d = document.createElement(tag); d.className = cls; parent.appendChild(d); return d; };
+    const card = el("div", "kw-card", kwBody); card.hidden = true;
+    const showCard = (hit) => {
+      card.hidden = !hit; if (!hit) return; card.innerHTML = "";
+      const u = hit.unit && hit.unit.unit, b = hit.unit && hit.unit.block, view = u ? { code: `SC-${b.id}-${u.no}`, unit: u } : { code: hit.facility.name, unit: { type: hit.facility.name, render: hit.facility.render, facility: true } };
+      const unreleased = u && u.status === "HOLD" && u.statusLabel === "BELUM DIJUAL";
+      const x = el("button", "kw-card__x", card); x.type = "button"; x.setAttribute("aria-label", "Tutup"); x.innerHTML = HV_ICONS.tutup; x.addEventListener("click", () => { card.hidden = true; });
+      el("div", "kw-card__code", card).textContent = u && u.title ? `${u.title} - ${b.id}-${u.no}` : view.code;
+      if (u) el("div", "kw-card__type", card).textContent = [u.title ? "" : u.type, u.lb && u.lt ? `LB ${fmtLT(u.lb)}/LT ${fmtLT(u.lt)} m²` : "", u.status === "SOLD" ? "Terjual" : u.status === "HOLD" ? (unreleased ? "Belum dijual" : "Show unit") : "Tersedia"].filter(Boolean).join(" · ");
+      const row = el("div", "kw-card__row", card), btn = (t, main, fn) => { const q = el("button", main ? "is-main" : "", row); q.type = "button"; q.textContent = t; q.addEventListener("click", fn); };
+      if (u && kawasan.mode() === "atas") btn("Jalan ke sini", false, () => { card.hidden = true; kawasan.goUnit(hit.unit.code); });
+      if (!unreleased) btn("Lihat Tampilan 3D", true, () => { currentUnitView = view; kawasan.pause(); openHouseView(); });
+      if (u && !u.title && !unreleased) window.dispatchEvent(new CustomEvent("sc:unit", { detail: { code: view.code, type: u.type, cluster: CLUSTER_LABEL[b.cluster] || b.cluster } }));   // dicatat js/whatsapp.js, sama seperti popup unit
+    };
+    let bar = null; const mark = () => { if (!bar || !kawasan) return; const open = sheet.classList.contains("is-open"), m = kawasan.mode(); bar.children[0].classList.toggle("is-on", !open && m === "jalan"); bar.children[1].classList.toggle("is-on", !open && m === "atas"); bar.children[2].classList.toggle("is-on", open); };
+    const sheet = el("div", "hv-sheet", kwBody), hint = el("div", "hv-hint", kwBody);
+    const tips = () => { hint.textContent = kawasan.mode() === "atas" ? "Geser untuk memindah peta · cubit/scroll untuk zoom · ketuk rumah" : "Geser untuk menoleh · ketuk rumah untuk melihat unitnya"; hint.classList.remove("is-gone"); clearTimeout(tips.t); tips.t = setTimeout(() => hint.classList.add("is-gone"), 6000); };
+    import("./kawasan-view.js").then((m) => seq === kwSeq && m.mountKawasan(kwBody, data, { onAbort: (f) => { kwAbort = f; }, onPick: showCard, onPlace: (t) => { kwPlace.textContent = t; }, onMode: () => { card.hidden = true; mark(); if (kawasan) tips(); } })).then((v) => {
+      if (!v) return; if (seq !== kwSeq) { v.dispose(); return; } kawasan = v; kwAbort = null;
+      bar = el("div", "hv-bar", kwBody); const add = (t, icon, fn) => { const b = el("button", "", bar); b.type = "button"; b.innerHTML = HV_ICONS[icon] + "<span></span>"; b.lastChild.textContent = t; b.addEventListener("click", fn); };
+      add("Jalan kaki", "jalan", () => { sheet.classList.remove("is-open"); v.setMode("jalan"); mark(); }); add("Lihat dari atas", "atas", () => { sheet.classList.remove("is-open"); v.setMode("atas"); mark(); }); add("Daftar tempat", "daftar", () => { card.hidden = true; sheet.classList.toggle("is-open"); mark(); });
+      sheet.innerHTML = '<div class="hv-sheet__head"><span>Mau ke mana?</span><button type="button" data-x="1" aria-label="Tutup">' + HV_ICONS.tutup + "</button></div>"; let grp = "";
+      v.places.forEach((p, i) => { if (p.group !== grp) { grp = p.group; el("div", "hv-sheet__grp", sheet).textContent = grp; } const b = el("button", "hv-sheet__row", sheet); b.type = "button"; b.dataset.i = i; b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = p.group === "BLOK RUMAH" ? p.label.replace("Blok ", "").replace("Ruko", "A") : i + 1; b.lastChild.textContent = p.label + (p.sub ? " · " + p.sub : ""); });
+      sheet.addEventListener("click", (e) => { const b = e.target.closest(".hv-sheet__row"); if (!b && !e.target.closest("[data-x]")) return; sheet.classList.remove("is-open"); if (b) v.goPlace(+b.dataset.i); mark(); });
+      mark(); tips();
+    }).catch((e) => { if (seq !== kwSeq) return; console.error(e); kwBody.innerHTML = '<div class="kw-load">Kawasan 3D gagal dimuat. Coba muat ulang halaman.</div>'; });
+  }
+  document.getElementById("kw-open").addEventListener("click", openKawasan);
+  document.getElementById("kw-close").addEventListener("click", closeKawasan);
   document.getElementById("hv-close").addEventListener("click", closeHouseView);
 
   const CLUSTER_LABEL = {
@@ -796,7 +835,7 @@
   popupBackdrop.addEventListener("click", closePopup);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!houseView.hidden) closeHouseView(); else closePopup();
+      if (!houseView.hidden) closeHouseView(); else if (!kwView.hidden) closeKawasan(); else closePopup();
     }
   });
 

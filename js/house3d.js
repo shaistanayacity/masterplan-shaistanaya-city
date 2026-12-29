@@ -66,6 +66,7 @@ export function buildArnica(opts = {}) {
     return u;
   }
 const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5, h1, zG: ZG, zK: -5.2, zB: -8.4, zE: -11.8, mirror, kind }); y.position.x = x; return y; };
+  if (opts.house) { g.add(unit(0, false, !!opts.hook), yard(0, false, opts.kind || "garden")); if (opts.hook) addCornerWing(g, { x: W, W, gh, h1, D: 11, sideMat, roofMat, upper: true }); return g; }      // satu rumah saja, untuk js/kawasan.js
   function pair(x0, kind) { const p = new THREE.Group(); p.position.x = x0; p.add(unit(0, false), unit(W, true), yard(0, false, kind), yard(W, true, kind)); return p; }
   const spacer = (x0, end) => { const q = arnicaRecess({ pw: .12 * W, rw: end ? 0 : .3 * W, gh, h: gh + h1 + .2, zG: ZG, zU: 0, D }); q.position.x = x0; return q; };   // pilaster putih + dinding ceruk berjendela sempit
   const spW = .42 * W, blockW = spW + 2 * W;
