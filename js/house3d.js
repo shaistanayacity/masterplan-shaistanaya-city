@@ -3,7 +3,7 @@
 import * as THREE from "./vendor/three.module.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EXTRA_MODELS, addCornerWing, environment, motor } from "./house3d-more.js";
-import { FASUM_MODELS } from "./house3d-fasum.js";
+import { FASUM_MODELS } from "./fasum.js";
 import { arnicaUnit, arnicaRecess, arnicaBack, leafTree, shrub } from "./arnica-facade.js";
 import { buildBianca } from "./bianca.js";
 import { buildNewGwen } from "./newgwen.js";
@@ -160,7 +160,8 @@ export function mount(el, name) {
   const resize = () => {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h; if (def.wide) camera.fov = Math.min(82, 2 * Math.atan(Math.tan(17 * Math.PI / 180) * Math.max(1, def.wide / camera.aspect)) * 180 / Math.PI);      // layar tegak (HP): sudut dilebarkan supaya fasum tidak terpotong
+    camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   let raf = 0; const latar = scene.getObjectByName("latar");
