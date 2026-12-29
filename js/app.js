@@ -338,6 +338,7 @@
     }).catch((e) => { if (seq !== kwSeq) return; console.error(e); kwBody.innerHTML = '<div class="kw-load"><p>Tur 3D gagal dimuat. Coba muat ulang halaman.</p></div>'; });
   }
   document.getElementById("kw-open").addEventListener("click", openKawasan); document.getElementById("pilih-tur").addEventListener("click", openKawasan); document.getElementById("pilih-peta").addEventListener("click", tutupPilihan); document.body.classList.add("ada-pilihan");
+  if (location.hash === "#masterplan") tutupPilihan(); else if (location.hash === "#tur") setTimeout(openKawasan);                      // tautan langsung tanpa halaman pilihan
   document.getElementById("kw-back").addEventListener("click", closeKawasan); document.getElementById("kw-close").addEventListener("click", () => { closeKawasan(); bukaPilihan(); });
   document.getElementById("hv-close").addEventListener("click", closeHouseView);
 
@@ -355,6 +356,7 @@
   // ---------- Kavling ----------
   // Warna: mode "status" (bawaan), "tipe" (warna legenda tipe), atau "cetak" (masterplan cetak asli di bawah label SOLD). Lihat setWarna().
   const STATUS = { tersedia: ["Tersedia", "#1fa971"], sold: ["Terjual (SOLD)", "#2a312d"], show: ["Show unit", "#d9a441"], belum: ["Belum dijual", "#efece2"] };
+  const kavling = []; let peta = null;
   const statusOf = (u) => u.status === "SOLD" ? "sold" : u.status === "HOLD" ? (u.statusLabel === "BELUM DIJUAL" ? "belum" : "show") : "tersedia";
   const txt = (parent, cls, x, y, t, size, rot) => { const q = svgEl("text", { class: cls, x: x.toFixed(2), y: y.toFixed(2), "font-size": size.toFixed(2) }); if (rot) q.setAttribute("transform", `rotate(${rot.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`); q.textContent = t; parent.appendChild(q); return q; };
   const chip = (parent, cls, cx, cy, w, h, t, size) => { const g = svgEl("g", { class: "mp-chip " + cls }); g.appendChild(svgEl("rect", { x: (cx - w / 2).toFixed(2), y: (cy - h / 2).toFixed(2), width: w.toFixed(2), height: h.toFixed(2), rx: (h * .28).toFixed(2) })); txt(g, "mp-chip__t", cx, cy, t, size); parent.appendChild(g); return g; };
@@ -382,7 +384,10 @@
         // nomor kavling + label status: ditumpuk untuk kavling tegak, berdampingan untuk kavling mendatar
         const wide = w > h, m = Math.min(w, h), fs = Math.min(22, m * .5), tag = st === "sold" ? "SOLD" : st === "show" ? "SHOW" : "", cw = Math.min(wide ? w * .43 : w * .9, 42), ch = cw * .4;
         if (!tag) txt(lab, "mp-unit__no", cx, cy, unit.no, fs * 1.08); else if (wide) { txt(lab, "mp-unit__no", cx - w * .28, cy, unit.no, fs); chip(lab, "mp-chip--" + st, cx + w * .2, cy, cw, ch, tag, ch * .72); } else { txt(lab, "mp-unit__no", cx, cy - h * .17, unit.no, fs); chip(lab, "mp-chip--" + st, cx, cy + h * .14, cw, ch, tag, ch * .72); }
-        g.addEventListener("click", () => { overlay.querySelectorAll(".mp-unit.is-pilih").forEach((q) => q.classList.remove("is-pilih")); g.classList.add("is-pilih"); openPopup(block, unit); });
+        const pilih = () => { overlay.querySelectorAll(".mp-unit.is-pilih").forEach((q) => q.classList.remove("is-pilih")); g.classList.add("is-pilih"); openPopup(block, unit); };
+        // di HP kavling hanya ~10 px: ketukan pertama memperbesar peta di titik itu, kavling dibuka setelah cukup besar untuk jari
+        g.addEventListener("click", (e) => { const q = cell.getBoundingClientRect(); if (Math.min(q.width, q.height) < 24 && matchMedia("(pointer: coarse)").matches) return; e.stopPropagation(); pilih(); });
+        kavling.push({ block, unit, st, pilih, cell });
         overlay.appendChild(g);
       });
     });
@@ -398,6 +403,15 @@
     pil(650, 597, "E3"); pil(780, 751, "E1"); pil(660, 462, "RUKO A"); (window.MASTERPLAN_LAHAN || []).forEach((b) => { if (!off.includes(b.id)) return; b.id === "E11" ? pil(724, 1107, b.id, 1) : b.v ? pil((b.x[0] + b.x[1]) / 2, b.y[0] - 9, b.id, 1) : pil(b.x[b.x.length - 1] + 16, (b.y[0] + b.y[1]) / 2, b.id, 1); });
     [[890, 432, "GERBANG UTAMA"], [810, 771, "GATE SIERRA"], [818, 1474, "GATE MONTANA"], [764, 1142, "MASJID AN-NUR"], [946, 765, "GYM & BBQ"], [946, 1481, "PLAYGROUND"], [503, 1724, "LAPANGAN", -90]].forEach(([x, y, t, r]) => txt(L, "mp-fas", K(x), K(y), t, 14, r)); overlay.appendChild(L);
   }
+
+  // ---------- Cari kavling: pilih blok, lalu nomornya ----------
+  const cari = document.getElementById("cari"), cariBlok = document.getElementById("cari-blok"), cariNo = document.getElementById("cari-no");
+  function isiCari(id) {
+    const ids = [...new Set(kavling.map((k) => /^A-/.test(k.block.id) ? "Ruko" : k.block.id))].sort((a, b) => (a === "Ruko") - (b === "Ruko") || a.localeCompare(b, "id", { numeric: true })); id = id || ids[0];
+    cariBlok.innerHTML = ""; ids.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.classList.toggle("is-on", t === id); b.setAttribute("aria-pressed", t === id); b.addEventListener("click", () => isiCari(t)); cariBlok.appendChild(b); });
+    cariNo.innerHTML = ""; kavling.filter((k) => (/^A-/.test(k.block.id) ? "Ruko" : k.block.id) === id).sort((a, b) => a.unit.no.localeCompare(b.unit.no)).forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "st-" + k.st; b.innerHTML = "<b></b><small></small>"; b.firstChild.textContent = k.unit.no; b.lastChild.textContent = { sold: "SOLD", show: "Show unit", belum: "Belum dijual", tersedia: "Tersedia" }[k.st]; b.addEventListener("click", () => { cari.hidden = true; peta.ke(k.cell); k.pilih(); }); cariNo.appendChild(b); });
+  }
+  document.getElementById("cari-buka").addEventListener("click", () => { isiCari((cariBlok.querySelector(".is-on") || {}).textContent); cari.hidden = false; }); cari.addEventListener("click", (e) => { if (e.target === cari || e.target.closest("#cari-tutup")) cari.hidden = true; });
 
   // ---------- Pilihan warna peta ----------
   const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");
@@ -613,6 +627,11 @@
       }
     }, true);
 
+    // Ketuk peta di HP saat masih kecil: perbesar halus ke titik yang diketuk. Dipakai juga oleh "Cari kavling".
+    function zoomKe(x, y, target) { const a = scale, t0 = performance.now(), f = (t) => { const k = Math.min(1, (t - t0) / 240), e = 1 - Math.pow(1 - k, 3); zoomAt(x, y, (a + (target - a) * e) / scale); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    stageInner.addEventListener("click", (e) => { if (dragOccurred || e.target.closest(".zoom-controls") || scale > 2.4 || !matchMedia("(pointer: coarse)").matches) return; zoomKe(e.clientX, e.clientY, 3.4); });
+    peta = { ke(cell) { scale = 1; tx = ty = 0; applyTransform(); const q = cell.getBoundingClientRect(), v = stageInner.getBoundingClientRect(), t = matchMedia("(max-width: 860px)").matches ? 3.4 : 1.8; scale = t; tx = v.width / 2 - (q.x + q.width / 2 - v.x) * t; ty = Math.min(v.height, innerHeight - 120) / 2 - (q.y + q.height / 2 - v.y) * t; clamp(); applyTransform(); stageInner.scrollIntoView({ block: "start" }); scrollBy(0, -140); } };
+
     // Establish explicit sizing up front (identical to the natural 100%-width layout
     // at scale 1) so the very first zoom doesn't jump between implicit and explicit sizing.
     applyTransform();
@@ -695,7 +714,7 @@
   popupBackdrop.addEventListener("click", closePopup);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!houseView.hidden) closeHouseView(); else if (!kwView.hidden) closeKawasan(); else closePopup();
+      if (!cari.hidden) cari.hidden = true; else if (!houseView.hidden) closeHouseView(); else if (!kwView.hidden) closeKawasan(); else closePopup();
     }
   });
 
