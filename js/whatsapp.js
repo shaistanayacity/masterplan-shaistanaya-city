@@ -8,7 +8,8 @@
     greeting: "Halo! 👋 Ada yang bisa kami bantu? Tanya soal unit, harga, atau jadwal survei di sini.",
     message: "Halo, saya tertarik dengan Shaistanaya City. Mohon info lebih lanjut.",
     unitMessage: "Halo, saya tertarik dengan unit {unit} di Shaistanaya City. Mohon info lebih lanjut.",
-    autoOpenMs: 8000                               // kartu terbuka otomatis sekali per sesi; 0 = mati
+    autoOpenMs: 8000,                              // kartu terbuka otomatis sekali per sesi; 0 = mati
+    retryMs: 5000                                  // jeda buka-otomatis setelah kartu unit / tampilan 3D ditutup
   };
 
   // ---- TRACKING (titik pasang) ----
@@ -57,7 +58,7 @@
     card.hidden = true; fab.setAttribute("aria-expanded", "false");
     waTrack("wa_popup_close", { source: source || "button" });
   }
-  fab.addEventListener("click", function () { card.hidden ? open("fab") : close("fab"); });
+  fab.addEventListener("click", function () { pending = false; card.hidden ? open("fab") : close("fab"); });
   root.querySelector("#wa-x").addEventListener("click", function () { close("x"); });
   cta.addEventListener("click", function () {
     var unit = currentUnit(); cta.href = buildUrl(unit);
@@ -65,11 +66,25 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close("esc"); });
 
+  // Kartu tidak boleh menutupi kartu unit / tampilan 3D: saat salah satunya terbuka, kartu menutup sendiri dan
+  // buka-otomatis ditunda sampai pengunjung kembali ke peta selama retryMs. Tombol bulat tetap bisa diketuk kapan saja.
+  var watched = ["unit-popup", "house-view"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  function busy() { return watched.some(function (el) { return !el.hidden; }); }
+  var timer = 0, pending = false;
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(function () {
+    if (!pending || busy()) return;                // masih sibuk: dijadwalkan lagi saat kartu unit / 3D ditutup
+    pending = false; if (card.hidden) open("auto");
+    try { sessionStorage.setItem("wa_seen", "1"); } catch (e) {}
+  }, ms); }
+  var wasBusy = busy();
+  var mo = new MutationObserver(function () {
+    var b = busy(); if (b === wasBusy) return; wasBusy = b;
+    if (b) { clearTimeout(timer); close("unit_open"); } else if (pending) schedule(CFG.retryMs);
+  });
+  watched.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ["hidden"] }); });
   if (CFG.autoOpenMs) {
     var seen = false; try { seen = sessionStorage.getItem("wa_seen") === "1"; } catch (e) {}
-    if (!seen) setTimeout(function () {
-      if (card.hidden) { open("auto"); try { sessionStorage.setItem("wa_seen", "1"); } catch (e) {} }
-    }, CFG.autoOpenMs);
+    if (!seen) { pending = true; schedule(CFG.autoOpenMs); }
   }
 
   function icon() {
