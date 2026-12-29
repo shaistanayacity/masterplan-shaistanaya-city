@@ -89,11 +89,12 @@ export function floorLamp(g, x, y, z, ry) { const q = grp(g, x, y, z, ry), k = m
 
 // ---------- perabot ----------
 const legs = (q, pts, h, r, m, splay = .03) => pts.forEach(([a, b]) => rod(q, [a + Math.sign(a) * splay, 0, b + Math.sign(b) * splay], [a, h, b], r, m));
-export function sofa(g, x, y, z, ry, w = 2.0) {                                                   // sofa abu 2 dudukan; +z lokal = arah duduk
-  const q = grp(g, x, y, z, ry), f = fabric(0x8d8a85, 0x3a3733), k = mat(0x1d1512, .5); contact(q, 0, 0, 0, w, .9);
-  rb(q, w, .2, .86, .05, f, 0, .27, 0); rb(q, w - .1, .5, .2, .07, f, 0, .57, -.33); [-1, 1].forEach((s) => rb(q, .16, .42, .86, .06, f, s * (w / 2 - .08), .46, 0));
-  const cw = (w - .34) / 2; [-1, 1].forEach((s) => { rb(q, cw, .17, .66, .06, f, s * (cw / 2 + .005), .45, .08); rb(q, cw - .02, .42, .19, .08, f, s * (cw / 2 + .005), .72, -.17, { rx: -.16 }); });
-  rb(q, .42, .4, .13, .06, fabric(0xd8ccb8, 0x8a7a64), -w / 2 + .42, .7, .0, { rx: -.3, ry: .25 }); legs(q, [[-w / 2 + .12, -.34], [w / 2 - .12, -.34], [-w / 2 + .12, .34], [w / 2 - .12, .34]], .18, .018, k, .02); return q;
+export function sofa(g, x, y, z, ry, w = 1.7) {                                                   // sofa ramping 2 dudukan seperti foto unit contoh; +z lokal = arah duduk
+  const D = .76, q = grp(g, x, y, z, ry), f = fabric(0x6f7473, 0x23282a, .38), k = mat(0x141314, .4, { metalness: .5 }); contact(q, 0, 0, 0, w, D);
+  rb(q, w - .1, .13, D - .06, .03, f, 0, .285, .01);                                                  // rangka dudukan tipis
+  rb(q, w, .46, .085, .035, f, 0, .45, -D / 2 + .043, { rx: -.05 }); [-1, 1].forEach((s) => rb(q, .075, .38, D, .032, f, s * (w / 2 - .038), .41, 0));      // sandaran & lengan tipis
+  const cw = (w - .17) / 2; [-1, 1].forEach((s) => { rb(q, cw - .006, .11, D - .14, .045, f, s * cw / 2, .4, .05); rb(q, cw - .014, .3, .12, .055, f, s * cw / 2, .59, -.22, { rx: -.24 }); });
+  [-1, 1].forEach((s) => { [-1, 1].forEach((t) => bx(q, .022, .22, .022, k, s * (w / 2 - .09), .11, t * (D / 2 - .07))); }); [-1, 1].forEach((t) => bx(q, w - .18, .018, .018, k, 0, .215, t * (D / 2 - .07))); return q;
 }
 export function dinChair(g, x, y, z, ry) {                                                        // kursi makan kulit tan, sandaran kayu melengkung
   const q = grp(g, x, y, z, ry), lt = mat(0xb9733f, .55), w = oak(); contact(q, 0, 0, 0, .42, .42);

@@ -44,7 +44,7 @@ function living(g) {
   K.tv(w, .02, 1.42, .14, 0, 1.3); K.vase(w, -L / 2 + .25, .55, .22, .27, 0xe4dac9); K.leaves(w, -L / 2 + .25, .8, .22, .5, 0x3f4a34, 10); K.books(w, L / 2 - .5, .55, .22, 4); K.deskLamp(w, L / 2 - .34, .55, .2, Math.PI);
   K.litShelf(g, X - .15, 0, z1 + .36, -Math.PI / 2, .62, 2.42, .3, [.12, .52, 1.12, 1.27, 1.68, 2.1]);
   // ---- sofa abu, karpet, meja bundar ----
-  K.rug(g, 4.35, 0, zc, 2.0, 2.7); K.sofa(g, 3.62, 0, zc, Math.PI / 2, 2.05); K.coffee(g, 4.62, .012, zc + .35);
+  K.rug(g, 4.35, 0, zc, 2.0, 2.7); K.sofa(g, 3.72, 0, zc, Math.PI / 2, 1.7); K.coffee(g, 4.62, .012, zc + .35);
   K.rings(g, 3.9, 2.42, -7.2); const pl = new THREE.PointLight(0xffe2b8, 5, 7, 2); pl.position.set(3.9, 2.2, -7.2); g.add(pl);
   // ---- meja makan bundar oak + kursi kulit ----
   const dx = 2.3, dz = -6.35; K.dinTable(g, dx, 0, dz); [.7, 2.35, 3.9, 5.5].forEach((a) => K.dinChair(g, dx + Math.sin(a) * .74, 0, dz + Math.cos(a) * .74, a + Math.PI));
