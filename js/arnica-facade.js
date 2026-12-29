@@ -51,7 +51,7 @@ export function arnicaUnit(o) {
   // ---- lantai bawah: papan kayu mendatar + jendela tinggi berbingkai abu ----
   bx(M.plank, 0, wx0, 0, gh, zG, zp); bx(M.plank, wx1, dz0, 0, gh, zG, zp); bx(M.plank, wx0, wx1, 0, wy0, zG, zp); bx(M.plank, wx0, wx1, wy1, gh, zG, zp); bx(M.greyL, 0, dz0, 0, .09, zG, zp + .03);
   const f = .13, fz = zp + .16; bx(M.grey, wx0 - f, wx0, wy0 - f, wy1 + f, zG, fz); bx(M.grey, wx1, wx1 + f, wy0 - f, wy1 + f, zG, fz); bx(M.grey, wx0, wx1, wy1, wy1 + f, zG, fz); bx(M.grey, wx0, wx1, wy0 - f, wy0, zG, fz);
-  const pane = (x0, x1, y0, y1, z, n) => { glassAt(x0, x1, y0, y1, z); const k = .055; bx(M.black, x0, x1, y1 - k, y1, z, z + .05); bx(M.black, x0, x1, y0, y0 + k, z, z + .05); for (let i = 0; i <= n; i++) { const c = x0 + (x1 - x0) * i / n, a = Math.max(x0, c - k * (i && i < n ? .8 : 0) - (i === n ? k : 0)); bx(M.black, a, Math.min(x1, c + k * (i && i < n ? .8 : i ? 0 : 1)), y0, y1, z, z + .06); } };
+  const pane = (x0, x1, y0, y1, z, n, clear) => { if (!clear) glassAt(x0, x1, y0, y1, z); const k = .055; bx(M.black, x0, x1, y1 - k, y1, z, z + .05); bx(M.black, x0, x1, y0, y0 + k, z, z + .05); for (let i = 0; i <= n; i++) { const c = x0 + (x1 - x0) * i / n, a = Math.max(x0, c - k * (i && i < n ? .8 : 0) - (i === n ? k : 0)); bx(M.black, a, Math.min(x1, c + k * (i && i < n ? .8 : i ? 0 : 1)), y0, y1, z, z + .06); } };
   pane(wx0, wx1, wy0, wy1, zG + .06, 2);
   // ---- ceruk pintu: dinding putih, pintu kayu, kanopi tipis, undakan, kolom abu di batas rumah ----
   const dh = 2.2 * s, cw = .2; bx(M.white, dz0, dx0, 0, gh, zG, zG + .05); bx(M.white, dx1, W - cw, 0, gh, zG, zG + .05); bx(M.white, dx0, dx1, dh, gh, zG, zG + .05); bx(M.door, dx0, dx1, .12, dh, zG - .01, zG + .03, (x, y) => [x / 1.0, y / 2.2]); bx(M.white, dz0, dz0 + .1, 0, dh + .3, zG, zp + .12);
@@ -66,7 +66,7 @@ export function arnicaUnit(o) {
   // ---- bilah kayu vertikal di pelana ----
   const ct = gt + .26 * s; panel(M.slatBack, gx, W, ct - .05, zU, zf); const n = Math.round((W - .1 - gx) / .1), dw = (W - .1 - gx) / n; for (let i = 0; i < n; i++) { const a = gx + (i + .12) * dw, b = gx + (i + .88) * dw, r = rnd(); panel(M.slat, a, b, ct - .05, zf, zf + .045, (x, y) => [x * 1.1 + r, y * .28 + r]); }
   // ---- kaca geser 4 panel, kanopi, balkon + pagar ----
-  pane(gx, W - .1, fl, gt, zU + .0, 4); bx(M.white, gx, W - .1, gt, ct, zU, zf);
+  pane(gx, W - .1, fl, gt, zU + .0, 4, o.clear); bx(M.white, gx, W - .1, gt, ct, zU, zf);
   const cx0 = gx - .16, cz = zU + .85; py(M.grey, [[cx0, gt + .04], [W, gt + .04], [W, ct], [cx0, ct]], zU, cz); bx(M.soffit, cx0 + .06, W, gt + .03, gt + .045, zU, cz - .06); [.3, .75].forEach((t) => { const c = gx + (W - gx) * t; bx(M.lamp, c - .05, c + .05, gt + .02, gt + .032, zU + .4, zU + .5); });
   const bz = zU + 1.08, by = o.lip == null ? fl + .08 : fl + o.lip, y0 = gh - .16 * s; bx(M.grey, cx0, W, y0, Math.min(by, fl), zU, bz); if (by > fl) { bx(M.grey, cx0, W, fl, by, bz - .12, bz); bx(M.grey, cx0, cx0 + .12, fl, by, zU, bz - .12); }
   const rt = by + .98; const bar = .018, m = Math.round((W - cx0) / .115); for (let i = 0; i <= m; i++) { const c = Math.min(W - bar, cx0 + .05 + i * (W - cx0 - .05) / m); bx(M.black, c - bar / 2, c + bar / 2, by, rt, bz - .07, bz - .07 + bar); } for (let i = 1; i < 9; i++) { const z = zU + i * (bz - .07 - zU) / 9; bx(M.black, cx0 + .05, cx0 + .05 + bar, by, rt, z, z + bar); if (o.solo) bx(M.black, W - .05, W - .05 + bar, by, rt, z, z + bar); }
