@@ -45,6 +45,8 @@ window.HOUSE_VIEWS = {
 window.HOUSE_INTERIORS = {
   // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap). Berlaku untuk semua unit ARNICA non-Hook;
   // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
+  // BIANCA GARDEN (55/72): denah pemilik data 6 x 12 m. Bianca Deluxe (65/72, ada kamar di lantai 1) & Hook belum ada denahnya, jadi belum punya interior.
+  "BIANCA GARDEN": { module: "bianca", plans: { 1: "assets/interior/bianca/denah.jpg", 2: "assets/interior/bianca/denah-lt2.jpg" } },
   "ARNICA": { module: "arnica-pool", photos: "assets/interior/arnica-pool/", plans: { 1: "assets/interior/arnica-pool/denah.jpg", 2: "assets/interior/arnica-pool/denah-lt2.jpg" }, source: "Foto unit contoh Arnica Pool" },
   "ARNICA GARDEN (HOOK)": null,
   "ARNICA POOL (HOOK)": null,

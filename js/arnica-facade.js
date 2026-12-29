@@ -8,7 +8,7 @@ const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 
 function tex(w, h, draw, wrap = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: .8, ...o });
 let cache = null;
-function mats() {
+export function mats() {
   if (cache) return cache;
   const grain = (c, x, y, w, h, vert) => { for (let i = 0; i < 26; i++) { c.fillStyle = rnd() < .6 ? `rgba(52,30,14,${.05 + rnd() * .14})` : `rgba(224,176,120,${.04 + rnd() * .1})`; if (vert) c.fillRect(x + rnd() * w, y + rnd() * h * .6, 1 + rnd(), h * (.2 + rnd() * .5)); else c.fillRect(x + rnd() * w * .7, y + rnd() * h, w * (.1 + rnd() * .4), 1 + rnd()); } };
   cache = {
@@ -27,7 +27,7 @@ function mats() {
 }
 
 // Penampung segitiga: digabung jadi satu mesh per material, dan dipotong di ketinggian split (agar bagian atap bisa terangkat terpisah).
-class Bag {
+export class Bag {
   constructor(split) { this.split = split; this.b = new Map(); }
   tri(m, a, b, c, uv) { const hi = this.split != null && (a[1] + b[1] + c[1]) / 3 > this.split, k = m.uuid + hi; if (!this.b.has(k)) this.b.set(k, { m, hi, p: [], u: [] }); const q = this.b.get(k); [a, b, c].forEach((v, i) => { q.p.push(...v); q.u.push(...uv[i]); }); }
   // prisma: poligon cembung (xy, berlawanan jarum jam) ditebalkan z0..z1
@@ -49,16 +49,18 @@ export function arnicaUnit(o) {
   const X = o.mirror ? (x) => W - x : (x) => x; const bx = (m, x0, x1, y0, y1, z0, z1, u) => { const a = X(x0), b = X(x1); B.box(m, Math.min(a, b), Math.max(a, b), y0, y1, z0, z1, u); }, py = (m, pts, z0, z1, u) => B.poly(m, pts.map(([x, y]) => [X(x), y]), z0, z1, u);
   const roofY = (x) => apex - Math.abs(x - W / 2) * (apex - eave) / (W / 2), [wx0, wx1] = o.win, [dx0, dx1] = o.door, wy0 = o.winY ? o.winY[0] : .28 * s, wy1 = o.winY ? o.winY[1] : 2.4 * s, gx = o.gl, zp = zG + .07, dz0 = dx0 - .32;
   const glassAt = (x0, x1, y0, y1, z) => bx(M.glass, x0, x1, y0, y1, z - .02, z + .014, (x, y) => { const t = (X(x) - x0) / (x1 - x0); return [t, (y - y0) / (y1 - y0)]; });
+  const pane = (x0, x1, y0, y1, z, n, clear) => { if (!clear) glassAt(x0, x1, y0, y1, z); const k = .055; bx(M.black, x0, x1, y1 - k, y1, z, z + .05); bx(M.black, x0, x1, y0, y0 + k, z, z + .05); for (let i = 0; i <= n; i++) { const c = x0 + (x1 - x0) * i / n, a = Math.max(x0, c - k * (i && i < n ? .8 : 0) - (i === n ? k : 0)); bx(M.black, a, Math.min(x1, c + k * (i && i < n ? .8 : i ? 0 : 1)), y0, y1, z, z + .06); } };
+  if (!o.upperOnly) {
   // ---- lantai bawah: papan kayu mendatar + jendela tinggi berbingkai abu ----
   bx(M.plank, 0, wx0, 0, gh, zG, zp); bx(M.plank, wx1, dz0, 0, gh, zG, zp); bx(M.plank, wx0, wx1, 0, wy0, zG, zp); bx(M.plank, wx0, wx1, wy1, gh, zG, zp); bx(M.greyL, 0, dz0, 0, .09, zG, zp + .03);
   const f = .13, fz = zp + .16; bx(M.grey, wx0 - f, wx0, wy0 - f, wy1 + f, zG, fz); bx(M.grey, wx1, wx1 + f, wy0 - f, wy1 + f, zG, fz); bx(M.grey, wx0, wx1, wy1, wy1 + f, zG, fz); bx(M.grey, wx0, wx1, wy0 - f, wy0, zG, fz);
-  const pane = (x0, x1, y0, y1, z, n, clear) => { if (!clear) glassAt(x0, x1, y0, y1, z); const k = .055; bx(M.black, x0, x1, y1 - k, y1, z, z + .05); bx(M.black, x0, x1, y0, y0 + k, z, z + .05); for (let i = 0; i <= n; i++) { const c = x0 + (x1 - x0) * i / n, a = Math.max(x0, c - k * (i && i < n ? .8 : 0) - (i === n ? k : 0)); bx(M.black, a, Math.min(x1, c + k * (i && i < n ? .8 : i ? 0 : 1)), y0, y1, z, z + .06); } };
   pane(wx0, wx1, wy0, wy1, zG + .06, 2);
   // ---- ceruk pintu: dinding putih, pintu kayu, kanopi tipis, undakan, kolom abu di batas rumah ----
   const dh = 2.2 * s, cw = .2; bx(M.white, dz0, dx0, 0, gh, zG, zG + .05); bx(M.white, dx1, W - cw, 0, gh, zG, zG + .05); bx(M.white, dx0, dx1, dh, gh, zG, zG + .05); bx(M.door, dx0, dx1, .12, dh, zG - .01, zG + .03, (x, y) => [x / 1.0, y / 2.2]); bx(M.white, dz0, dz0 + .1, 0, dh + .3, zG, zp + .12);
   [[dx0 - .06, dx0], [dx1, dx1 + .06]].forEach(([a, b]) => bx(M.grey, a, b, .12, dh + .06, zG, zG + .08)); bx(M.grey, dx0, dx1, dh, dh + .06, zG, zG + .08); bx(M.black, dx0 + .07, dx0 + .1, .95 * s, 1.35 * s, zG + .03, zG + .08);
   bx(M.greyL, dz0 - .12, W, dh + .3, dh + .4, zG, zG + 1.15); bx(M.white, dz0 - .1, W, dh + .29, dh + .3, zG + .02, zG + 1.13); bx(M.lamp, (dx0 + dx1) / 2 - .06, (dx0 + dx1) / 2 + .06, dh + .28, dh + .29, zG + .5, zG + .62);
   bx(M.conc, dz0, W, 0, .12, zG, zG + 1.15); bx(M.grey, W - cw, W, 0, gh, zG - .02, Math.max(zU + .5, zG + 1.0));
+  }
   // ---- lantai atas menjorok: badan bawah (plafon teras), panel putih bernat ----
   bx(M.soffit, 0, W, gh - .03, gh, zG, zU); const e = .0, zf = zU + .03, slope = (a, b) => (a < W / 2 && b > W / 2 ? [[a, roofY(a)], [W / 2, apex], [b, roofY(b)]] : [[a, roofY(a)], [b, roofY(b)]]);
   const panel = (m, a, b, y0, z0, z1, u) => py(m, [[a, y0], [b, y0], ...slope(a, b).reverse()], z0, z1, u);
@@ -67,9 +69,9 @@ export function arnicaUnit(o) {
   // ---- bilah kayu vertikal di pelana ----
   const ct = gt + .26 * s; panel(M.slatBack, gx, W, ct - .05, zU, zf); const n = Math.round((W - .1 - gx) / .1), dw = (W - .1 - gx) / n; for (let i = 0; i < n; i++) { const a = gx + (i + .12) * dw, b = gx + (i + .88) * dw, r = rnd(); panel(M.slat, a, b, ct - .05, zf, zf + .045, (x, y) => [x * 1.1 + r, y * .28 + r]); }
   // ---- kaca geser 4 panel, kanopi, balkon + pagar ----
-  pane(gx, W - .1, fl, gt, zU + .0, 4, o.clear); bx(M.white, gx, W - .1, gt, ct, zU, zf);
-  const cx0 = gx - .16, cz = zU + .85; py(M.grey, [[cx0, gt + .04], [W, gt + .04], [W, ct], [cx0, ct]], zU, cz); bx(M.soffit, cx0 + .06, W, gt + .03, gt + .045, zU, cz - .06); [.3, .75].forEach((t) => { const c = gx + (W - gx) * t; bx(M.lamp, c - .05, c + .05, gt + .02, gt + .032, zU + .4, zU + .5); });
-  const bz = zU + 1.08, by = o.lip == null ? fl + .08 : fl + o.lip, y0 = gh - .16 * s; bx(M.grey, cx0, W, y0, Math.min(by, fl), zU, bz); if (by > fl) { bx(M.grey, cx0, W, fl, by, bz - .12, bz); bx(M.grey, cx0, cx0 + .12, fl, by, zU, bz - .12); }
+  pane(gx, W - .1, fl, gt, zU + .0, o.panes || 4, o.clear); bx(M.white, gx, W - .1, gt, ct, zU, zf);
+  const cx0 = gx - .16, cz = zU + (o.cd || .85); py(M.grey, [[cx0, gt + .04], [W, gt + .04], [W, ct], [cx0, ct]], zU, cz); bx(M.soffit, cx0 + .06, W, gt + .03, gt + .045, zU, cz - .06); [.3, .75].forEach((t) => { const c = gx + (W - gx) * t; bx(M.lamp, c - .05, c + .05, gt + .02, gt + .032, zU + .4, zU + .5); });
+  const bz = zU + (o.bd || 1.08), by = o.lip == null ? fl + .08 : fl + o.lip, y0 = gh - .16 * s; bx(M.grey, cx0, W, y0, Math.min(by, fl), zU, bz); if (by > fl) { bx(M.grey, cx0, W, fl, by, bz - .12, bz); bx(M.grey, cx0, cx0 + .12, fl, by, zU, bz - .12); }
   const rt = by + .98; const bar = .018, m = Math.round((W - cx0) / .115); for (let i = 0; i <= m; i++) { const c = Math.min(W - bar, cx0 + .05 + i * (W - cx0 - .05) / m); bx(M.black, c - bar / 2, c + bar / 2, by, rt, bz - .07, bz - .07 + bar); } for (let i = 1; i < 9; i++) { const z = zU + i * (bz - .07 - zU) / 9; bx(M.black, cx0 + .05, cx0 + .05 + bar, by, rt, z, z + bar); if (o.solo) bx(M.black, W - .05, W - .05 + bar, by, rt, z, z + bar); }
   bx(M.black, cx0 + .03, W, rt, rt + .04, bz - .09, bz - .04); bx(M.black, cx0 + .03, cx0 + .08, rt, rt + .04, zU, bz - .05); bx(M.black, cx0 + .04, W, by + .07, by + .095, bz - .075, bz - .05); if (o.solo) bx(M.black, W - .06, W - .01, rt, rt + .04, zU, bz - .05);
   // ---- bingkai abu tebal berbentuk rumah ----
