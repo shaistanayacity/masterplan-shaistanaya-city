@@ -8,7 +8,6 @@
   const zoomInBtn = document.getElementById("zoom-in");
   const zoomOutBtn = document.getElementById("zoom-out");
   const zoomResetBtn = document.getElementById("zoom-reset");
-  const legendTypesEl = document.getElementById("legend-types");
   const legendPanel = document.getElementById("legend-panel");
   const btnLegend = document.getElementById("btn-legend");
 
@@ -354,7 +353,7 @@
   }
 
   // ---------- Kavling ----------
-  // Warna: mode "status" (bawaan), "tipe" (warna legenda tipe), atau "cetak" (masterplan cetak asli di bawah label SOLD). Lihat setWarna().
+  // Tampilan: "status" (warna, nomor, dan label SOLD) atau "asli" (rumahnya saja; kavling tetap bisa diketuk). Lihat setWarna().
   const STATUS = { tersedia: ["Tersedia", "#1fa971"], sold: ["Terjual (SOLD)", "#2a312d"], show: ["Show unit", "#d9a441"], belum: ["Belum dijual", "#efece2"] };
   const kavling = []; let peta = null;
   const statusOf = (u) => u.status === "SOLD" ? "sold" : u.status === "HOLD" ? (u.statusLabel === "BELUM DIJUAL" ? "belum" : "show") : "tersedia";
@@ -379,7 +378,7 @@
         const clip = unit.clipPath || block.clipPath, st = statusOf(unit), g = svgEl("g", { class: "mp-unit mp-unit--" + st, tabindex: "-1" }); let cx, cy, ang = 0, w, h, cell;
         if (clip) { const p = clipPathToAbsPoints(clip, box), t = getLabelTransform(p); cell = svgEl("polygon", { points: p.map((q) => q.map((v) => v.toFixed(2)).join(",")).join(" ") }); cx = t.cx; cy = t.cy; ang = t.angle; w = t.width; h = t.height; }
         else { const col = block.orientation === "col"; w = col ? box.width : box.width / n; h = col ? box.height / n : box.height; const x = box.left + (col ? 0 : i * w), y = box.top + (col ? i * h : 0); cell = svgEl("rect", { x: x.toFixed(2), y: y.toFixed(2), width: w.toFixed(2), height: h.toFixed(2) }); cx = x + w / 2; cy = y + h / 2; ang = block.tagRotate || 0; }
-        cell.setAttribute("class", "mp-unit__cell"); if (unit.color) cell.style.setProperty("--tipe", unit.color); const ti = svgEl("title"); ti.textContent = `${block.id}-${unit.no} · ${unit.title || unit.type} · ${STATUS[st][0]}`; g.append(ti, cell);
+        cell.setAttribute("class", "mp-unit__cell"); const ti = svgEl("title"); ti.textContent = `${block.id}-${unit.no} · ${unit.title || unit.type} · ${STATUS[st][0]}`; g.append(ti, cell);
         const lab = svgEl("g", { class: "mp-unit__lab" }); if (ang) lab.setAttribute("transform", `rotate(${ang.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})`); g.appendChild(lab);
         // nomor kavling + label status: ditumpuk untuk kavling tegak, berdampingan untuk kavling mendatar
         const wide = w > h, m = Math.min(w, h), fs = Math.min(22, m * .5), tag = st === "sold" ? "SOLD" : st === "show" ? "SHOW" : "", cw = Math.min(wide ? w * .43 : w * .9, 42), ch = cw * .4;
@@ -416,9 +415,9 @@
   // ---------- Pilihan warna peta ----------
   const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");
   // Dasar peta dua ukuran: ringan saat utuh, tajam (masterplan-3d-hd.webp) baru diunduh ketika diperbesar.
-  let hd = false, hdMinta = false; const gantiDasar = () => { const src = overlay.dataset.w === "cetak" ? "assets/masterplan.jpg" : hd ? "assets/masterplan-3d-hd.webp" : "assets/masterplan-3d.webp"; if (mpImg.getAttribute("src") !== src) mpImg.src = src; };
+  let hd = false, hdMinta = false; const gantiDasar = () => { const src = hd ? "assets/masterplan-3d-hd.webp" : "assets/masterplan-3d.webp"; if (mpImg.getAttribute("src") !== src) mpImg.src = src; };
   function mintaHd(skala) { if (hdMinta || skala * stageInner.clientWidth * Math.min(3, devicePixelRatio || 1) < 1900 || (navigator.connection && navigator.connection.saveData)) return; hdMinta = true; const q = new Image(); q.onload = () => { hd = true; gantiDasar(); }; q.onerror = () => { hdMinta = false; }; q.src = "assets/masterplan-3d-hd.webp"; }
-  function setWarna(m) { overlay.dataset.w = m; zoomTarget.dataset.w = m; legendPanel.dataset.w = m; gantiDasar(); modeEl.querySelectorAll("button").forEach((b) => { b.classList.toggle("is-on", b.dataset.w === m); b.setAttribute("aria-pressed", b.dataset.w === m); }); }
+  function setWarna(m) { overlay.dataset.w = m; zoomTarget.dataset.w = m; legendPanel.dataset.w = m; btnLegend.hidden = m === "asli"; gantiDasar(); modeEl.querySelectorAll("button").forEach((b) => { b.classList.toggle("is-on", b.dataset.w === m); b.setAttribute("aria-pressed", b.dataset.w === m); }); }
   modeEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setWarna(b.dataset.w); });
 
   // ---------- Facility markers (mosque, etc.) ----------
@@ -723,15 +722,6 @@
   });
 
   // ---------- Legend ----------
-  function renderLegend() {
-    legendTypesEl.innerHTML = "";
-    data.legend.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "legend-row";
-      row.innerHTML = `<span class="swatch" style="background:${item.color}"></span>${item.label}`;
-      legendTypesEl.appendChild(row);
-    });
-  }
 
   { const c = {}; data.blocks.forEach((b) => b.units.forEach((u) => { const k = statusOf(u); c[k] = (c[k] || 0) + 1; })); document.getElementById("legend-status").innerHTML = Object.keys(STATUS).map((k) => `<div class="legend-row"><span class="swatch" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]}<b>${c[k] || 0}</b></div>`).join(""); }
   btnLegend.addEventListener("click", () => {
@@ -749,6 +739,5 @@
   renderBlocks();
   renderNama();
   setWarna("status");
-  renderLegend();
   initPanZoom();
 })();
