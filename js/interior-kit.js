@@ -92,8 +92,8 @@ export function floorLamp(g, x, y, z, ry) { const q = grp(g, x, y, z, ry), k = m
 
 // ---------- perabot ----------
 const legs = (q, pts, h, r, m, splay = .03) => pts.forEach(([a, b]) => rod(q, [a + Math.sign(a) * splay, 0, b + Math.sign(b) * splay], [a, h, b], r, m));
-export function sofa(g, x, y, z, ry, w = 1.7) {                                                   // sofa ramping 2 dudukan seperti foto unit contoh; +z lokal = arah duduk
-  const D = .7, q = grp(g, x, y, z, ry), f = fabric(0x6f7473, 0x23282a, .38), k = mat(0x141314, .4, { metalness: .5 }); contact(q, 0, 0, 0, w, D);
+export function sofa(g, x, y, z, ry, w = 1.7, col = 0x6f7473) {                                                   // sofa ramping 2 dudukan seperti foto unit contoh; +z lokal = arah duduk
+  const D = .7, q = grp(g, x, y, z, ry), f = fabric(col, 0x23282a, .38), k = mat(0x141314, .4, { metalness: .5 }); contact(q, 0, 0, 0, w, D);
   rb(q, w - .1, .13, D - .06, .03, f, 0, .285, .01);                                                  // rangka dudukan tipis
   rb(q, w, .46, .085, .035, f, 0, .45, -D / 2 + .043, { rx: -.05 }); [-1, 1].forEach((s) => rb(q, .075, .38, D, .032, f, s * (w / 2 - .038), .41, 0));      // sandaran & lengan tipis
   const cw = (w - .17) / 2; [-1, 1].forEach((s) => { rb(q, cw - .006, .11, D - .14, .045, f, s * cw / 2, .4, .05); rb(q, cw - .014, .3, .12, .055, f, s * cw / 2, .59, -.22, { rx: -.24 }); });

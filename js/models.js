@@ -23,6 +23,7 @@ window.HOUSE_VIEWS = {
   "NEW GWEN (HOOK)":       { url: "builtin:newgwen-hook" },
   "DARLENE":               { url: "builtin:darlene" },
   "BIANCA":                { url: "builtin:bianca" },
+  "BIANCA DELUXE":         { url: "builtin:bianca-deluxe" },
   "BIANCA DELUXE (HOOK)":  { url: "builtin:bianca-hook" },
   "ARNICA":                { url: "builtin:arnica" },
   "ARNICA GARDEN (HOOK)":  { url: "builtin:arnica-hook" },
@@ -45,6 +46,10 @@ window.HOUSE_VIEWS = {
 window.HOUSE_INTERIORS = {
   // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap). Berlaku untuk semua unit ARNICA non-Hook;
   // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
+  // BIANCA GARDEN (55/72): denah pemilik data 6 x 12 m. BIANCA DELUXE (65/72): ruang sesuai PDF Studio LBA; letak kamar lantai 1 masih perkiraan (denah resmi Deluxe belum ada).
+  "BIANCA DELUXE": { module: "bianca-deluxe" },
+  "BIANCA DELUXE (HOOK)": null,
+  "BIANCA GARDEN": { module: "bianca", plans: { 1: "assets/interior/bianca/denah.jpg", 2: "assets/interior/bianca/denah-lt2.jpg" } },
   "ARNICA": { module: "arnica-pool", photos: "assets/interior/arnica-pool/", plans: { 1: "assets/interior/arnica-pool/denah.jpg", 2: "assets/interior/arnica-pool/denah-lt2.jpg" }, source: "Foto unit contoh Arnica Pool" },
   "ARNICA GARDEN (HOOK)": null,
   "ARNICA POOL (HOOK)": null,

@@ -5,6 +5,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EXTRA_MODELS, addCornerWing, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./house3d-fasum.js";
 import { arnicaUnit, arnicaRecess, arnicaBack, leafTree, shrub } from "./arnica-facade.js";
+import { buildBianca } from "./bianca.js";
 
 export function canvasTex(w, h, draw) {
   const c = document.createElement("canvas");
@@ -114,13 +115,14 @@ const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5
   return g;
 }
 
-const MODELS = { arnica: { build: buildArnica, target: [0, 5.5, 0], pos: [-10, 3.2, 40], rich: true },
-  "arnica-hook": { build: () => buildArnica({ hook: true }), target: [3, 5, 0], pos: [26, 4, 36], rich: true }, ...EXTRA_MODELS, ...FASUM_MODELS };
+const MODELS = () => ({ arnica: { build: buildArnica, target: [0, 5.5, 0], pos: [-10, 3.2, 40], rich: true },
+  "arnica-hook": { build: () => buildArnica({ hook: true }), target: [3, 5, 0], pos: [26, 4, 36], rich: true }, ...EXTRA_MODELS, ...FASUM_MODELS,
+  bianca: { build: () => buildBianca(), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-deluxe": { build: () => buildBianca({ deluxe: true }), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-hook": { build: () => buildBianca({ hook: true, deluxe: true }), target: [-3, 4.4, 0], pos: [-26, 3.6, 28], rich: true } });      // fungsi: modul saling impor, jadi dibaca saat dipakai
 
-export function has(name) { return !!MODELS[name]; }
+export function has(name) { return !!MODELS()[name]; }
 
 export function mount(el, name) {
-  const def = MODELS[name];
+  const def = MODELS()[name];
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(def.sky || 0x9bbbd8);
   if (def.rich) scene.background = canvasTex(16, 512, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#4f8fd0"); q.addColorStop(.55, "#a9cdea"); q.addColorStop(.8, "#f3e6d3"); c.fillStyle = q; c.fillRect(0, 0, w, h); });   // langit sore
