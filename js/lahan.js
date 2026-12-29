@@ -13,7 +13,7 @@ window.MASTERPLAN_LAHAN = [
 ];
 /** Lebar jalan (ROW) yang tertulis di masterplan: garis ukur [x0, y0, x1, y1] melintang jalan. */
 window.MASTERPLAN_ROW = [
-  { m: "19", at: [890, 474], line: [868, 474, 921, 474], label: [891, 456], nama: "Jalan masuk utama" },
+  { m: "19", at: [890, 512], line: [868, 512, 921, 512], label: [891, 500], nama: "Jalan masuk utama" },
   { m: "14", at: [884, 640], line: [864, 640, 921, 640], label: [886, 640], rot: -90, nama: "Boulevard utama" },
   { m: "11", at: [899, 1000], line: [877, 1000, 921, 1000], label: [899, 1144], rot: -90, nama: "Jalan utama blok C1 dan C2" },
   { m: "10", at: [901, 1705], line: [880, 1705, 921, 1705], label: [903, 1709], rot: -90, nama: "Jalan utama blok D1 dan D2" },

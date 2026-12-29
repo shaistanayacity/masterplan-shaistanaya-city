@@ -593,8 +593,6 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 /* ---------- Masterplan: kavling di atas tampak atas 3D ---------- */
 .mp-image { height: 100%; }
 .zoom-target { overflow: hidden; }
-.zoom-target[data-w="cetak"] .mp-image { position: absolute; max-width: none; width: 181.28205%; height: 121.58055%; left: -43.58974%; top: -20.06079%; }
-.zoom-target[data-w="cetak"] { height: 100%; }
 .mp-overlay text { font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .mp-unit { cursor: pointer; }
 .mp-unit__cell { stroke: rgba(255,255,255,.55); stroke-width: 1.3; fill: rgba(12,16,20,.22); transition: fill .15s, stroke .15s; }
@@ -605,10 +603,6 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 .mp-chip__t { font-weight: 800; letter-spacing: .04em; fill: #fff; }
 .mp-chip--sold rect { fill: #c9302c; }
 .mp-chip--show rect { fill: #1b1f1c; }
-.mp-overlay[data-w="tipe"] .mp-unit__cell { fill: var(--tipe, #c2beb8); fill-opacity: .6; stroke: rgba(255,255,255,.85); }
-.mp-overlay[data-w="tipe"] .mp-unit--belum .mp-unit__cell { fill-opacity: .4; }
-.mp-overlay[data-w="cetak"] .mp-unit__cell { fill: transparent; stroke: transparent; }
-.mp-overlay[data-w="cetak"] .mp-unit__no, .mp-overlay[data-w="cetak"] .mp-nama, .mp-overlay[data-w="cetak"] .mp-lahan { display: none; }
 @media (hover: hover) { .mp-overlay .mp-unit:hover .mp-unit__cell { stroke: #f0c765; stroke-width: 4; } }
 .mp-overlay .mp-unit.is-pilih .mp-unit__cell { stroke: #f0c765; stroke-width: 5; }
 .mp-lahan polygon { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1; }
@@ -724,7 +718,6 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 }
 @media (max-height: 480px) { .kw-joy, .kw-pedal, .kw-run { bottom: 84px; } .kw-tap__stage { display: none; } }
 @media (prefers-reduced-motion: reduce) { .kw-tap__card, .kw-toast { transition: none; } }
-.legend-panel[data-w="status"] .legend-panel__section:last-child, .legend-panel[data-w="tipe"] .legend-panel__section:first-child { display: none; }
 .zoom-controls { position: fixed; right: 26px; bottom: 92px; }
 .zoom-controls button { width: 40px; height: 40px; }
 @media (max-width: 860px) { .zoom-controls { right: 20px; } }
@@ -748,3 +741,7 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 .cari__no .st-show { color: #111; background: #d9a441; }
 .cari__no .st-belum { color: #111; background: #ebe8de; }
 @media (min-width: 700px) { .cari { align-items: center; } .cari__in { border-radius: 26px; } }
+/* "Rumah asli": hanya rumah, nama blok, dan nama jalan; kavling yang diketuk tetap ditandai */
+.mp-overlay[data-w="asli"] .mp-unit:not(.is-pilih):not(:hover) .mp-unit__cell { fill: transparent; stroke: transparent; }
+.mp-overlay[data-w="asli"] .mp-unit:hover .mp-unit__cell, .mp-overlay[data-w="asli"] .mp-unit.is-pilih .mp-unit__cell { fill: rgba(255,255,255,.12); }
+.mp-overlay[data-w="asli"] .mp-unit__lab, .mp-overlay[data-w="asli"] .mp-lahan, .legend-panel[data-w="asli"], .chip-btn[hidden] { display: none; }

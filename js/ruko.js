@@ -6,26 +6,29 @@ import { bxm, bm } from "./bianca.js";
 import { broad } from "./newgwen.js";
 import { oak, tilePlain, tile, once, glow, mat } from "./interior-kit.js";
 import { environment, person } from "./house3d-more.js";
+import { nyala } from "./suasana.js";
 
 export const RW = 5, RH = 3.5, RY = 3.95, RC = 8.2, RT = 9.5, RF = -1, RB = -10, RE = -12;
-const taupe = () => mat(0x7f7670, .8), wht = () => mat(0xf1f1f3, .55), frm = () => mat(0x35332f, .45, { metalness: .4 }), wood = () => mat(0x8c7263, .75);
-export const rukoGlass = (o = .2) => once("rkGlass" + o, () => new THREE.MeshPhysicalMaterial({ color: 0xffb596, transparent: true, opacity: o, roughness: .06, metalness: .1, side: THREE.DoubleSide, depthWrite: false, clearcoat: .6 }));
+const taupe = () => mat(0x8e8d89, .85), wht = () => mat(0xf1f1f3, .55), frm = () => mat(0x35332f, .45, { metalness: .4 }), wood = () => mat(0x2f3033, .6);
+const hangat = (m) => { m.emissive.set(0xffcf8f); return m; };
+const kacaTur = () => once("rkTur", () => hangat(nyala(new THREE.MeshStandardMaterial({ roughness: .16, metalness: 0, map: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const k = c.getContext("2d"), g = k.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#c3d0d8"); g.addColorStop(.28, "#7c878f"); g.addColorStop(1, "#454c53"); k.fillStyle = g; k.fillRect(0, 0, 256, 256); for (let x = 0; x < 256; x += 5) { k.fillStyle = `rgba(236,208,180,${.10 + .10 * Math.sin(x * .2)})`; if (x < 70 || x > 186) k.fillRect(x, 60, 4, 196); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() }), 1.0)));      // kaca gelap bertirai: tur tidak menggambar isi toko
+export const rukoGlass = (o = .2) => once("rkGlass" + o, () => new THREE.MeshPhysicalMaterial({ color: 0xb9c4cb, transparent: true, opacity: o, roughness: .06, metalness: .1, side: THREE.DoubleSide, depthWrite: false, clearcoat: .6 }));
 const sign = (text, col, serif) => once("sg" + text, () => { const c = document.createElement("canvas"); c.width = 1024; c.height = 200; const k = c.getContext("2d"); k.textAlign = "center"; k.textBaseline = "middle"; k.font = (serif ? "900 132px Georgia, 'Times New Roman', serif" : "700 138px 'Helvetica Neue', Arial, sans-serif"); k.shadowColor = col; k.shadowBlur = 22; k.fillStyle = col; k.fillText(text, 512, 104, 980); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }); });
 
 /** Fasad depan satu ruko. o: split (batas angkat atap), clear (kaca bening untuk interior), sign [teks, warna, serif] */
 export function rukoFront(o = {}) {
   const g = new THREE.Group(), B = new Bag(o.split), F = frm(), T = taupe(), W = wht(), bx = (m, a, b, y0, y1, z0, z1) => B.box(m, a, b, y0, y1, Math.min(z0, z1), Math.max(z0, z1));
-  const pane = (a, b, y0, y1, z) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(b - a, y1 - y0), rukoGlass(o.clear ? .07 : .24)); q.position.set((a + b) / 2, (y0 + y1) / 2, z); g.add(q); };
+  const pane = (a, b, y0, y1, z) => { if (o.tur) return B.box(kacaTur(), a, b, y0, y1, z - .03, z - .01, (x, y) => [(x - a) / (b - a), (y - y0) / (y1 - y0)]); const q = new THREE.Mesh(new THREE.PlaneGeometry(b - a, y1 - y0), rukoGlass(o.clear ? .07 : .24)); q.position.set((a + b) / 2, (y0 + y1) / 2, z); g.add(q); };
   // lantai bawah: pilaster, papan nama, kaca toko + pintu ganda, undakan teras
   bx(T, 0, .2, 0, RH, RF, 0); bx(T, 4.8, 5, 0, RH, RF, 0); bx(T, 0, 5, 3.0, RY, RF - .1, .02); bx(mat(0x5d5651, .8), 0, 5, 2.97, 3.0, RF, .02); bx(tilePlain(0x8b8986, 0x6f6d6a, .5), 0, 5, 0, .1, RF, .02);
   const y0 = .1, y1 = 2.97, k = .055, z = RF, v = (x, a, b, w = k) => bx(F, x - w / 2, x + w / 2, a, b, z - .03, z + .05), h = (y, a, b) => bx(F, a, b, y - k / 2, y + k / 2, z - .03, z + .05);
   [.23, 1.7, 3.3, 4.77].forEach((x) => v(x, y0, y1)); h(y0 + .03, .2, 1.7); h(y0 + .03, 3.3, 4.8); h(2.3, .2, 4.8); h(y1 - .03, .2, 4.8); [.97, 4.03].forEach((x) => v(x, y0, y1)); pane(.2, 1.7, y0, y1, z); pane(3.3, 4.8, y0, y1, z); pane(1.7, 3.3, 2.3, y1, z);
   if (!o.clear) { pane(1.7, 3.3, y0, 2.3, z); v(2.5, y0, 2.3, .1); [1.78, 3.22].forEach((x) => v(x, y0, 2.3, .09)); [2.38, 2.62].forEach((x) => bx(wht(), x - .012, x + .012, .9, 1.5, z + .06, z + .09)); }
   // bingkai putih menerus + dua bidang kaca tinggi + kisi-kisi kayu di atas
-  const zf = .34, zg = -.08, t = .24; bx(W, 0, t, RY, RT, zg - .1, zf); bx(W, 5 - t, 5, RY, RT, zg - .1, zf); bx(W, t, 5 - t, RY, RY + .2, zg - .1, zf); bx(W, t, 5 - t, RT - .24, RT, zg - .1, zf); bx(mat(0x9b9691, .7), 2.42, 2.58, RY + .2, RT - .24, zg - .05, zf - .1);
+  const zf = .34, zg = -.08, t = .24; bx(W, 0, t, RY, RT, zg - .1, zf); bx(W, 5 - t, 5, RY, RT, zg - .1, zf); bx(W, t, 5 - t, RY, RY + .2, zg - .1, zf); bx(W, t, 5 - t, RT - .24, RT, zg - .1, zf); bx(mat(0xe9e9ea, .6), 2.42, 2.58, RY + .2, RT - .24, zg - .05, zf - .1);
   const g0 = RY + .2, g1 = RC + .06, l1 = RT - .24; [[t, 2.42], [2.58, 5 - t]].forEach(([a, b]) => { const w = b - a, c = [a, a + w * .3, a + w * .6, b], r = [g0, g0 + (g1 - g0) * .22, g0 + (g1 - g0) * .7, g1], zz = zg, V = (x, p, q, m = k) => bx(F, x - m / 2, x + m / 2, p, q, zz - .03, zz + .05), H = (y, p, q, m = k) => bx(F, p, q, y - m / 2, y + m / 2, zz - .03, zz + .05);
     pane(a, b, g0, g1, zz); c.forEach((x) => V(Math.min(b - k / 2, Math.max(a + k / 2, x)), g0, g1)); r.forEach((y) => H(Math.min(g1 - k / 2, Math.max(g0 + k / 2, y)), a, b)); V(c[1] + .05, r[1], r[2], .1); V(c[2] - .05, r[1], r[2], .1); H(r[1] + .05, c[1], c[2], .1); H(r[2] - .05, c[1], c[2], .1);
-    bx(mat(0x9b9691, .7), a, b, g1, g1 + .1, zg - .05, zf - .08); bx(mat(0x5a4a41, .9), a, b, g1 + .1, l1, zg - .08, zg - .04); const n = 19; for (let i = 0; i < n; i++) { const x = a + (i + .5) * w / n; bx(wood(), x - .03, x + .03, g1 + .1, l1, zg - .02, zg + .14); } });
+    bx(mat(0xe9e9ea, .6), a, b, g1, g1 + .1, zg - .05, zf - .08); bx(mat(0x17181a, .9), a, b, g1 + .1, l1, zg - .08, zg - .04); const n = 19; for (let i = 0; i < n; i++) { const x = a + (i + .5) * w / n; bx(wood(), x - .03, x + .03, g1 + .1, l1, zg - .02, zg + .14); } });
   B.flush(g); const s = o.sign; if (s) [0, .035, .07].forEach((d, i) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(4.5, .88), sign(...s)); q.position.set(2.5, 3.47, .06 + d); q.renderOrder = i; g.add(q); }); return g;
 }
 /** Atap dak + sandaran; bernama "ceil2" (terangkat di maket). */
@@ -47,6 +50,7 @@ export function rukoStock(B, kind) {
 export function rukoLights(g, name2) { const L = glow(0xffedd0, 3), put = (y, z, nm) => [1.35, 3.65].forEach((x) => { const q = new THREE.Mesh(new THREE.BoxGeometry(1.5, .02, .07), L); q.position.set(x, y, z); if (nm) q.name = nm; g.add(q); }); if (!name2) for (let z = -1.7; z > -8; z -= 1.25) put(RH - .012, z); for (let z = -.9; z > -9.6; z -= 1.25) put(RC - .012, z, name2); }
 
 export function rukoBody(kind, R) {                                                                     // badan untuk Tampak Luar, isinya terlihat lewat kaca
+  if (kind === "tur") { const g = new THREE.Group(), B = new Bag(), T = taupe(); [[0, .08], [4.92, 5]].forEach(([a, b]) => { B.box(T, a, b, 0, RC, RB, RF); B.box(T, a, b, RY, RC, RF, -.12); }); B.box(T, 0, 5, 3.0, RY, RF, -.05); B.box(T, 0, 5, 0, RC, RB, RB + .06); B.box(T, 0, 1.55, 0, 6.9, RE, RB); B.box(T, 0, 5, 0, 2.4, RE - .02, RE + .08); B.box(T, 4.92, 5, 0, 2.4, RE, RB); B.box(bm().lawn, 1.55, 4.92, 0, .06, RE + .08, RB); B.flush(g); g.add(rukoTop()); return g; }
   const g = new THREE.Group(), B = new Bag(), T = taupe(), m = bm(), I = mat(0xffe6cc, .9, { emissive: 0xff9a5c, emissiveIntensity: .5 }), fl = tilePlain(0xd9d0c4, 0xb9afa2), bx = (mt, a, b, y0, y1, z0, z1, u) => B.box(mt, a, b, y0, y1, z0, z1, u), flat = (x, y, z) => [x * 1.6, z * 1.6];
   bx(T, 0, .08, 0, RC, RB, RF); bx(T, 4.92, 5, 0, RC, RB, RF); bx(T, 0, .08, RY, RC, RF, -.18); bx(T, 4.92, 5, RY, RC, RF, -.18); bx(T, 0, .1, 3.0, RY, RF, 0); bx(T, 4.9, 5, 3.0, RY, RF, 0); bx(T, 0, 5, 0, RC, RB, RB + .06); [[.08, .1], [4.9, 4.92]].forEach(([a, b]) => { bx(I, a, b, 0, RH, RB, RF); bx(I, a, b, RY, RC, RB, -.18); }); bx(I, .1, 4.9, 0, RH, RB + .06, RB + .08); bx(I, .1, 4.9, RY, RC, RB + .06, RB + .08);
   bx(fl, .1, 4.9, 0, .02, RB, RF, flat); bx(I, .1, 4.9, RH, RY - .04, RB + .08, -.1); bx(fl, .1, 4.9, RY - .04, RY, RB, -.18, flat); bx(I, .1, 4.9, RC, RC + .02, RB + .08, -.18);

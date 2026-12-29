@@ -3,8 +3,8 @@
 const SERAGAM = "Sistem satu gerbang";
 export function titikInfo(data) {
   const L = [
-    { id: "gerbang", t: "Gerbang utama", s: "One Gate System", d: "Seluruh kendaraan keluar masuk lewat satu gerbang. Penghuni menempelkan kartu akses, lalu portal terbuka otomatis.", p: [883, 419], h: 4.6, r: 9, fac: "Gerbang Utama" },
-    { id: "satpam", t: "Pos satpam", s: SERAGAM, d: "Petugas keamanan berjaga di samping portal, memeriksa tamu, dan memantau kendaraan yang keluar masuk.", p: [887.5, 415], h: 2.5, r: 7 },
+    { id: "gerbang", t: "Gerbang utama", s: "One Gate System", d: "Seluruh kendaraan keluar masuk lewat satu gerbang. Penghuni menempelkan kartu akses, lalu portal terbuka otomatis.", p: [905, 456], h: 4.4, r: 9, fac: "Gerbang Utama" },
+    { id: "satpam", t: "Pos satpam", s: SERAGAM, d: "Petugas keamanan berjaga di samping portal, memeriksa tamu, dan memantau kendaraan yang keluar masuk.", p: [892, 449], h: 2.4, r: 7 },
     ...CCTV.map((c, i) => ({ id: "cctv" + i, t: "CCTV", s: c.nama, d: "Kamera pengawas dipasang di beberapa titik kawasan, termasuk gerbang utama, untuk membantu petugas keamanan memantau lingkungan.", p: c.p, h: 5, r: 9, lihat: 24, fx: "cctv" + i })),
     ...(window.MASTERPLAN_ROW || []).map((q, i) => ({ id: "row" + i, t: "ROW jalan " + q.m + " meter", s: q.nama, d: "Lebar ruang jalan di sini " + q.m + " meter sesuai masterplan, sehingga kendaraan leluasa berpapasan. Garis ukurnya digambar di jalan.", p: q.at, h: 1.5, r: 6, fx: "row" + i })),
     ...[[866, 560], [879, 1100], [882, 1600], [640, 1346], [600, 1231], [755, 1700]].map((p, i) => ({ id: "drain" + i, t: "Drainase tertutup", s: "Di depan setiap rumah", d: "Saluran air di depan rumah ditutup rata dengan trotoar, jadi tepi jalan rapi dan aman dilewati. Bagian yang berpendar adalah jalur salurannya.", p, h: 1.1, r: 5, fx: "drain" })),
@@ -20,6 +20,6 @@ export function titikInfo(data) {
 }
 /** Letak CCTV: ilustrasi titik strategis (letak pastinya belum ada di gambar kerja). arah = putaran (0 = utara, + = ke barat). */
 export const CCTV = [
-  { p: [913, 446], arah: 0, nama: "Gerbang utama" }, { p: [893.5, 700], arah: Math.PI, nama: "Boulevard utama" }, { p: [874, 742], arah: -.9, nama: "Gerbang Cluster Sierra" },
+  { p: [916, 486], arah: .2, nama: "Gerbang utama" }, { p: [893.5, 700], arah: Math.PI, nama: "Boulevard utama" }, { p: [874, 742], arah: -.9, nama: "Gerbang Cluster Sierra" },
   { p: [918, 1100], arah: 2.4, nama: "Jalan utama" }, { p: [713, 1218], arah: -2.3, nama: "Area masjid" }, { p: [874, 1498], arah: -.9, nama: "Gerbang Cluster Montana" }, { p: [724, 1660], arah: 2.4, nama: "Blok F" },
 ];
