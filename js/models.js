@@ -47,6 +47,8 @@ window.HOUSE_INTERIORS = {
   // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
   // BIANCA GARDEN (55/72): denah pemilik data 6 x 12 m. BIANCA DELUXE (65/72): ruang sesuai PDF Studio LBA; letak kamar lantai 1 masih perkiraan (denah resmi Deluxe belum ada).
   // NEW GWEN (42/72, 1 lantai): denah pemilik data; gaya ruang mengikuti dokumen desain Studio LBA. Hook = jendela & taman samping, dapur di dalam.
+  // RUKO (5 x 12 m, 2 lantai): denah pemilik data; isi toko & kantor hanya contoh penataan.
+  "RUKO": { module: "ruko", enterLabel: "Masuk ke ruko", plans: { 1: "assets/interior/ruko/denah.jpg", 2: "assets/interior/ruko/denah-lt2.jpg" } },
   "NEW GWEN": { module: "gwen", plans: { 1: "assets/interior/new-gwen/denah.jpg" } },
   "NEW GWEN (HOOK)": { module: "gwen-hook", plans: { 1: "assets/interior/new-gwen/denah-hook.jpg" } },
   "BIANCA DELUXE": { module: "bianca-deluxe" },
