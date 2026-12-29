@@ -261,11 +261,33 @@ export const ROOMS = [
 
 // ---------- penampil: geser untuk melihat sekeliling, roda/cubit untuk zoom, tombol pindah ruangan ----------
 export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS); }
+// Gabungkan mesh statis bermaterial sama supaya ringan di HP. Mesh asli disimpan (tanpa digambar) untuk cek tabrakan.
+function optimize(root) {
+  root.updateMatrixWorld(true); const solids = [], buckets = new Map(), gone = [];
+  const sig = (m) => m.type + [m.color && m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.map && m.map.uuid, m.emissiveMap && m.emissiveMap.uuid].join();
+  root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
+    const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent) return;
+    const k = [sig(o.material), up, named, !!o.userData.cast].join("|"); if (!buckets.has(k)) buckets.set(k, { m: o.material, up, named, cast: !!o.userData.cast, list: [] }); buckets.get(k).list.push(o); gone.push(o); });
+  const U = new THREE.Group(); U.name = "upper";
+  buckets.forEach((b) => { let n = 0; const gs = b.list.map((o) => { const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) { const p = g.attributes; ["position", "normal", "uv"].forEach((a) => { const t = p[a], s = t.itemSize; for (let i = 0; i < t.count; i += 3) for (let c = 0; c < s; c++) { const x = t.array[(i + 1) * s + c]; t.array[(i + 1) * s + c] = t.array[(i + 2) * s + c]; t.array[(i + 2) * s + c] = x; } }); } n += g.attributes.position.count; return g; });
+    const G = new THREE.BufferGeometry(); [["position", 3], ["normal", 3], ["uv", 2]].forEach(([a, s]) => { const arr = new Float32Array(n * s); let off = 0; gs.forEach((g) => { if (g.attributes[a]) arr.set(g.attributes[a].array, off); off += g.attributes.position.count * s; }); G.setAttribute(a, new THREE.BufferAttribute(arr, s)); });
+    const q = new THREE.Mesh(G, b.m); q.name = b.named; q.castShadow = b.cast; q.receiveShadow = true; q.userData = { floor: b.up ? 2 : 1, cast: b.cast }; (b.up ? U : root).add(q); });
+  gone.forEach((o) => o.removeFromParent()); root.add(U); return solids;
+}
 export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); scene.add(buildFn()); el.__scene = scene;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); const built = buildFn(); scene.add(built); el.__scene = scene;
   const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
-  const cam = new THREE.PerspectiveCamera(72, 1, .05, 60);
+  const cam = new THREE.PerspectiveCamera(72, 1, .05, 60); let solids = null, casters = [];
+  if (opts.rich) {                                                                         // tampilan hangat ala render: tone mapping, pantulan lingkungan, bayangan perabot
+    solids = optimize(built); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+    const es = new THREE.Scene(), rm = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), new THREE.MeshBasicMaterial({ color: 0x9a8468, side: THREE.BackSide })); es.add(rm); [[0, 1.45, 0, 2, .05, 2, 0xffffff, 6], [2.95, 0, 0, .05, 2, 3, 0xfff0d8, 5], [-2.95, .3, 1, .05, .6, 2, 0xffd9a0, 3]].forEach(([x, y, z, w, h, d, c, k]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); es.add(m); });
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .04).texture; scene.environmentIntensity = .42; pm.dispose();
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+    const sun = scene.getObjectByName("sun"); if (sun) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; Object.assign(sun.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 1, far: 30 }); }
+    scene.traverse((o) => { if (o.userData.cast && o.userData.floor) casters.push(o); });
+  }
+  let castKey = ""; const castFor = (k) => { if (!opts.rich || k === castKey) return; castKey = k; casters.forEach((o) => { o.castShadow = k === "all" || o.userData.floor === k; }); renderer.shadowMap.needsUpdate = true; };
   let yaw = 0, pitch = 0, fov = 72, tw = null;
   const walk = opts.walk || null;                                                          // mode jalan: joystick + denah mini + tombol tangga (meniru video referensi)
   let curRoom = rooms[0], curFloor = 1, walkOn = false; const mv = { x: 0, y: 0 }, keys = new Set();
@@ -285,6 +307,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     if (!mk) return; const first = !mk.on; mk.on = true; mk.mode = mode || (first ? "utuh" : mk.mode); tw = null; walkOn = false; keys.clear(); scene.background = mkBg;
     if (first) { mk.lift = 0; mk.top = 30; mk.low = -.3; mk.elGoal = .5; el.classList.add("hv-maket"); mk.zoom = 1; mk.spin = true; scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") o.visible = true; }); }
     if (mode) { mk.elGoal = mk.mode === "utuh" ? .5 : .95; if (first) mk.el = .5; }
+    castFor(mk.mode === "bawah" ? 1 : 2);
     ui.modes.style.display = ""; [...ui.modes.children].forEach((b) => b.classList.toggle("is-on", b.dataset.m === mk.mode)); syncUi(); if (first && onRoom) onRoom({ key: "maket", floor: 1, photos: [] });
   }
   function stepMaket(dt) {
@@ -309,7 +332,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     const r = rooms.find((q) => q.key === key) || rooms[0]; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
-    moved = false; curRoom = r; curFloor = r.floor || 1; walkOn = !!walk && r.walk !== false; if (walk) syncUi();
+    castFor(r.floor || 1); moved = false; curRoom = r; curFloor = r.floor || 1; walkOn = !!walk && r.walk !== false; if (walk) syncUi();
     if (onRoom) onRoom(r);
   }
   let drag = null;
@@ -328,13 +351,14 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   // ---------- mode jalan ----------
-  const ray = new THREE.Raycaster(); let solids = null;
+  const ray = new THREE.Raycaster();
   const collect = () => { solids = []; scene.traverse((o) => { if (o.isMesh && o.name !== "ceil" && o.name !== "ceil2" && o.position.x < 100) solids.push(o); }); };
   // Halangan dicek hanya ke ARAH gerak, jadi titik awal yang mepet perabot tidak pernah membuat pengunjung terjebak.
   const R = 0.22, vo = new THREE.Vector3(), vd = new THREE.Vector3();
   const inBox = (b, x, z) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3];
   const can = (x, z, dx, dz) => { if (!solids) collect(); const f = walk.floors[curFloor], nx = x + dx, nz = z + dz;
     if ((nx < f.x[0] && dx < 0) || (nx > f.x[1] && dx > 0) || (nz < f.z[0] && dz < 0) || (nz > f.z[1] && dz > 0)) return false;
+    if ((f.holes || []).some((b) => inBox(b, nx, nz) && !inBox(b, x, z))) return false;                 // jangan melayang di atas lubang tangga
     if ((f.pass || []).some((b) => inBox(b, x, z) && inBox(b, nx, nz))) return true;
     const l = Math.hypot(dx, dz); if (!l) return true; vd.set(dx / l, 0, dz / l); ray.far = l + R;
     for (const y of [f.eye - .75, f.eye - 1.2]) for (const o of [0, -.13, .13]) { ray.set(vo.set(x + vd.z * o, y, z - vd.x * o), vd); if (ray.intersectObjects(solids, false).length) return false; }
