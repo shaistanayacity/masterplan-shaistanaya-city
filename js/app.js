@@ -238,7 +238,7 @@
       let curKey = "maket";
       const markBar = () => { const open = sheet.classList.contains("is-open"); pick.classList.toggle("is-on", open); bMaket.classList.toggle("is-on", !open && curKey === "maket"); bMasuk.classList.toggle("is-on", !open && curKey !== "maket"); };
       const bMaket = barBtn("Lihat maket", "maket", () => viewer.goTo("maket"));
-      const bMasuk = barBtn("Masuk ke rumah", "masuk", () => viewer.goTo(walkable[0].key));
+      const bMasuk = barBtn(cfg.enterLabel || "Masuk ke rumah", "masuk", () => viewer.goTo(walkable[0].key));
       const pick = barBtn("Daftar ruang", "daftar", () => { sheet.classList.toggle("is-open"); markBar(); });
       const sheet = document.createElement("div"); sheet.className = "hv-sheet"; hvBody.appendChild(sheet);
       const walkable = m.ROOMS.filter((r) => r.walk !== false);
