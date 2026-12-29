@@ -366,7 +366,7 @@
     const L = svgEl("g", { class: "mp-lahan" }), poly = (p) => L.appendChild(svgEl("polygon", { points: p.map(([x, y]) => (x * KV).toFixed(2) + "," + (y * KV).toFixed(2)).join(" ") }));
     (window.MASTERPLAN_LAHAN || []).forEach((b) => {
       const cells = b.poly || (b.v ? b.y.slice(1).map((y, i) => [[b.x[0], b.y[i]], [b.x[1], b.y[i]], [b.x[1], y], [b.x[0], y]]) : b.x.slice(1).map((x, i) => [[b.x[i], b.y[0]], [x, b.y[0]], [x, b.y[1]], [b.x[i], b.y[1]]]));
-      cells.forEach((p, i) => { poly(p); const cx = p.reduce((a, q) => a + q[0], 0) / 4 * KV, cy = p.reduce((a, q) => a + q[1], 0) / 4 * KV; txt(L, "mp-lahan__no", cx, cy, b.no[i], 15); });
+      cells.forEach((p, i) => { poly(p); const cx = p.reduce((a, q) => a + q[0], 0) / 4 * KV, cy = p.reduce((a, q) => a + q[1], 0) / 4 * KV; txt(L, "mp-lahan__no", cx, cy, b.no[i], 21); });
     });
     overlay.appendChild(L);
   }
@@ -396,8 +396,8 @@
   /** Nama blok, lebar jalan, dan nama fasilitas di atas peta (posisi mengikuti masterplan cetak). */
   function renderNama() {
     const L = svgEl("g", { class: "mp-nama" }), K = (v) => v * KV;
-    txt(L, "mp-jalan mp-jalan--raya", K(640), K(408), "JL. RAYA SIDODADI", 34, -7.07);
-    [...(window.MASTERPLAN_ROW || []).map((q) => [...q.label, q.m, q.rot || 0]), [616, 935, "9", 0], [616, 1082, "8,5", 0], [619, 1215, "8,5", 0], [619, 1361, "9", 0], [616, 1523, "9", 0], [620, 1793, "8,5", 0], [620, 1927, "8,5", 0], [742, 1657, "9", -90], [742, 1791, "9", -90], [732, 700, "9", -90], [737, 1010, "9", -90], [496, 700, "8", -90], [498, 1012, "8", -90], [503, 1288, "8", -90], [511, 1857, "8", -90], [675, 627, "6,75", 0], [776, 586, "8", -7]].forEach(([x, y, m, r]) => txt(L, "mp-jalan", K(x), K(y), "ROW " + m, 15, r));
+    txt(L, "mp-jalan mp-jalan--raya", K(640), K(408), "JL. RAYA SIDODADI", 32, -7.07);
+    [...(window.MASTERPLAN_ROW || []).map((q) => [...q.label, q.m, q.rot || 0]), [616, 935, "9", 0], [616, 1082, "8,5", 0], [619, 1215, "8,5", 0], [619, 1361, "9", 0], [616, 1523, "9", 0], [620, 1793, "8,5", 0], [620, 1927, "8,5", 0], [742, 1657, "9", -90], [742, 1791, "9", -90], [732, 700, "9", -90], [737, 1010, "9", -90], [496, 700, "8", -90], [498, 1012, "8", -90], [503, 1288, "8", -90], [511, 1857, "8", -90], [675, 627, "6,75", 0], [776, 586, "8", -7]].forEach(([x, y, m, r]) => txt(L, "mp-jalan", K(x), K(y), "ROW " + m, 17, r));
     const pil = (x, y, t, off) => chip(L, "mp-blok" + (off ? " mp-blok--off" : ""), K(x), K(y), 12 + t.length * 13, 26, t, 19), off = ["E2", "E5", "E6", "E9", "E10", "E11"], done = new Set(), bawah = { B1: 1, B2: 1, F1: 1 };
     data.blocks.forEach((b) => { if (/^A-/.test(b.id) || b.id === "E3" || b.id === "E1" || done.has(b.id)) return; const q = { l: b.box.left * 14.14, t: b.box.top * 20, w: b.box.width * 14.14, h: b.box.height * 20 }; done.add(b.id); if (b.orientation === "col") pil(q.l + q.w / 2, bawah[b.id] ? q.t + q.h + 9 : q.t - 9, b.id); else pil(q.l + q.w + 15, q.t + q.h / 2, b.id); });
     pil(650, 597, "E3"); pil(780, 751, "E1"); pil(660, 462, "RUKO A"); (window.MASTERPLAN_LAHAN || []).forEach((b) => { if (!off.includes(b.id)) return; b.id === "E11" ? pil(724, 1107, b.id, 1) : b.v ? pil((b.x[0] + b.x[1]) / 2, b.y[0] - 9, b.id, 1) : pil(b.x[b.x.length - 1] + 16, (b.y[0] + b.y[1]) / 2, b.id, 1); });
@@ -415,7 +415,10 @@
 
   // ---------- Pilihan warna peta ----------
   const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");
-  function setWarna(m) { overlay.dataset.w = m; zoomTarget.dataset.w = m; legendPanel.dataset.w = m; const src = m === "cetak" ? "assets/masterplan.jpg" : "assets/masterplan-3d.webp"; if (mpImg.getAttribute("src") !== src) mpImg.src = src; modeEl.querySelectorAll("button").forEach((b) => { b.classList.toggle("is-on", b.dataset.w === m); b.setAttribute("aria-pressed", b.dataset.w === m); }); }
+  // Dasar peta dua ukuran: ringan saat utuh, tajam (masterplan-3d-hd.webp) baru diunduh ketika diperbesar.
+  let hd = false, hdMinta = false; const gantiDasar = () => { const src = overlay.dataset.w === "cetak" ? "assets/masterplan.jpg" : hd ? "assets/masterplan-3d-hd.webp" : "assets/masterplan-3d.webp"; if (mpImg.getAttribute("src") !== src) mpImg.src = src; };
+  function mintaHd(skala) { if (hdMinta || skala * stageInner.clientWidth * Math.min(3, devicePixelRatio || 1) < 1900 || (navigator.connection && navigator.connection.saveData)) return; hdMinta = true; const q = new Image(); q.onload = () => { hd = true; gantiDasar(); }; q.onerror = () => { hdMinta = false; }; q.src = "assets/masterplan-3d-hd.webp"; }
+  function setWarna(m) { overlay.dataset.w = m; zoomTarget.dataset.w = m; legendPanel.dataset.w = m; gantiDasar(); modeEl.querySelectorAll("button").forEach((b) => { b.classList.toggle("is-on", b.dataset.w === m); b.setAttribute("aria-pressed", b.dataset.w === m); }); }
   modeEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setWarna(b.dataset.w); });
 
   // ---------- Facility markers (mosque, etc.) ----------
@@ -461,7 +464,7 @@
 
     function applyTransform() {
       const baseW = stageInner.clientWidth, baseH = stageInner.clientHeight;
-      zoomTarget.style.width = (baseW * scale) + "px";
+      mintaHd(scale); zoomTarget.style.width = (baseW * scale) + "px";
       zoomTarget.style.height = (baseH * scale) + "px";
       zoomTarget.style.transform = `translate(${tx}px, ${ty}px)`;
       // At rest (1x) a one-finger drag should scroll the page like normal, since

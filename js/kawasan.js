@@ -172,5 +172,5 @@ export async function buildKawasan(data, step) {
   // ---- sasaran ketuk: unit dan fasum ----
   units.forEach((u) => { const hz = -u.zE / 2, [x, z] = loc(u, 0, -hz); pick.push({ x, z, hw: u.W * u.s / 2, hd: hz, r: u.rot, h: u.kind === "ruko" ? 9 : 7.5, u }); }); (data.facilities || []).forEach((f) => { const b = f.box, [x0, z0] = P(b.left * 14.14, b.top * 20), [x1, z1] = P((b.left + b.width) * 14.14, (b.top + b.height) * 20), main = /Utama/.test(f.name), [mx, mz] = P(890, 431); pick.push({ x: main ? mx : (x0 + x1) / 2, z: main ? mz : (z0 + z1) / 2, hw: main ? 10 : (x1 - x0) / 2, hd: main ? 4 : (z1 - z0) / 2, r: 0, h: /Masjid/.test(f.name) ? 9 : 5, f }); });
   const limit = [[482, 396], [968, 336], [968, 1938], [502, 1938], [484, 640]].map(([a, b]) => P(a, b));
-  return { world, units, solids, pick, limit, gate, fx, night, spots, lod, carM };
+  return { world, units, solids, pick, limit, gate, fx, night, spots, lod, carM, pohon: { trees, palms, lamps } };
 }

@@ -1,0 +1,6 @@
+// node scripts/peta-render.js <folder keluaran> [piksel per meter=8] [lintasan=40]
+// Butuh playwright + server statis di akar repo (python3 -m http.server 8765). Menulis petak PNG + petak.json; gabungkan dengan ffmpeg.
+const { chromium } = require("playwright"), fs = require("fs");
+(async () => { const [out, ppm = 8, n = 40] = process.argv.slice(2), b = await chromium.launch(), pg = await b.newPage(); pg.on("pageerror", (e) => console.log("ERR", e.message)); pg.on("console", (m) => { if (m.type() === "error") console.log("CE", m.text().slice(0, 400)); }); pg.setDefaultTimeout(0);
+  await pg.goto("http://localhost:8765/scripts/peta-render.html"); await pg.waitForFunction(() => window.OK); const info = await pg.evaluate((p) => siapkan(p), +ppm); console.log(JSON.stringify(info)); const t0 = Date.now(); for (let i = 0; i < +n; i++) { await pg.evaluate(() => lintas()); if (i < 3 || i % 10 === 9) console.log("lintasan", i + 1, ((Date.now() - t0) / 1000).toFixed(0) + " dtk"); }
+  fs.mkdirSync(out, { recursive: true }); const L = []; for (let i = 0; i < info.petak; i++) { const t = await pg.evaluate((k) => hasil(k), i); fs.writeFileSync(`${out}/p${i}.png`, Buffer.from(t.png, "base64")); L.push(t.x + "_" + t.y); } fs.writeFileSync(out + "/petak.json", JSON.stringify({ ...info, layout: L.join("|") })); await b.close(); })();
