@@ -46,7 +46,7 @@ function living(g) {
   K.litShelf(g, X - .15, 0, z1 + .36, -Math.PI / 2, .62, 2.42, .3, [.12, .52, 1.12, 1.27, 1.68, 2.1]);
   // ---- sofa abu, karpet, meja bundar ----
   K.rug(g, 4.35, 0, zc, 2.0, 2.7); K.sofa(g, 3.86, 0, zc + .08, Math.PI / 2, 1.5); K.coffee(g, 4.72, .012, zc + .3);
-  K.rings(g, 3.9, 2.42, -7.2); const pl = new THREE.PointLight(0xffe2b8, 5, 7, 2); pl.position.set(3.9, 2.2, -7.2); g.add(pl);
+  K.rings(g, 3.9, 2.42, -7.2); const pl = new THREE.PointLight(0xfff0dc, 4, 7, 2); pl.position.set(3.9, 2.2, -7.2); g.add(pl);
   // ---- meja makan bundar oak + kursi kulit ----
   const dx = 2.3, dz = -6.35; K.dinTable(g, dx, 0, dz); [.7, 2.35, 3.9, 5.5].forEach((a) => K.dinChair(g, dx + Math.sin(a) * .74, 0, dz + Math.cos(a) * .74, a + Math.PI));
   // ---- tangga teraso + stringer putih + pagar besi ----
@@ -84,7 +84,7 @@ function bedroom(g) {                                                           
   const sh = K.grp(g, .42, 0, zS - .17); K.bx(sh, .06, 2.35, .3, dk, .24, 1.175, 0); K.bx(sh, .3, 2.1, .02, wal, .06, 1.05, .14); [.75, 1.1, 1.45, 1.8].forEach((y) => { K.bx(sh, .34, .025, .26, wal, .05, y, 0, { h: true }); }); K.books(sh, -.06, 1.115, 0, 5, 0, true); K.vase(sh, .02, 1.465, 0, .18, 0x2a2220);
   K.armChair(g, 1.3, 0, zS - .85, .5);
   K.glassWin(g, 2.47, 0, ZB, .74, 2.32, 0, 1); K.sheer(g, 2.3, .02, ZB + .16, 1.1, H - .06); K.sheer(g, 1.74, .02, ZB + .14, .2, H - .06, 0, { solid: 0xcdbb9f }); K.spot(g, 1.1, H, -10.3); K.spot(g, 2.2, H, -9.9);
-  const l = new THREE.PointLight(0xffe0b4, 3, 5, 2); l.position.set(1.7, 2.5, -10.1); g.add(l);
+  const l = new THREE.PointLight(0xfff0dc, 2.4, 5, 2); l.position.set(1.7, 2.5, -10.1); g.add(l);
 }
 function wallTile(g, axis, fixed, a0, a1, y0, y1, face, rx = 2) {                  // lapisan bata putih satu sisi (menghadap ke dalam ruangan)
   const len = Math.abs(a1 - a0), h = y1 - y0; const t = brickTile(len / .5, h / .5);
@@ -122,7 +122,7 @@ function kitchen(g) {                                                           
   K.bx(w, L, .74, .36, wal, 0, 2.22, .18); for (let i = 0; i < 4; i++) { K.bx(w, L / 4 - .012, .73, .02, wal, -L / 2 + (i + .5) * L / 4, 2.22, .37); if (i) K.bx(w, .012, .74, .004, dk, -L / 2 + i * L / 4, 2.22, .363); }
   // teras kayu ke kolam
   const deck = K.oak(); for (let i = 0; i < 21; i++) K.bx(g, .124, .02, 1.25, deck, kx0 + .07 + i * .131, .012, -11.175, { cast: false });
-  K.vase(g, 5.5, 0, -11.15, .42, 0x3a3330); K.leaves(g, 5.5, .38, -11.15, 1.0, 0x3f5a34, 14); K.spot(g, 4.4, H, -9.8); K.spot(g, 4.4, H, -11.0); const l = new THREE.PointLight(0xffdcae, 3, 5, 2); l.position.set(4.2, 2.4, -9.9); g.add(l);
+  K.vase(g, 5.5, 0, -11.15, .42, 0x3a3330); K.leaves(g, 5.5, .38, -11.15, 1.0, 0x3f5a34, 14); K.spot(g, 4.4, H, -9.8); K.spot(g, 4.4, H, -11.0); const l = new THREE.PointLight(0xfff0dc, 2.4, 5, 2); l.position.set(4.2, 2.4, -9.9); g.add(l);
 }
 function carportGarden(g) {
   const cf = plane(4.3, -ZF, matTex(tileTex("#b9bbbe", "#a8aaad", "#8e9094", 5, 6), .8), .15 + 2.15, .01, ZF / 2); cf.rotation.x = -Math.PI / 2; g.add(cf);
@@ -156,7 +156,7 @@ const duvetGrey = () => canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#f5f4f
 const linenGrey = () => canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#a9aaa8"; c.fillRect(0, 0, w, h); for (let i = 0; i < 200; i++) { c.fillStyle = `rgba(${130 + rnd() * 50},${130 + rnd() * 50},${128 + rnd() * 50},.5)`; c.fillRect(rnd() * w, rnd() * h, 3, 1); } });
 const geoPillow = () => canvasTex(64, 64, (c, w, h) => { c.fillStyle = "#f2efe8"; c.fillRect(0, 0, w, h); const cols = ["#2f3440", "#9a9ea8", "#e0b88a", "#c9ccd2"]; for (let i = 0; i < 12; i++) { c.fillStyle = cols[i % 4]; c.beginPath(); const x = (i % 4) * 16, y = Math.floor(i / 4) * 21; c.moveTo(x, y); c.lineTo(x + 16, y); c.lineTo(x + 8, y + 21); c.closePath(); c.fill(); } });
 function floor2(up) {
-  const wall = K.mat(0xf3e9d8, .95), white = M(0xf4f4f2, .9), ftile = matTex(tileTex("#ecebe6", "#e2e1dc", "#c9c8c2", 14, 14), .22), gtile = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .4);
+  const wall = K.mat(0xfff8e8, .95), white = M(0xf4f4f2, .9), ftile = matTex(tileTex("#ecebe6", "#e2e1dc", "#c9c8c2", 14, 14), .22), gtile = matTex(tileTex("#8c8e92", "#7e8084", "#686a6e", 5, 3), .4);
   const slab = (x0, x1, z0, z1, mat = ftile) => { const w = x1 - x0, d = z1 - z0; up.add(box(w, .25, d, M(0xe8e8e4, .9), (x0 + x1) / 2, H + .125, (z0 + z1) / 2)); if (mat === ftile) K.floorPl(up, x0, x1, z0, z1, Y2 + .004, K.tile()); else { const t = plane(w, d, mat, (x0 + x1) / 2, Y2 + .006, (z0 + z1) / 2); t.rotation.x = -Math.PI / 2; up.add(t); } };
   slab(2.95, 5.9, -10.5, -4.3); slab(1.0, 2.95, -9.0, -4.3); slab(.15, 1.0, -8.95, STZ1);
   slab(1.0, 2.9, -5.8, -4.3, matTex(tileTex("#41444a", "#383b41", "#2c2e33", 6, 3), .35));                                  // lantai kamar mandi
@@ -202,7 +202,7 @@ function floor2(up) {
   up.add(plane(.28, 1.8, glowM(0xf4f9ff, 1.1), 2.52, Y2 + 1.35, -4.375, Math.PI));                                                                        // jendela tinggi buram
   roundMirror(up, 2.86, Y2 + 1.55, -5.1, -Math.PI / 2, .3); 
   ac(up, 3.13, YC - .3, -5.3, Math.PI / 2); [[4.4, -9.4], [5.2, -8.6], [4.0, -5.6], [5.2, -5.4], [1.9, -7.0], [1.9, -8.3], [2.0, -5.0]].forEach(([x, z]) => K.spot(up, x, YC, z));
-  [[4.0, -9.2], [4.2, -5.9], [1.9, -6.9]].forEach(([x, z]) => { const l = new THREE.PointLight(0xffe0b4, 4, 6, 2); l.position.set(x, YC - .45, z); up.add(l); });
+  [[4.0, -9.2], [4.2, -5.9], [1.9, -6.9]].forEach(([x, z]) => { const l = new THREE.PointLight(0xfff0dc, 3, 6, 2); l.position.set(x, YC - .45, z); up.add(l); });
   // plafon lantai 2 + atap pelana (disembunyikan pada tampak atas lantai 2)
   const c2 = plane(5.75, 6.2, M(0xf6f6f4, 1), 3.025, YC, -7.4); c2.rotation.x = Math.PI / 2; c2.name = "ceil2"; up.add(c2);
   // atap slate di atas kamar tidur lantai 1 (terlihat dari lantai 2)
@@ -212,7 +212,7 @@ function floor2(up) {
 // ---------- fasad depan + atap: geometri yang sama dengan Tampak Luar. Semua di atas plafon lantai 2 bernama "ceil2" supaya ikut terangkat bersama atap ----------
 const EAVE = 7.7, APEX = 10.3;
 function frontFacade(g) {
-  const zU = -4.22, zB = -10.57, wh = K.mat(0xdfe1e4, .85), tag = (m) => { m.name = "ceil2"; g.add(m); return m; };
+  const zU = -4.22, zB = -10.57, wh = K.mat(0xfff8e8, .85), tag = (m) => { m.name = "ceil2"; g.add(m); return m; };
   g.add(arnicaUnit({ W, gh: H, fl: Y2, lip: 0, gt: Y2 + 2.3, eave: EAVE, apex: APEX, zG: ZF + .085, zU, win: [1.6, 2.9], winY: [.3, 2.4], door: [4.74, 5.56], gl: 3.05, solo: true, clear: true, split: YC + .01 }));
   [.06, W - .06].forEach((x) => tag(box(.12, EAVE - YC, zU - zB, wh, x, (EAVE + YC) / 2, (zU + zB) / 2)));                     // dinding loteng
   g.add(box(.12, YC - H, zU + 9.07, wh, .06, (YC + H) / 2, (zU - 9.07) / 2)); g.add(box(.12, YC - H, zU - zB, wh, W - .06, (YC + H) / 2, (zU + zB) / 2));   // kulit luar lantai 2
@@ -223,7 +223,7 @@ function frontFacade(g) {
 
 export function build() {
   const g = new THREE.Group();
-  const wall = K.mat(0xf3e9d8, .95), side = M(0xd9d9d6, .95);
+  const wall = K.mat(0xfff8e8, .95), side = M(0xd9d9d6, .95);
   // tanah
   const gm = matTex(grassTex(16, 16), 1), gy = -.002;                                    // tanah berlubang di area kolam
   const gpiece = (w, d, x, z) => { const m = plane(w, d, gm, x, gy, z); m.rotation.x = -Math.PI / 2; g.add(m); };
@@ -236,7 +236,7 @@ export function build() {
   const cl = (w, d, x, z, y) => { const c = plane(w, d, M(0xf6f6f4, 1), x, y, z); c.rotation.x = Math.PI / 2; c.name = "ceil"; g.add(c); };
   cl(WX - 1.0, ZF - ZB, (WX + 1.0) / 2, (ZF + ZB) / 2, H); cl(.9, STZ1 - ZB, .55, (STZ1 + ZB) / 2, H);                       // lubang tangga dibiarkan terbuka
   // dinding kiri/kanan kavling, belakang rumah, depan rumah, partisi
-  const lw = M(0xf6f6f8, .95); g.add(box(.12, 3.0, 10.1, lw, -.0, 1.5, -9.95)); g.add(box(.16, 3.0, 10.1, lw, W, 1.5, -9.95)); [0, W].forEach((x) => g.add(box(.14, .28, 4.9, lw, x, .14, -2.45)));   // depan: bibir beton rendah seperti foto
+  const lw = M(0xfff8e8, .95); g.add(box(.12, 3.0, 10.1, lw, -.0, 1.5, -9.95)); g.add(box(.16, 3.0, 10.1, lw, W, 1.5, -9.95)); [0, W].forEach((x) => g.add(box(.14, .28, 4.9, lw, x, .14, -2.45)));   // depan: bibir beton rendah seperti foto
   g.add(box(W + .16, 3.0, .16, lw, W / 2, 1.5, -15.0));
   g.add(box(.16, H, ZF - ZB, wall, .0, H / 2, (ZF + ZB) / 2)); g.add(box(.16, H, ZF - ZB, wall, WX, H / 2, (ZF + ZB) / 2));
   wallWithOpenings(g, wall, "x", ZB, 0, WX, H, [[2.1, 2.84, 2.32, 0], [3.1, 5.8, H, 0]], 0, .16);                       // dinding belakang: jendela kamar; teras dapur terbuka ke kolam
@@ -256,8 +256,8 @@ export function build() {
   const up = new THREE.Group(); up.name = "upper"; g.add(up); floor2(up); const fx = new THREE.Group(); fx.name = "upper"; g.add(fx); frontFacade(fx);
   g.add(box(.23, .27, 3.0, wall, .1, H + .125, -6.35)); g.add(box(1.0, .27, .14, wall, .58, H + .125, -5.0));             // sambungan dinding ruang tangga antar lantai
   const fk = K.mat(0x17161a, .45); [[2.12, 2.12], [2.88, 2.12]].forEach(([x]) => g.add(box(.05, 2.12, .17, fk, x, 1.06, ZM))); g.add(box(.81, .05, .17, fk, 2.5, 2.1, ZM));   // kusen kamar lt.1
-  g.add(new THREE.HemisphereLight(0xffecd2, 0xa88a64, .95));
-  const sun = new THREE.DirectionalLight(0xffdca6, .6); sun.position.set(-3, 16, -1); sun.target.position.set(3, 0, -7.5); sun.name = "sun"; g.add(sun, sun.target);
+  g.add(new THREE.HemisphereLight(0xfffaf2, 0xd9cfc0, 1.12));
+  const sun = new THREE.DirectionalLight(0xfff0d8, .6); sun.position.set(-3, 16, -1); sun.target.position.set(3, 0, -7.5); sun.name = "sun"; g.add(sun, sun.target);
   return g;
 }
 
