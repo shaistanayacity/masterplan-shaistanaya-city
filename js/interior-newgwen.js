@@ -327,9 +327,9 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const orient = (look, pos) => { const d = new THREE.Vector3(...look).sub(new THREE.Vector3(...pos)); return [Math.atan2(d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-  function goTo(key, instant) {
+  function goTo(key, instant, view) {                                                      // view = sudut pandang khusus (mis. saat baru naik tangga)
     if (key === "maket") return maket(); leaveMaket();
-    const r = rooms.find((q) => q.key === key) || rooms[0]; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
+    const r0 = rooms.find((q) => q.key === key) || rooms[0], r = view ? { ...r0, ...view } : r0; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
     castFor(r.floor || 1); moved = false; curRoom = r; curFloor = r.floor || 1; walkOn = !!walk && r.walk !== false; if (walk) syncUi();
@@ -380,7 +380,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.label = mk$("hv-roomlabel"); ui.mini = mk$("hv-mini"); ui.dot = mk$("hv-mini__dot", ui.mini); ui.dir = mk$("hv-mini__dir", ui.dot); ui.cap = mk$("hv-mini__cap", ui.mini);
     ui.joy = mk$("hv-joy"); ui.knob = mk$("hv-joy__knob", ui.joy); ui.joy.insertAdjacentHTML("afterbegin", '<span class="hv-joy__cap">Jalan</span>');
     ui.stairs = document.createElement("button"); ui.stairs.type = "button"; ui.stairs.className = "hv-stairs"; el.appendChild(ui.stairs);
-    ui.stairs.addEventListener("click", () => goTo(curFloor === 1 ? walk.stairs.up : walk.stairs.down));
+    ui.stairs.addEventListener("click", () => curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down));
     ui.modes = mk$("hv-modes"); ui.modes.style.display = "none";
     [["utuh", "Utuh"], ["tanpa", "Tanpa atap"], ["atas", "Lantai atas"], ["bawah", "Lantai bawah"]].forEach(([m, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.textContent = t; b.addEventListener("click", () => maket(m)); ui.modes.appendChild(b); });
     if (mk) rooms.filter((q) => q.walk !== false).forEach((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-badge"; b.textContent = i + 1; b.title = q.label; b.setAttribute("aria-label", q.label); b.style.display = "none"; b.__r = q; b.addEventListener("click", () => goTo(q.key)); el.appendChild(b); mk.badges.push(b); });

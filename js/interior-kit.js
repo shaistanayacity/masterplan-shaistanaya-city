@@ -68,6 +68,7 @@ export function glassWin(g, x, y0, z, w, h, ry, panes = 2, view = true) {       
   bx(q, w, .06, .1, k, 0, h - .03, 0); bx(q, w, .05, .1, k, 0, .025, 0); for (let i = 0; i <= panes; i++) bx(q, .055, h, .09, k, -w / 2 + w * i / panes, h / 2, 0);
   if (!view) pl(q, w, h, once("glass", () => new THREE.MeshStandardMaterial({ color: 0xcfd8d8, roughness: .05, metalness: .2, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })), 0, h / 2, 0); return q;
 }
+export const clearGlass = (g, x, y, z, w, h) => pl(g, w, h, once("clr", () => new THREE.MeshStandardMaterial({ color: 0xe6f0f2, roughness: .04, metalness: .1, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })), x, y, z);
 export function doorLeaf(g, x, y, z, w, h, ry) { const q = grp(g, x, y, z, ry); bx(q, w, h, .045, oak(), 0, h / 2, 0); const k = mat(0x17161a, .45); bx(q, .06, h + .06, .15, k, -w / 2 - .03, h / 2 + .03, 0); bx(q, .06, h + .06, .15, k, w / 2 + .03, h / 2 + .03, 0); bx(q, w + .12, .06, .15, k, 0, h + .03, 0); [1, -1].forEach((s) => { cy(q, .022, .022, .03, k, -w / 2 + .08, 1.0, s * .035, 12, { rx: Math.PI / 2 }); bx(q, .13, .018, .018, k, -w / 2 + .13, 1.0, s * .055); }); return q; }
 
 // ---------- lukisan ----------
@@ -90,7 +91,7 @@ export function floorLamp(g, x, y, z, ry) { const q = grp(g, x, y, z, ry), k = m
 // ---------- perabot ----------
 const legs = (q, pts, h, r, m, splay = .03) => pts.forEach(([a, b]) => rod(q, [a + Math.sign(a) * splay, 0, b + Math.sign(b) * splay], [a, h, b], r, m));
 export function sofa(g, x, y, z, ry, w = 1.7) {                                                   // sofa ramping 2 dudukan seperti foto unit contoh; +z lokal = arah duduk
-  const D = .76, q = grp(g, x, y, z, ry), f = fabric(0x6f7473, 0x23282a, .38), k = mat(0x141314, .4, { metalness: .5 }); contact(q, 0, 0, 0, w, D);
+  const D = .7, q = grp(g, x, y, z, ry), f = fabric(0x6f7473, 0x23282a, .38), k = mat(0x141314, .4, { metalness: .5 }); contact(q, 0, 0, 0, w, D);
   rb(q, w - .1, .13, D - .06, .03, f, 0, .285, .01);                                                  // rangka dudukan tipis
   rb(q, w, .46, .085, .035, f, 0, .45, -D / 2 + .043, { rx: -.05 }); [-1, 1].forEach((s) => rb(q, .075, .38, D, .032, f, s * (w / 2 - .038), .41, 0));      // sandaran & lengan tipis
   const cw = (w - .17) / 2; [-1, 1].forEach((s) => { rb(q, cw - .006, .11, D - .14, .045, f, s * cw / 2, .4, .05); rb(q, cw - .014, .3, .12, .055, f, s * cw / 2, .59, -.22, { rx: -.24 }); });
