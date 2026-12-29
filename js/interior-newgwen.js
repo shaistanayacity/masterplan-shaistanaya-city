@@ -48,7 +48,7 @@ export function doorFrame(g, x, z, axis, w = .9, h = 2.1, leafAngle = 0, leaf = 
 export function wallWithOpenings(g, mat, axis, fixed, from, to, h, openings, y0 = 0, thick = .12) {  // dinding dengan bukaan [[a,b,tinggiAtas,tinggiBawah]]
   const lo = Math.min(from, to), hi = Math.max(from, to);
   const ops = openings.map(([a, b, top, bot = 0]) => [Math.min(a, b), Math.max(a, b), top, bot]).sort((p, q) => p[0] - q[0]); let cur = lo;
-  const put = (a, b, y1, y2) => { const len = b - a, c = (a + b) / 2, hh = y2 - y1; if (len < .01 || hh < .01) return; g.add(axis === "x" ? box(len, hh, thick, mat, c, y1 + hh / 2, fixed) : box(thick, hh, len, mat, fixed, y1 + hh / 2, c)); };
+  const put = (a, b, y1, y2) => { const len = b - a, c = (a + b) / 2, hh = y2 - y1; if (len < .01 || hh < .01) return; g.add(axis === "x" ? box(len + .004, hh + .004, thick, mat, c, y1 + hh / 2, fixed) : box(thick, hh + .004, len + .004, mat, fixed, y1 + hh / 2, c)); };
   ops.forEach(([a, b, top, bot]) => { put(cur, a, y0, h); if (top < h) put(a, b, top, h); if (bot > y0) put(a, b, y0, bot); cur = b; });
   put(cur, hi, y0, h);
 }

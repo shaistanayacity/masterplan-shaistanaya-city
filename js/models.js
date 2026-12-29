@@ -49,6 +49,12 @@ window.HOUSE_INTERIORS = {
   // NEW GWEN (42/72, 1 lantai): denah pemilik data; gaya ruang mengikuti dokumen desain Studio LBA. Hook = jendela & taman samping, dapur di dalam.
   // RUKO (5 x 12 m, 2 lantai): denah pemilik data; isi toko & kantor hanya contoh penataan.
   "RUKO": { module: "ruko", enterLabel: "Masuk ke ruko", plans: { 1: "assets/interior/ruko/denah.jpg", 2: "assets/interior/ruko/denah-lt2.jpg" } },
+  // GWEN (38/72), ANGELINE (45/90 + mezzanine), DARLENE (45/91 + mezzanine): denah pemilik data, gaya ruang dari foto unit contoh Gwen (js/interior-montana.js).
+  "GWEN": { module: "mt-gwen", plans: { 1: "assets/interior/gwen/denah.jpg" } },
+  "GWEN (HOOK)": { module: "mt-gwen-hook", plans: { 1: "assets/interior/gwen/denah-hook.jpg" } },
+  "ANGELINE": { module: "mt-angeline", plans: { 1: "assets/interior/angeline/denah.jpg", 2: "assets/interior/angeline/denah-lt2.jpg" } },
+  "ANGELINE (HOOK)": { module: "mt-angeline-hook", plans: { 1: "assets/interior/angeline/denah.jpg", 2: "assets/interior/angeline/denah-lt2.jpg" } },
+  "DARLENE": { module: "mt-darlene", plans: { 1: "assets/interior/darlene/denah.jpg", 2: "assets/interior/darlene/denah-lt2.jpg" } },
   "NEW GWEN": { module: "gwen", plans: { 1: "assets/interior/new-gwen/denah.jpg" } },
   "NEW GWEN (HOOK)": { module: "gwen-hook", plans: { 1: "assets/interior/new-gwen/denah-hook.jpg" } },
   "BIANCA DELUXE": { module: "bianca-deluxe" },
