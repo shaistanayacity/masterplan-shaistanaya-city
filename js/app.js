@@ -425,6 +425,7 @@
   function renderFacilities() {
     (data.facilities || []).forEach((fac) => {
       const box = pxBox(fac.box);
+      if (/Gerbang Utama/.test(fac.name)) box.height = 484 * KV - box.top;               // dari tulisan nama sampai gerbang
       let el;
       if (fac.clipPath) {
         el = svgEl("polygon", { class: "mp-facility", points: clipPathToPoints(fac.clipPath, box) });
