@@ -8,14 +8,15 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
 <link rel="preload" as="image" href="assets/masterplan-3d.webp" type="image/webp" />
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/hanken-grotesk.woff2" crossorigin />
 <link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/gaya.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar__brand">
       <img class="topbar__logo" src="assets/logo-icon.png" alt="" width="28" height="44" />
       <div class="topbar__title">
-        <span class="topbar__eyebrow">Master Plan Interaktif</span>
         <h1>Shaistanaya City</h1>
       </div>
     </div>
@@ -29,8 +30,14 @@
 
   <main class="stage" id="stage">
     <section class="tipe" id="tipe" aria-label="Keterangan warna dan status">
-      <div class="tipe__warna"></div>
-      <div class="tipe__status" id="tipe-status"></div>
+      <h2>Tipe rumah</h2>
+      <div class="tipe__warna" id="tipe-warna"></div>
+      <p class="tipe__info" id="tipe-info" role="status"></p>
+      <dl class="tipe__status" id="tipe-status"></dl>
+      <div class="mp-aksi">
+        <button id="cari-buka" type="button">Cari kavling</button>
+        <button id="kw-open" type="button">Mulai tur 3D</button>
+      </div>
     </section>
     <div class="stage__scroll">
       <div class="stage__inner" id="stage-inner">
@@ -47,10 +54,6 @@
     </div>
   </main>
 
-  <div class="mp-aksi">
-    <button id="cari-buka" type="button">Cari kavling</button>
-    <button id="kw-open" type="button">Mulai tur 3D</button>
-  </div>
   <div class="cari" id="cari" hidden role="dialog" aria-modal="true" aria-labelledby="cari-judul">
     <div class="cari__in">
       <div class="cari__head"><h2 id="cari-judul">Cari kavling</h2><button id="cari-tutup" type="button" aria-label="Tutup">&times;</button></div>
@@ -62,12 +65,13 @@
   <!-- Halaman pilihan saat pertama dibuka -->
   <div class="gerbang" id="pilihan" role="dialog" aria-modal="true" aria-labelledby="pilihan-judul">
     <div class="gerbang__in">
-      <img class="gerbang__logo" src="assets/logo-icon.png" alt="" width="34" height="54" />
-      <h2 id="pilihan-judul">Selamat datang di Shaistanaya City</h2>
-      <p>Mau melihat kawasan dengan cara apa?</p>
+      <div class="gerbang__kop">
+        <img class="gerbang__logo" src="assets/logo-icon.png" alt="" width="39" height="62" />
+        <div><h2 id="pilihan-judul">Shaistanaya City</h2><p>Lihat kawasannya dari dekat, atau cari kavling di masterplan.</p></div>
+      </div>
       <div class="gerbang__pilih">
-        <button type="button" class="pil pil--tur" id="pilih-tur"><img src="assets/pilih-tur.webp" alt="" /><span><b>Mulai tur 3D</b><small>Naik motor dari depan gerbang, tap kartu, lalu bebas keliling kawasan.</small></span></button>
-        <button type="button" class="pil" id="pilih-peta"><img src="assets/pilih-peta.webp" alt="" /><span><b>Jelajahi masterplan</b><small>Lihat seluruh kavling, tipe rumah, dan status penjualannya.</small></span></button>
+        <button type="button" class="pil pil--tur" id="pilih-tur"><img src="assets/pilih-tur.webp" alt="" /><span><b>Mulai tur 3D</b><small>Naik motor dari gerbang, lalu keliling kawasan dan masuk ke rumahnya.</small></span></button>
+        <button type="button" class="pil" id="pilih-peta"><img src="assets/pilih-peta.webp" alt="" /><span><b>Buka masterplan</b><small>Semua kavling dengan tipe rumah dan status penjualannya.</small></span></button>
       </div>
     </div>
   </div>

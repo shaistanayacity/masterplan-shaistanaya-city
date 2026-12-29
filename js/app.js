@@ -353,9 +353,9 @@
   // ---------- Kavling ----------
   // Tampilan: "status" (warna = tipe rumah, label = status) atau "asli" (rumahnya saja; kavling tetap bisa diketuk). Lihat setWarna().
   const STATUS = { tersedia: ["Tersedia"], sold: ["Terjual (SOLD)"], show: ["Show unit"], belum: ["Belum dijual"] };
-  // Tipe rumah = warna kavling. Warna utama dari data.js; keempat tipe Tahap 1 (abu-abu semua di data) diberi warna sendiri supaya bisa dibedakan.
-  const WARNA_T1 = { TANAKA: "#d9b98c", NAYAKA: "#a9c7a0", KANAYA: "#9cc3dc", JENAYA: "#d3a9c0" };
-  const tipeOf = (u) => u.type.toUpperCase().replace(/\s*\(.*\)/, "").split(" ").slice(0, /^NEW/i.test(u.type) ? 2 : 1).join(" "), warnaOf = (u) => WARNA_T1[tipeOf(u)] || u.color || "#c2beb8", namaTipe = (t) => t.toLowerCase().replace(/(^|\s)\w/g, (c) => c.toUpperCase());
+  // Tipe rumah = warna kavling. Nada kalem dalam rona yang sama dengan masterplan cetak (Bianca kuning, Darlene merah, Gwen merah muda, dan seterusnya).
+  const WARNA = { ARNICA: "#b8906f", BIANCA: "#dfc262", DARLENE: "#b4564c", ANGELINE: "#7ea277", GWEN: "#c98a9f", "NEW GWEN": "#d6884a", RUKO: "#7f86ad", TANAKA: "#cfc0a8", NAYAKA: "#8aa5a0", KANAYA: "#8babc4", JENAYA: "#a798b8" };
+  const tipeOf = (u) => u.type.toUpperCase().replace(/\s*\(.*\)/, "").split(" ").slice(0, /^NEW/i.test(u.type) ? 2 : 1).join(" "), warnaOf = (u) => WARNA[tipeOf(u)] || u.color || "#c2beb8", namaTipe = (t) => t.toLowerCase().replace(/(^|\s)\w/g, (c) => c.toUpperCase());
   const kavling = []; let peta = null;
   const statusOf = (u) => u.status === "SOLD" ? "sold" : u.status === "HOLD" ? (u.statusLabel === "BELUM DIJUAL" ? "belum" : "show") : "tersedia";
   const txt = (parent, cls, x, y, t, size, rot) => { const q = svgEl("text", { class: cls, x: x.toFixed(2), y: y.toFixed(2), "font-size": size.toFixed(2) }); if (rot) q.setAttribute("transform", `rotate(${rot.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`); q.textContent = t; parent.appendChild(q); return q; };
@@ -416,12 +416,12 @@
 
   // ---------- Pilihan warna peta ----------
   // Keterangan warna tipe di atas peta: ketuk satu tipe untuk menyorot kavlingnya saja
-  const tipeEl = document.getElementById("tipe"); let sorotTipe = "";
+  const tipeEl = document.getElementById("tipe"), tipeInfo = document.getElementById("tipe-info"); let sorotTipe = "";
   function renderTipe() {
-    const m = new Map(); kavling.forEach(({ block, unit, st }) => { const k = tipeOf(unit); if (!m.has(k)) m.set(k, { w: warnaOf(unit), n: 0, b: new Set() }); const q = m.get(k); if (st === "tersedia") q.n++; q.b.add(/^A-/.test(block.id) ? "A" : block.id); }); const urut = ["ARNICA", "BIANCA", "DARLENE", "ANGELINE", "GWEN", "NEW GWEN", "RUKO", "TANAKA", "NAYAKA", "KANAYA", "JENAYA"], wadah = tipeEl.firstElementChild; wadah.innerHTML = "";
-    [...m.keys()].sort((a, b) => urut.indexOf(a) - urut.indexOf(b)).forEach((k) => { const q = m.get(k), b = document.createElement("button"); b.type = "button"; b.innerHTML = "<i></i><span><b></b><small></small></span>"; b.firstChild.style.background = q.w; b.querySelector("b").textContent = namaTipe(k); b.querySelector("small").textContent = "Blok " + [...q.b].sort((x, y) => x.localeCompare(y, "id", { numeric: true })).join(", "); b.title = q.n ? q.n + " unit tersedia" : "Terjual habis"; b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", () => { sorotTipe = sorotTipe === k ? "" : k; [...wadah.children].forEach((c) => { const on = c === b && !!sorotTipe; c.classList.toggle("is-on", on); c.setAttribute("aria-pressed", on); }); overlay.querySelectorAll(".mp-unit").forEach((g) => g.classList.toggle("is-redup", !!sorotTipe && g.dataset.t !== sorotTipe)); }); wadah.appendChild(b); });
-    const c = {}; kavling.forEach((k) => { c[k.st] = (c[k.st] || 0) + 1; }); document.getElementById("tipe-status").innerHTML = `<span><em class="k-bebas">01</em> Tersedia <b>${c.tersedia || 0}</b></span><span><em class="k-sold">SOLD</em> Terjual <b>${c.sold || 0}</b></span><span><em class="k-show">SHOW</em> Unit contoh <b>${c.show || 0}</b></span><span><em class="k-belum">BELUM</em> Belum dijual <b>${c.belum || 0}</b></span>`;
+    const m = new Map(), c = { tersedia: 0, sold: 0, show: 0, belum: 0 }, wadah = document.getElementById("tipe-warna"); kavling.forEach(({ block, unit, st }) => { const k = tipeOf(unit); if (!m.has(k)) m.set(k, { n: 0, b: new Set() }); const q = m.get(k); c[st]++; if (st === "tersedia") q.n++; q.b.add(/^A-/.test(block.id) ? "A" : block.id); });
+    Object.keys(WARNA).filter((k) => m.has(k)).forEach((k) => { const q = m.get(k), blok = [...q.b].sort((x, y) => x.localeCompare(y, "id", { numeric: true })).join(", "), b = document.createElement("button"); b.type = "button"; b.innerHTML = "<i></i><span></span><small></small>"; b.children[0].style.background = WARNA[k]; b.children[1].textContent = namaTipe(k); b.children[2].textContent = blok; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => { sorotTipe = sorotTipe === k ? "" : k; wadah.classList.toggle("ada", !!sorotTipe); [...wadah.children].forEach((e) => { const on = e === b && !!sorotTipe; e.classList.toggle("is-on", on); e.setAttribute("aria-pressed", on); }); tipeInfo.textContent = sorotTipe ? `${namaTipe(k)} ada di blok ${blok}. ${q.n ? q.n + " unit masih tersedia." : "Semua unit yang dijual sudah terjual."}` : ""; overlay.querySelectorAll(".mp-unit").forEach((g) => g.classList.toggle("is-redup", !!sorotTipe && g.dataset.t !== sorotTipe)); }); wadah.appendChild(b); });
+    document.getElementById("tipe-status").innerHTML = [["01", "Tersedia", c.tersedia], ["SOLD", "Terjual", c.sold], ["SHOW", "Unit contoh", c.show], ["BELUM", "Belum dijual", c.belum]].map(([a, b, n]) => `<div><dt>${a}</dt><dd>${b}</dd><dd>${n}</dd></div>`).join("");
   }
   const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");
   // Dasar peta dua ukuran: ringan saat utuh, tajam (masterplan-3d-hd.webp) baru diunduh ketika diperbesar.
