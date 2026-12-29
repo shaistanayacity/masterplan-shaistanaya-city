@@ -392,12 +392,13 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.kd = (e) => { if (/^(KeyW|KeyA|KeyS|KeyD|ArrowUp|ArrowDown)$/.test(e.code)) { if (!walkOn || /INPUT|TEXTAREA/.test(e.target.tagName || "")) return; keys.add(e.code); tw = null; e.preventDefault(); } }; ui.ku = (e) => keys.delete(e.code);
     window.addEventListener("keydown", ui.kd); window.addEventListener("keyup", ui.ku);
   }
+  let lastRoom = "";
   function syncUi() {
     if (!ui.label) return; const on = walkOn; ["label", "mini", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return; if (walk.single) ui.stairs.style.display = "none";
     const f = walk.floors[curFloor], w = f.x[1] - f.x[0], h = f.z[1] - f.z[0], mw = Math.min(104, 168 * w / h), mh = mw * h / w;
     ui.mini.style.width = mw + "px"; ui.mini.style.height = mh + "px";
     ui.dot.style.left = ((cam.position.x - f.x[0]) / w * mw) + "px"; ui.dot.style.top = ((cam.position.z - f.z[0]) / h * mh) + "px"; ui.dir.style.transform = `rotate(${yaw}rad)`;
-    const nr = nearestRoom(); ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = walk.single ? "Denah" : "Lantai " + (curFloor === 1 ? "bawah" : "atas");
+    const nr = nearestRoom(); if (nr && nr.key !== lastRoom) { lastRoom = nr.key; window.dispatchEvent(new CustomEvent("sc:room", { detail: { label: nr.label } })); } ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = walk.single ? "Denah" : "Lantai " + (curFloor === 1 ? "bawah" : "atas");
     ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
   }
   function drawMini() {

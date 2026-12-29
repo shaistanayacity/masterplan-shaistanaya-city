@@ -781,6 +781,7 @@
       ? (typeName ? `${typeName} · ` : "") + `LT ${fmtLT(unit.lt)} m²`
       : typeName;
     upAddr.textContent = `${block.street || ("Blok " + block.id)} No. ${unit.no} — Shaistanaya City`;
+    if (!unit.title) window.dispatchEvent(new CustomEvent("sc:unit", { detail: { code, type: unit.type, cluster: upCluster.textContent } }));   // dicatat js/whatsapp.js
 
     popup.hidden = false;
     popupBackdrop.hidden = false;
