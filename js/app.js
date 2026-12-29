@@ -204,7 +204,9 @@
       const photos = document.createElement("div"); photos.className = "hv-photos";
       const hint = document.createElement("div"); hint.className = "hv-hint"; hint.textContent = "Geser untuk melihat sekeliling · scroll/cubit untuk zoom";
       let viewer = null;
+      let refreshSheet = null;
       const onRoom = (r) => {
+        if (refreshSheet) refreshSheet(r.key);
         rooms.querySelectorAll(".hv-room").forEach((b) => b.classList.toggle("is-on", b.dataset.key === r.key));
         photos.innerHTML = "";
         const addImg = (src, alt) => { const im = document.createElement("img"); im.src = src; im.alt = alt; im.loading = "lazy"; im.addEventListener("click", () => { document.getElementById("hv-lightbox-img").src = im.src; hvLightbox.hidden = false; }); photos.appendChild(im); };
@@ -215,6 +217,33 @@
       m.ROOMS.forEach((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-room"; b.dataset.key = r.key; b.textContent = r.label; b.addEventListener("click", () => viewer.goTo(r.key)); rooms.appendChild(b); });
       hvBody.appendChild(rooms); hvBody.appendChild(photos); hvBody.appendChild(hint);
       onRoom(m.ROOMS[0]); rooms.querySelector(".hv-room").classList.add("is-on");
+      disposeHouse = viewer.dispose;
+      if (!viewer.maket) return;
+      // Daftar ruang ala video referensi: tombol "Pilih ruang" membuka lembar daftar ruang bernomor (chip lama disembunyikan).
+      rooms.classList.add("hv-rooms--sheet"); hvBody.classList.add("hv-has-walk");
+      hint.textContent = "Geser untuk memutar · cubit/scroll untuk zoom";
+      const bar = document.createElement("div"); bar.className = "hv-bar"; hvBody.appendChild(bar);
+      const barBtn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.className = cls; b.addEventListener("click", fn); bar.appendChild(b); return b; };
+      const bMaket = barBtn("Lihat maket", "", () => viewer.goTo("maket"));
+      const bMasuk = barBtn("Masuk ke rumah", "", () => viewer.goTo(walkable[0].key));
+      const pick = barBtn("Daftar ruang", "hv-bar__pick", () => sheet.classList.toggle("is-open"));
+      const sheet = document.createElement("div"); sheet.className = "hv-sheet"; hvBody.appendChild(sheet);
+      const walkable = m.ROOMS.filter((r) => r.walk !== false);
+      const buildSheet = (activeKey) => {
+        bMaket.classList.toggle("is-on", activeKey === "maket"); bMasuk.classList.toggle("is-on", walkable.some((r) => r.key === activeKey));
+        sheet.innerHTML = '<div class="hv-sheet__head"><span>Pilih ruang untuk masuk</span><button type="button" data-x="1">Tutup</button></div>';
+        let n = 0;
+        [1, 2].forEach((fl) => {
+          const list = walkable.filter((r) => (r.floor || 1) === fl); if (!list.length) return;
+          const g = document.createElement("div"); g.className = "hv-sheet__grp"; g.textContent = fl === 1 ? "LANTAI BAWAH" : "LANTAI ATAS"; sheet.appendChild(g);
+          list.forEach((r) => { n += 1; const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>" + n + "</b><span></span>"; b.lastChild.textContent = r.label.replace(/\s*\(Lt\.\d\)/, ""); sheet.appendChild(b); });
+        });
+        const ex = document.createElement("div"); ex.className = "hv-sheet__grp"; ex.textContent = "TAMPILAN LAIN"; sheet.appendChild(ex);
+        m.ROOMS.filter((r) => r.walk === false).forEach((r) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>•</b><span></span>"; b.lastChild.textContent = r.label; sheet.appendChild(b); });
+      };
+      buildSheet("maket");
+      sheet.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { sheet.classList.remove("is-open"); return; } const b = e.target.closest(".hv-sheet__row"); if (!b) return; viewer.goTo(b.dataset.key); sheet.classList.remove("is-open"); });
+      refreshSheet = buildSheet;
       disposeHouse = viewer.dispose;
     }).catch(() => { hvBody.textContent = "Interior 3D gagal dimuat."; });
   }

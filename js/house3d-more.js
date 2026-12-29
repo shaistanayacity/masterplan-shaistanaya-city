@@ -115,6 +115,7 @@ export function parking(g, o) {
   tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(5, 3);
   doors.forEach((d0, i) => {                                                          // taman depan pintu seperti render: hamparan rumput rata sampai kerb, semak berbunga & palem di dekat pintu, pohon ramping
     const d = typeof d0 === "number" ? { x: d0 } : d0, dx = d.x, gw = d.w || 4.4, gz0 = 1.45, gz1 = d.depth || (driveEnd - .1);
+    if (d.garden) { d.garden(g, dx, gw, gz0, gz1); return; }                           // taman khusus tipe (Arnica)
     g.add(box(gw, .08, gz1 - gz0, grass, dx, .07, (gz0 + gz1) / 2, false));          // rumput rata, tanpa bibir batu
     g.add(box(gw + .6, .02, gz0 + .05, new THREE.MeshStandardMaterial({ map: tile, roughness: .45 }), dx, .075, (gz0 + .05) / 2, false));   // teras keramik di depan pintu
     g.add(box(gw + .6, .3, .18, mk(0xe4e4e0, .8), dx, .15, gz0 + .05, false));                                                             // bibir beton putih bak tanaman, tepat di belakang taman
@@ -168,7 +169,7 @@ export function environment(g, o) {
     for (let k = 0; k < 12; k++) bush(g, x0 + 1 + k * (w / 11), 13.2 + (k % 3), 0xd9472b, .42 + (k % 4) * .1);
     for (let k = 0; k < 6; k++) bush(g, x0 - 1 + k * 2.2, 12.6, 0xe6c93a, .4);
   }
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; bg !== null && k < 16; k++) {
     const b = new THREE.Mesh(new THREE.IcosahedronGeometry(7 + (k % 4) * 1.5, 1), mk(k % 3 ? bg : 0x3d6e3c));
     b.position.set(cx - 48 + k * 6.4, 8 + (k % 3) * 2, -26 - (k % 2) * 5); g.add(b);
   }

@@ -535,6 +535,38 @@ body {
 .hv-rooms { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 12px; pointer-events: none; }
 .hv-room { pointer-events: auto; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); cursor: pointer; }
 .hv-room.is-on { background: #fff; color: #000; }
+/* Mode jalan interior (meniru alur video referensi): label ruang, denah mini, joystick, tombol tangga, daftar ruang */
+.hv-roomlabel { position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.92); color: #111; font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,.25); pointer-events: none; }
+.hv-mini { position: absolute; right: 12px; top: 12px; border-radius: 10px; overflow: visible; border: 2px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); pointer-events: none; background: transparent; }
+.hv-mini__dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e8722a; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(232,114,42,.45); }
+.hv-mini__dir { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -17px 0 0 -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 11px solid #e8722a; transform-origin: 5px 17px; }
+.hv-mini__cap { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.hv-joy { position: absolute; left: 16px; bottom: 74px; width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.75); backdrop-filter: blur(3px); touch-action: none; display: flex; align-items: center; justify-content: center; }
+.hv-joy__knob { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.hv-joy__cap { position: absolute; left: 0; right: 0; top: -20px; text-align: center; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.8); pointer-events: none; }
+.hv-stairs { position: absolute; right: 12px; bottom: 74px; border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #111; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.hv-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; width: min(440px, calc(100% - 24px)); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.hv-bar button { flex: 1; border: 0; padding: 13px 6px; font: inherit; font-size: 13px; font-weight: 700; color: #111; background: #fff; cursor: pointer; white-space: nowrap; }
+.hv-bar button.is-on { background: #111; color: #fff; }
+.hv-bar .hv-bar__pick { background: #d9984a; color: #111; }
+.hv-modes { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; width: min(440px, calc(100% - 24px)); box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,.85); }
+.hv-modes button { flex: 1; border: 0; border-radius: 9px; padding: 9px 4px; font: inherit; font-size: 12px; font-weight: 600; color: #333; background: none; cursor: pointer; white-space: nowrap; }
+.hv-modes button.is-on { background: #111; color: #fff; }
+.hv-badge { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 800; color: #111; background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.hv-sheet { position: absolute; left: 0; right: 0; max-width: 520px; margin: 0 auto; box-sizing: border-box; bottom: 0; max-height: 62%; overflow-y: auto; background: #faf7f0; color: #111; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.4); padding: 14px 16px 18px; transform: translateY(105%); transition: transform .3s ease, visibility .3s; visibility: hidden; z-index: 5; }
+.hv-sheet.is-open { transform: none; visibility: visible; }
+.hv-sheet__head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+.hv-sheet__head button { border: 0; background: none; color: #b5651d; font: inherit; font-weight: 700; cursor: pointer; }
+.hv-sheet__grp { font-size: 11px; color: #8a8478; margin: 10px 0 4px; letter-spacing: .04em; }
+.hv-sheet__row { display: flex; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 8px; border-radius: 8px; font: inherit; font-size: 14px; color: #111; cursor: pointer; }
+.hv-sheet__row b { width: 18px; color: #b5651d; }
+.hv-sheet__row.is-on { background: #111; color: #fff; }
+.hv-sheet__row.is-on b { color: #f0b27a; }
+.hv-rooms--sheet { display: none; }
+.hv-has-walk .hv-hint { top: 52px; }
+.hv-maket .hv-hint, .hv-maket .hv-photos__cap { color: #333; text-shadow: none; }
+.hv-maket .hv-hint { top: 12px; }
+.hv-has-walk .hv-photos { top: 210px; }
 .hv-photos { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; max-width: 120px; }
 .hv-photos__cap { color: #fff; font-size: 11px; text-shadow: 0 1px 3px rgba(0,0,0,.8); text-align: right; }
 .hv-photos img { width: 120px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; cursor: zoom-in; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
@@ -542,7 +574,7 @@ body {
 .hv-lightbox { position: fixed; inset: 0; z-index: 1100; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .hv-lightbox[hidden] { display: none; }
 .hv-lightbox img { max-width: 96vw; max-height: 92vh; object-fit: contain; }
-@media (max-width: 600px) { .hv-hint { display: none; } .hv-photos img { width: 84px; height: 56px; } .hv-room { padding: 6px 10px; font-size: 12px; } .hv-tab { padding: 7px 12px; } }
+@media (max-width: 600px) { .hv-hint { display: none; } .hv-has-walk .hv-photos { display: none; } .hv-photos img { width: 84px; height: 56px; } .hv-room { padding: 6px 10px; font-size: 12px; } .hv-tab { padding: 7px 12px; } }
 
 /* ---- Pop-up WhatsApp (js/whatsapp.js) — tema gelap + emas, selaras dengan situs ---- */
 .wa { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
