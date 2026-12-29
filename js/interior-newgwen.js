@@ -265,7 +265,7 @@ export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, 
 function optimize(root) {
   root.updateMatrixWorld(true); const solids = [], buckets = new Map(), gone = [];
   const sig = (m) => m.type + [m.color && m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.map && m.map.uuid, m.emissiveMap && m.emissiveMap.uuid].join();
-  root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
+  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
     const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent) return;
     const k = [sig(o.material), up, named, !!o.userData.cast].join("|"); if (!buckets.has(k)) buckets.set(k, { m: o.material, up, named, cast: !!o.userData.cast, list: [] }); buckets.get(k).list.push(o); gone.push(o); });
   const U = new THREE.Group(); U.name = "upper";
