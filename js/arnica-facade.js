@@ -2,7 +2,7 @@
 // rumah, panel putih bernat, bilah kayu vertikal, kanopi + kaca geser hitam, balkon, papan kayu mendatar, jendela berbingkai, pintu + kanopi, kolom tengah.
 // Dipakai "Tampak Luar" (house3d.js) dan maket interior (interior-arnica-pool.js). Satuan meter; rumah A: jendela di kiri, pintu di kanan; mirror = rumah B.
 import * as THREE from "./vendor/three.module.js";
-import { walnut, oak, marble, tile } from "./interior-kit.js";
+import { walnut, oak, marble, tile, wash } from "./interior-kit.js";
 
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 function tex(w, h, draw, wrap = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
@@ -113,6 +113,7 @@ export function arnicaBack(o) {
   bx(wall, 0, W, 0, gh, zK, zG); bx(wall, 0, BX, gh, cut, zK - .5, 0); bx(wall, BX, W, gh, cut, -D, 0); bx(wall, W - .1, W, 0, gh, -D, zK); bx(wall, BX - .12, BX, 0, gh, zK - .5, zK);
   bx(wall, 0, BX, 0, 3.05, zB, zK); bx(slate, -.0, BX + .3, 3.05, 3.2, zB - .3, zK - .5, flat(.9)); bx(M.black, 0, BX + .3, 3.0, 3.06, zB - .3, zB - .26); bx(M.black, BX + .26, BX + .3, 3.0, 3.06, zB - .3, zK - .5);
   win(3.15, 4.95, .14, 2.85, 3, zK); win(1.75, 2.6, .24, 2.55, 1, zB); win(3.25, 4.05, fl + .9, fl + 2.1, 1, -D);
+  [[4.95, fl + 2.75, -D, 1.5, 2.2], [.95, 2.95, zB, 1.1, 1.9]].forEach(([x, y, z, w, h2]) => { wash(g, X(x), y, z - .012, Math.PI, w, h2); bx(M.lamp, x - .05, x + .05, y - .03, y + .05, z - .08, z); });                 // lampu dinding kuning
   // lantai dapur + dek kayu
   const y = .14; bx(tile(), BX, W - .1, 0, y, -D - .05, zK, flat(1.6)); bx(oak(), BX, W - .07, 0, y, zB - .1, -D - .05, (x, yy, z) => [z * .9, x * .3]); for (let i = 1; i < 22; i++) bx(M.slatBack, BX + i * .137, BX + i * .137 + .008, y, y + .002, zB - .1, -D - .05);
   // kitchen set walnut di dinding batas: kabinet, meja marmer, bak cuci, kompor, ambalan, lemari atas
