@@ -38,14 +38,14 @@ export function buildPalang() {
   put(a.root, -2.25, z); put(b.root, 3.5, z); put(c.root, 3.5, z - .75); put(reader.root, -2.3, z + 2.2, Math.PI - .42); put(guard, -1.75, 1.9, Math.PI - .55); guard.position.y = .02; return { root: g, reader, guard, setMasuk: a.set, setKeluar: (k) => { b.set(k); c.set(k); } };
 }
 /** Taman nama: huruf timbul abu terang bersisi gelap di atas taman berdinding batu, empat palem kipas, rumput di depannya. Panjang L meter; huruf S di sisi gerbang (x-). */
-export function buildTulisan(L = 21) {
+export function buildTulisan(L = 11) {
   const g = new THREE.Group(), h = L / 2, st = F.stoneM(), cap = mat(0xa58a63, .95); const batu = once("dpBatu", () => new THREE.MeshStandardMaterial({ roughness: 1, map: cnv(512, 128, (c, w, hh) => { c.fillStyle = "#4e3c2a"; c.fillRect(0, 0, w, hh); for (let i = 0; i < 150; i++) { const x = Math.random() * w, y = Math.random() * hh, r = 12 + Math.random() * 13; c.fillStyle = ["#8a6a48", "#9c7c58", "#75583b", "#a98a66", "#6a5038"][i % 5]; c.beginPath(); c.ellipse(x, y, r, r * .7, Math.random() * 3, 0, 7); c.fill(); c.strokeStyle = "rgba(40,28,18,.55)"; c.lineWidth = 2; c.stroke(); } }, true) }));
   // pulau berkerb membulat: taman di belakang, rumput rendah di depan
-  F.pad(g, [[-h - 1, -1.8, .9], [h + .6, -1.8, .9], [h + .6, 3.1, .9], [-h - 1, 3.1, 2.2]], .16, F.grassM(), .3); F.pad(g, [[-h - .5, -1.5, .7], [h + .2, -1.5, .5], [h + .2, .55, .1], [-h - .5, .75, .9]], .5, mat(0x5b4a34, 1), .1);
+  F.pad(g, [[-h - 1, -1.8, .9], [h + .6, -1.8, .9], [h + .6, 2.1, .9], [-h - 1, 2.1, 1.8]], .16, F.grassM(), .3); F.pad(g, [[-h - .5, -1.5, .7], [h + .2, -1.5, .5], [h + .2, .55, .1], [-h - .5, .75, .9]], .5, mat(0x5b4a34, 1), .1);
   const w = bx(g, L - .4, .5, .3, batu, .15, .27, .75); const u = w.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * L / 2.4); bx(g, L - .3, .09, .42, cap, .15, .56, .75); F.flat(g, L - .6, .5, mat(0x2c2a24, 1), .2, .172, 1.18);
-  F.letters(g, "SHAISTANAYA CITY", L - 2.4, 1.75, -.5, .72, .1, { depth: .42, n: 30, side: 0x3a3d42, glow: .22, weight: 800, font: "Georgia, 'Times New Roman', serif" }); for (let i = 0; i < 22; i++) cy(g, .02, .02, .5, hitam(), -h + 1 + i * (L - 3) / 21, .72, -.1, 6);
+  F.letters(g, "SHAISTANAYA CITY", L - 1.3, 1.15, -.15, .72, .1, { depth: .42, n: 30, side: 0x3a3d42, glow: .22, weight: 800, font: "Georgia, 'Times New Roman', serif" }); for (let i = 0; i < 22; i++) cy(g, .02, .02, .5, hitam(), -h + .7 + i * (L - 1.8) / 21, .72, -.1, 6);
   F.hedge(g, -h, h - .1, .38, .42, 0x6f9c3c, 0x9dbd55, .42, 170); F.hedge(g, -h, h - .1, -.75, .55, 0x5f8c36, 0x86ab48, .8, 120);
-  [[-h + 1.7, 6.6, 1.35], [-h + 7.4, 5.4, 1.1], [-h + 11.6, 6.9, 1.2], [-h + 15.6, 5.8, 1.15]].forEach(([x, hh, s]) => F.palm(g, x, -.85, hh, "livis", s));
+  [[-h + 1.1, 5.6, 1.1], [-h + 4.1, 4.5, .9], [-h + 6.9, 5.8, 1.0], [-h + 9.6, 4.8, .95]].forEach(([x, hh, s]) => F.palm(g, x, -.85, hh, "livis", s));
   { const x = -h - .1; cy(g, .035, .05, .8, mat(0x6b5a48, 1), x, .85, .25, 8); const p = new THREE.Group(); F.hedge(p, -.38, .38, 0, .8, 0x7f9a4a, 0xe58ab4, .75, 420); p.position.set(x, .95, .25); g.add(p); } return g;
 }
 /** Papan ruko: teks + warna. kind "galeri" = papan besar Marketing Gallery di lantai atas. */

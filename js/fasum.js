@@ -126,10 +126,10 @@ export function buildMontana() {
 }
 // ===================== GERBANG UTAMA (render resmi) =====================
 export function buildEntrance() {                                                                      // sesuai foto lapangan: gerbang, tulisan nama, dan ruko dari js/depan.js + js/ruko.js
-  const g = new THREE.Group(); F.ground(g); F.flat(g, 150, 34, paveDepan(), -8, .02, 4, 1.6); F.flat(g, 17, 60, F.paveM(), 0, .022, -40, 2.4); F.flat(g, 150, 12, mat(0x5b5d62, .95), -8, .02, 27, 1);
-  g.add(buildGerbang(), buildPalang().root); const t = buildTulisan(21); t.position.set(24, 0, 5.4); g.add(t);
-  const row = (x, n, papanDi) => { for (let i = 0; i < n; i++) { const q = new THREE.Group(); q.position.set(x + i * 5, 0, -5.5); q.add(rukoFront({ tur: true }), rukoBody("tur")); g.add(q); const p = papanDi[i]; if (p) { const o = papan(p); o.position.set(x + i * 5 + 2.5, p === "galeri" ? 6.35 : 3.45, -5.5 + (p === "galeri" ? .48 : .14)); g.add(o); } } }; row(9.9, 9, ["kursus", "motor", "galeri", 0, 0, 0, "hijau"]); row(-20.4, 2, []);
-  [[12.5, 1.6], [16.4, 1.7], [17.5, 1.5], [22.2, 1.6]].forEach(([x, z], i) => { const m = buildMotor(); m.rider.visible = false; m.lamp.visible = false; m.root.position.set(x, .02, z - 4.4); m.root.rotation.y = Math.PI + .3 - i * .1; g.add(m.root); }); g.add(car(-4.9, 9.4, 0xf0f1f3, 4.5, 1.45, Q), car(33, -1.6, 0xcfd3d8, 4.5, 1.5, Q));
+  const g = new THREE.Group(); F.ground(g); F.flat(g, 150, 30, paveDepan(), -8, .02, 2, 1.6); F.flat(g, 17, 60, F.paveM(), 0, .022, -40, 2.4); F.flat(g, 150, 12, mat(0x5b5d62, .95), -8, .02, 23, 1);
+  g.add(buildGerbang(), buildPalang().root); const t = buildTulisan(11); t.position.set(.3, 0, 14.2); g.add(t);
+  const row = (x, n, papanDi, zr) => { for (let i = 0; i < n; i++) { const q = new THREE.Group(); q.position.set(x + i * 5, 0, zr); q.add(rukoFront({ tur: true }), rukoBody("tur")); g.add(q); const p = papanDi[i]; if (p) { const o = papan(p); o.position.set(x + i * 5 + 2.5, p === "galeri" ? 6.35 : 3.45, zr + (p === "galeri" ? .48 : .14)); g.add(o); } } }; row(9.2, 9, ["kursus", "motor", "galeri", 0, 0, 0, "hijau"], .8); row(-20.2, 2, [], 5.6);
+  [[12.5, 1.6], [16.4, 1.7], [17.5, 1.5], [22.2, 1.6]].forEach(([x, z], i) => { const m = buildMotor(); m.rider.visible = false; m.lamp.visible = false; m.root.position.set(x, .02, z + 1.8); m.root.rotation.y = Math.PI + .3 - i * .1; g.add(m.root); }); g.add(car(-17, 21.5, 0xf0f1f3, 4.5, 1.45, Q), car(33, 5, 0xcfd3d8, 4.5, 1.5, Q));
   F.pad(g, [[-1.1, -60, .6], [1.1, -60, .6], [1.1, -9, 1], [-1.1, -9, 1]], .2, F.coverM(), .16); for (let i = 0; i < 6; i++) F.palm(g, 0, -12 - i * 8, 6.4, "royal", .95);
   for (let i = 0; i < 5; i++) { house(g, -10.5, -24 - i * 6, i % 2 === 1, Q, "bianca"); house(g, 10.5, -24 - i * 6, i % 2 === 0, -Q, "bianca"); } back(g, -70, 15, 10); return g;
 }
@@ -137,5 +137,5 @@ export function buildEntrance() {                                               
 export const FASUM_MODELS = {
   masjid: { build: buildMasjid, target: [-.8, 3.6, -2], pos: [-10, 2.6, 23], rich: true, wide: 1.45 }, basket: { build: buildBasket, target: [-.2, 2.2, -3], pos: [2.2, 2.6, 13.5], rich: true, wide: 1.45 },
   gym: { build: buildGym, target: [0, 2.0, -3], pos: [2.5, 5.2, 19], rich: true, wide: 1.45 }, play: { build: buildPlay, target: [0, 2.0, -2], pos: [-1.5, 3.4, 18], rich: true, wide: 1.45 },
-  sierra: { build: buildSierra, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, montana: { build: buildMontana, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, entrance: { build: buildEntrance, target: [5, 3.6, 1], pos: [-9, 2.6, 27], rich: true, wide: 1.75 },
+  sierra: { build: buildSierra, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, montana: { build: buildMontana, target: [1.4, 4.3, -4], pos: [9.4, 2.4, 31], rich: true, wide: 1.45 }, entrance: { build: buildEntrance, target: [3.5, 3.4, 5], pos: [-11.5, 2.6, 32], rich: true, wide: 1.75 },
 };
