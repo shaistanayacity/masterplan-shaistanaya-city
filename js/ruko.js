@@ -46,7 +46,7 @@ export function rukoStock(B, kind) {
 /** Lampu garis di plafon kedua lantai. */
 export function rukoLights(g, name2) { const L = glow(0xffedd0, 3), put = (y, z, nm) => [1.35, 3.65].forEach((x) => { const q = new THREE.Mesh(new THREE.BoxGeometry(1.5, .02, .07), L); q.position.set(x, y, z); if (nm) q.name = nm; g.add(q); }); if (!name2) for (let z = -1.7; z > -8; z -= 1.25) put(RH - .012, z); for (let z = -.9; z > -9.6; z -= 1.25) put(RC - .012, z, name2); }
 
-function rukoBody(kind, R) {                                                                     // badan untuk Tampak Luar, isinya terlihat lewat kaca
+export function rukoBody(kind, R) {                                                                     // badan untuk Tampak Luar, isinya terlihat lewat kaca
   const g = new THREE.Group(), B = new Bag(), T = taupe(), m = bm(), I = mat(0xffe6cc, .9, { emissive: 0xff9a5c, emissiveIntensity: .5 }), fl = tilePlain(0xd9d0c4, 0xb9afa2), bx = (mt, a, b, y0, y1, z0, z1, u) => B.box(mt, a, b, y0, y1, z0, z1, u), flat = (x, y, z) => [x * 1.6, z * 1.6];
   bx(T, 0, .08, 0, RC, RB, RF); bx(T, 4.92, 5, 0, RC, RB, RF); bx(T, 0, .08, RY, RC, RF, -.18); bx(T, 4.92, 5, RY, RC, RF, -.18); bx(T, 0, .1, 3.0, RY, RF, 0); bx(T, 4.9, 5, 3.0, RY, RF, 0); bx(T, 0, 5, 0, RC, RB, RB + .06); [[.08, .1], [4.9, 4.92]].forEach(([a, b]) => { bx(I, a, b, 0, RH, RB, RF); bx(I, a, b, RY, RC, RB, -.18); }); bx(I, .1, 4.9, 0, RH, RB + .06, RB + .08); bx(I, .1, 4.9, RY, RC, RB + .06, RB + .08);
   bx(fl, .1, 4.9, 0, .02, RB, RF, flat); bx(I, .1, 4.9, RH, RY - .04, RB + .08, -.1); bx(fl, .1, 4.9, RY - .04, RY, RB, -.18, flat); bx(I, .1, 4.9, RC, RC + .02, RB + .08, -.18);
