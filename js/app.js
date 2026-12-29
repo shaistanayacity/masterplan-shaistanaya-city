@@ -27,7 +27,10 @@
   // along with it every time we zoom in -- a runaway feedback loop, since each
   // zoom step would read back its own already-enlarged height as the "base" size
   // for the next one. Pinning the aspect ratio keeps it a true fixed viewport.
-  stageInner.style.aspectRatio = IMG_W + " / " + IMG_H;
+  // Peta hanya menampilkan bagian kawasannya (tepi kosong masterplan dipotong) supaya kavling lebih besar. Semua koordinat tetap koordinat masterplan asli.
+  const KV = IMG_W / 1414, CROP = { x: 340 * KV, y: 330 * KV, w: 780 * KV, h: 1645 * KV };      // KV: piksel masterplan.jpg -> satuan viewBox
+  stageInner.style.aspectRatio = CROP.w + " / " + CROP.h;
+  overlay.setAttribute("viewBox", [CROP.x, CROP.y, CROP.w, CROP.h].map((v) => v.toFixed(2)).join(" "));
 
   function svgEl(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -99,56 +102,6 @@
     };
   }
 
-  // Shared gradient/shadow defs for the SOLD stamp (added once, referenced by every
-  // SOLD tag via url(#...)) -- see createSoldTag() for why this replaced an <image>
-  // pointing at assets/sold-tag.svg.
-  function ensureSoldDefs() {
-    if (overlay.querySelector("#soldFill")) return;
-    const defs = svgEl("defs");
-    const grad = svgEl("linearGradient", { id: "soldFill", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
-    grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#ee3a35" }));
-    grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#c8171c" }));
-    defs.appendChild(grad);
-    const filter = svgEl("filter", { id: "soldShadow", x: "-30%", y: "-30%", width: "160%", height: "160%" });
-    filter.appendChild(svgEl("feDropShadow", {
-      dx: "4", dy: "6", stdDeviation: "6", "flood-color": "#000000", "flood-opacity": "0.35",
-    }));
-    defs.appendChild(filter);
-    overlay.appendChild(defs);
-  }
-
-  // The SOLD stamp (tilted red badge, white "SOLD" text) as real inline SVG shapes,
-  // mirroring assets/sold-tag.svg's own markup (viewBox 0 0 400 242) instead of
-  // loading it via <image href="...">. An <image> referencing an external SVG gets
-  // rasterized once by the browser at its initial displayed size, so it looked crisp
-  // at rest but went blurry once zoomed in via our CSS transform -- native shapes in
-  // the same SVG document stay vector and redraw sharp at any zoom.
-  function createSoldTag(cx, cy, tagW, tagH) {
-    const scale = Math.min(tagW / 400, tagH / 242);
-    const ox = (cx - tagW / 2) + (tagW - 400 * scale) / 2;
-    const oy = (cy - tagH / 2) + (tagH - 242 * scale) / 2;
-    const g = svgEl("g", {
-      class: "mp-unit__tag mp-unit__tag--img",
-      transform: `translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${scale.toFixed(4)})`,
-    });
-    const shadowG = svgEl("g", { filter: "url(#soldShadow)" });
-    const tiltG = svgEl("g", { transform: "rotate(-12 200 121)" });
-    tiltG.appendChild(svgEl("rect", {
-      x: "35", y: "71", width: "330", height: "100", rx: "18",
-      fill: "url(#soldFill)", stroke: "#ffffff", "stroke-width": "6",
-    }));
-    const text = svgEl("text", {
-      x: "200", y: "141", "text-anchor": "middle",
-      "font-family": "Arial, Helvetica, sans-serif", "font-weight": "800",
-      "font-size": "66", fill: "#ffffff", "letter-spacing": "2",
-    });
-    text.textContent = "SOLD";
-    tiltG.appendChild(text);
-    shadowG.appendChild(tiltG);
-    g.appendChild(shadowG);
-    return g;
-  }
-
   const popup = document.getElementById("unit-popup");
   const popupBackdrop = document.getElementById("unit-popup-backdrop");
   const popupClose = document.getElementById("unit-popup-close");
@@ -202,6 +155,11 @@
     masuk: hvIcon('<path d="M6 20V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15M3.5 20h17"/><circle cx="14.6" cy="12.4" r=".6"/>'),
     daftar: hvIcon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>'),
     lihat: hvIcon('<path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.8"/>'),
+    motor: hvIcon('<circle cx="5.500" cy="16.500" r="3"/><circle cx="18.500" cy="16.500" r="3"/><path d="M8.500 16.500h4.500c0-3 1.500-4.500 3.500-5L14.500 6H12M5.500 13.500c2-2.500 5-2.500 7-.5M4 11h5.500"/>'),
+    siang: hvIcon('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>'),
+    malam: hvIcon('<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/>'),
+    jalan: hvIcon('<circle cx="13" cy="4.6" r="1.7"/><path d="M12.500 8.500 9 11l-.8 3M12.500 8.500l1 5.500 3 6M12.500 8.500l2.500 3 2.700.8M13 14l-2 3-3 3.500"/>'),
+    atas: hvIcon('<path d="M4 7l5-2.500 6 2.500 5-2.500V17l-5 2.500-6-2.500-5 2.500Z"/><path d="M9 4.500V17M15 7v12.500"/>'),
     tutup: hvIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
   };
   let hvSeq = 0;                                                                     // cegah viewer lama ikut termuat kalau tab diketuk cepat
@@ -333,9 +291,55 @@
     houseView.hidden = true;
     if (disposeHouse) { disposeHouse(); disposeHouse = null; }
     hvBody.innerHTML = ""; // hentikan iframe/model
+    if (kawasan) kawasan.resume();
   }
 
   upView3d.addEventListener("click", () => openHouseView());
+
+  // ---------- Siang / malam (js/suasana.js): satu tombol untuk tur, tampak luar, dan interior ----------
+  let suasana = null, malam = false; const sunBtns = document.querySelectorAll("[data-suasana]");
+  const markSun = () => sunBtns.forEach((b) => { b.innerHTML = HV_ICONS[malam ? "siang" : "malam"] + "<span></span>"; b.lastChild.textContent = malam ? "Siang" : "Malam"; b.setAttribute("aria-label", malam ? "Ganti ke suasana siang" : "Ganti ke suasana malam"); }); markSun();
+  function setMalam(v) { malam = v; markSun(); (suasana = suasana || import("./suasana.js")).then((m) => m.setNight(malam)); } sunBtns.forEach((b) => b.addEventListener("click", () => setMalam(!malam)));
+
+  // ---------- Tur 3D: naik motor, jalan kaki, lihat dari atas (js/kawasan-view.js) ----------
+  const kwView = document.getElementById("kawasan"), kwBody = document.getElementById("kw-body"), kwPlace = document.getElementById("kw-place"), pilihan = document.getElementById("pilihan");
+  let kawasan = null, kwAbort = null, kwSeq = 0;
+  const bukaPilihan = () => { pilihan.hidden = false; document.body.classList.add("ada-pilihan"); }, tutupPilihan = () => { pilihan.hidden = true; document.body.classList.remove("ada-pilihan"); };
+  function closeKawasan() { kwSeq++; if (kwAbort) kwAbort(); kwAbort = null; if (kawasan) kawasan.dispose(); kawasan = null; kwBody.innerHTML = ""; kwView.hidden = true; }
+  function openKawasan() {
+    if (!kwView.hidden) return; closePopup(); tutupPilihan(); const seq = ++kwSeq, sentuh = matchMedia("(pointer: coarse)").matches; kwView.hidden = false; kwBody.innerHTML = ""; kwPlace.textContent = "Shaistanaya City";
+    const el = (tag, cls, parent, text) => { const d = document.createElement(tag); d.className = cls; if (tag === "button") d.type = "button"; if (text) d.textContent = text; parent.appendChild(d); return d; };
+    const card = el("div", "kw-card", kwBody), toast = el("div", "kw-toast", kwBody); card.hidden = true; toast.setAttribute("role", "status");
+    const lihat3d = (view, dalam) => { currentUnitView = view; kawasan.pause(); openHouseView(); if (dalam) hvTabs.querySelector('[data-mode="dalam"]').click(); };
+    const isi = (judul, sub, teks) => { card.hidden = false; card.innerHTML = ""; const x = el("button", "kw-card__x", card); x.setAttribute("aria-label", "Tutup"); x.innerHTML = HV_ICONS.tutup; x.addEventListener("click", tutup); el("div", "kw-card__code", card, judul); if (sub) el("div", "kw-card__type", card, sub); if (teks) el("p", "kw-card__p", card, teks); const row = el("div", "kw-card__row", card); return (t, main, fn) => el("button", main ? "is-main" : "", row, t).addEventListener("click", fn); };
+    const tutup = () => { card.hidden = true; if (kawasan) kawasan.tutupInfo(); };
+    const showUnit = (hu) => {
+      const u = hu.unit, b = hu.block, belum = statusOf(u) === "belum", view = { code: `SC-${b.id}-${u.no}`, unit: u }, rk = hu.kind === "ruko";
+      const btn = isi(u.title ? `${u.title} - ${b.id}-${u.no}` : view.code, [u.title ? "" : u.type, u.lb && u.lt ? `LB ${fmtLT(u.lb)}/LT ${fmtLT(u.lt)} m²` : u.lt ? `LT ${fmtLT(u.lt)} m²` : "", STATUS[statusOf(u)][0].replace(" (SOLD)", "")].filter(Boolean).join(" · "));
+      if (kawasan.mode() === "atas") btn("Ke sini", false, () => { if (kawasan.goUnit(hu.code)) card.hidden = true; });
+      if (!belum) { btn("Lihat luar", false, () => lihat3d(view)); if (findInterior(u.type)) btn(rk ? "Masuk ke ruko" : "Masuk ke rumah", true, () => lihat3d(view, true)); }
+      if (!u.title && !belum) window.dispatchEvent(new CustomEvent("sc:unit", { detail: { code: view.code, type: u.type, cluster: CLUSTER_LABEL[b.cluster] || b.cluster } }));   // dicatat js/whatsapp.js, sama seperti popup unit
+    };
+    const showFac = (f) => { const btn = isi(f.name.replace(" Shaistanaya City", ""), "Fasilitas kawasan"); btn("Lihat Tampilan 3D", true, () => lihat3d({ code: f.name, unit: { type: f.name, render: f.render, facility: true } })); };
+    const onPick = (hit) => { if (!hit) return tutup(); if (hit.unit) showUnit(hit.unit); else { const q = kawasan.info.find((z) => z.facility === hit.facility); if (q) onInfo(q); else showFac(hit.facility); } };
+    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.facility) btn("Lihat Tampilan 3D", true, () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
+    const say = (t) => { toast.textContent = t; toast.classList.add("is-on"); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove("is-on"), 3600); };
+    const sheet = el("div", "hv-sheet", kwBody); let bar = null;
+    const mark = () => { if (!bar || !kawasan) return; const open = sheet.classList.contains("is-open"), m = kawasan.mode(); ["motor", "jalan", "atas"].forEach((k, i) => bar.children[i].classList.toggle("is-on", !open && m === k)); bar.children[3].classList.toggle("is-on", open); };
+    const bantuan = () => { const h = el("div", "kw-help", kwBody), c = el("div", "kw-help__in", h); el("h3", "", c, "Cara berkeliling"); const l = el("dl", "", c); (sentuh ? [["Joystick kiri", "Belok kiri dan kanan"], ["Gas / Rem", "Maju, berhenti, lalu mundur"], ["Geser layar", "Melihat sekeliling"], ["Titik putih", "Ketuk untuk info fasilitas"]] : [["W A S D / panah", "Gas, rem, dan belok"], ["Spasi", "Berhenti"], ["Geser mouse", "Melihat sekeliling"], ["E", "Tap kartu dan buka info"]]).forEach(([a, b]) => { el("dt", "", l, a); el("dd", "", l, b); }); el("p", "", c, "Jalan pelan ke portal, lalu tap kartu akses untuk masuk."); const go = el("button", "", c, "Mulai jalan"); go.addEventListener("click", () => { h.remove(); kawasan.resume(); }); if (!sentuh) go.focus(); };
+    import("./kawasan-view.js").then((m) => seq === kwSeq && m.mountKawasan(kwBody, data, { onAbort: (f) => { kwAbort = f; }, onPick, onInfo, onPlace: (t) => { kwPlace.textContent = t; }, onLock: () => say("Tap kartu akses di gerbang dulu, ya. Setelah portal terbuka, semua tempat bisa dikunjungi."), onMode: () => { card.hidden = true; mark(); } })).then((v) => {
+      if (!v) return; if (seq !== kwSeq) { v.dispose(); return; } kawasan = v; kwAbort = null;
+      bar = el("div", "hv-bar", kwBody); const add = (t, icon, fn) => { const b = el("button", "", bar); b.innerHTML = HV_ICONS[icon] + "<span></span>"; b.lastChild.textContent = t; b.addEventListener("click", () => { fn(); mark(); b.blur(); }); }, ke = (m) => () => { sheet.classList.remove("is-open"); v.setMode(m); };
+      add("Motor", "motor", ke("motor")); add("Jalan kaki", "jalan", ke("jalan")); add("Dari atas", "atas", ke("atas")); add("Tempat", "daftar", () => { card.hidden = true; sheet.classList.toggle("is-open"); });
+      sheet.innerHTML = '<div class="hv-sheet__head"><span>Mau ke mana?</span><button type="button" data-x="1" aria-label="Tutup">' + HV_ICONS.tutup + "</button></div>"; let grp = "";
+      v.places.forEach((p, i) => { if (p.group !== grp) { grp = p.group; el("div", "hv-sheet__grp", sheet, grp); } const b = el("button", "hv-sheet__row", sheet); b.dataset.i = i; b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = p.group === "BLOK RUMAH" ? p.label.replace("Blok ", "").replace("Ruko", "A") : i + 1; b.lastChild.textContent = p.label + (p.sub ? " · " + p.sub : ""); });
+      sheet.addEventListener("click", (e) => { const b = e.target.closest(".hv-sheet__row"); if (!b && !e.target.closest("[data-x]")) return; sheet.classList.remove("is-open"); if (b) v.goPlace(+b.dataset.i); mark(); });
+      mark(); v.pause(); bantuan();
+    }).catch((e) => { if (seq !== kwSeq) return; console.error(e); kwBody.innerHTML = '<div class="kw-load"><p>Tur 3D gagal dimuat. Coba muat ulang halaman.</p></div>'; });
+  }
+  document.getElementById("kw-open").addEventListener("click", openKawasan); document.getElementById("pilih-tur").addEventListener("click", openKawasan); document.getElementById("pilih-peta").addEventListener("click", tutupPilihan); document.body.classList.add("ada-pilihan");
+  if (location.hash === "#masterplan") tutupPilihan(); else if (location.hash === "#tur") setTimeout(openKawasan);                      // tautan langsung tanpa halaman pilihan
+  document.getElementById("kw-back").addEventListener("click", closeKawasan); document.getElementById("kw-close").addEventListener("click", () => { closeKawasan(); bukaPilihan(); });
   document.getElementById("hv-close").addEventListener("click", closeHouseView);
 
   const CLUSTER_LABEL = {
@@ -349,161 +353,70 @@
     return (typeof v === "number" && v % 1 !== 0) ? v.toFixed(1).replace(".", ",") : v;
   }
 
-  function hexToRgba(hex, alpha) {
-    const n = parseInt(hex.slice(1), 16);
-    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  // ---------- Kavling ----------
+  // Warna: mode "status" (bawaan), "tipe" (warna legenda tipe), atau "cetak" (masterplan cetak asli di bawah label SOLD). Lihat setWarna().
+  const STATUS = { tersedia: ["Tersedia", "#1fa971"], sold: ["Terjual (SOLD)", "#2a312d"], show: ["Show unit", "#d9a441"], belum: ["Belum dijual", "#efece2"] };
+  const kavling = []; let peta = null;
+  const statusOf = (u) => u.status === "SOLD" ? "sold" : u.status === "HOLD" ? (u.statusLabel === "BELUM DIJUAL" ? "belum" : "show") : "tersedia";
+  const txt = (parent, cls, x, y, t, size, rot) => { const q = svgEl("text", { class: cls, x: x.toFixed(2), y: y.toFixed(2), "font-size": size.toFixed(2) }); if (rot) q.setAttribute("transform", `rotate(${rot.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`); q.textContent = t; parent.appendChild(q); return q; };
+  const chip = (parent, cls, cx, cy, w, h, t, size) => { const g = svgEl("g", { class: "mp-chip " + cls }); g.appendChild(svgEl("rect", { x: (cx - w / 2).toFixed(2), y: (cy - h / 2).toFixed(2), width: w.toFixed(2), height: h.toFixed(2), rx: (h * .28).toFixed(2) })); txt(g, "mp-chip__t", cx, cy, t, size); parent.appendChild(g); return g; };
+
+  /** Lahan yang belum dibuka: garis kavling + nomor samar, sesuai cetakan masterplan (js/lahan.js). */
+  function renderLahan() {
+    const L = svgEl("g", { class: "mp-lahan" }), poly = (p) => L.appendChild(svgEl("polygon", { points: p.map(([x, y]) => (x * KV).toFixed(2) + "," + (y * KV).toFixed(2)).join(" ") }));
+    (window.MASTERPLAN_LAHAN || []).forEach((b) => {
+      const cells = b.poly || (b.v ? b.y.slice(1).map((y, i) => [[b.x[0], b.y[i]], [b.x[1], b.y[i]], [b.x[1], y], [b.x[0], y]]) : b.x.slice(1).map((x, i) => [[b.x[i], b.y[0]], [x, b.y[0]], [x, b.y[1]], [b.x[i], b.y[1]]]));
+      cells.forEach((p, i) => { poly(p); const cx = p.reduce((a, q) => a + q[0], 0) / 4 * KV, cy = p.reduce((a, q) => a + q[1], 0) / 4 * KV; txt(L, "mp-lahan__no", cx, cy, b.no[i], 15); });
+    });
+    overlay.appendChild(L);
   }
 
-  // ---------- Render unit overlays (real SVG shapes, sharp at any zoom) ----------
   function renderBlocks() {
-    ensureSoldDefs();
     data.blocks.forEach((block) => {
-      const box = pxBox(block.box);
-      const units = block.units.slice().sort((a, b) => a.cell - b.cell);
-      const n = units.length;
-
+      const box = pxBox(block.box), units = block.units.slice().sort((a, b) => a.cell - b.cell), n = units.length;
       units.forEach((unit, i) => {
-        // A unit's own clipPath (per-unit -- e.g. E3, a tilted row split into tilted
-        // sub-quads) takes priority; a single-unit block's clipPath (e.g. Ruko, one
-        // polygon = one block = one unit) is the fallback for blocks that set it at
-        // the block level instead. Either way its true shape is a polygon, not a
-        // slice of the bounding box.
-        const clipPath = unit.clipPath || block.clipPath;
-
-        // Divide the block's box into `n` equal cells along its main axis -- same
-        // split the old flexbox layout did, just computed in viewBox px now.
-        let cellBox = null;
-        if (!clipPath) {
-          if (block.orientation === "col") {
-            const h = box.height / n;
-            cellBox = { left: box.left, top: box.top + i * h, width: box.width, height: h };
-          } else {
-            const w = box.width / n;
-            cellBox = { left: box.left + i * w, top: box.top, width: w, height: box.height };
-          }
-        }
-        const bb = cellBox || box;
-
-        const isUnreleased = unit.status === "HOLD" && unit.statusLabel === "BELUM DIJUAL";
-        const statusClass =
-          unit.status === "SOLD" ? "mp-unit--sold" :
-          isUnreleased ? "mp-unit--unreleased" :
-          unit.status === "HOLD" ? "mp-unit--hold" : "mp-unit--tersedia";
-
-        const g = svgEl("g", { class: "mp-unit " + statusClass });
-        const titleEl = svgEl("title");
-        titleEl.textContent = `${block.id}-${unit.no} · ${unit.title || unit.type} · ${unit.status}`;
-        g.appendChild(titleEl);
-
-        let cell;
-        if (clipPath) {
-          cell = svgEl("polygon", {
-            class: "mp-unit__cell",
-            points: clipPathToPoints(clipPath, box),
-          });
-        } else {
-          cell = svgEl("rect", {
-            class: "mp-unit__cell",
-            x: bb.left.toFixed(2), y: bb.top.toFixed(2),
-            width: bb.width.toFixed(2), height: bb.height.toFixed(2),
-          });
-        }
-        // Fill with the unit's own type color (matching the legend) instead of a
-        // flat status tint, so the site plan reads by type/cluster like the
-        // reference master plan -- status is shown via the small SOLD/Show Unit
-        // tag on top, not by recoloring the whole cell. Skipped for "tahap1" --
-        // those are plain land kavling with no house type/legend color to show,
-        // so tinting them grey didn't convey anything and just looked like an
-        // arbitrary mark on the still-available units (e.g. B1 01-03). Left plain
-        // white instead, matching the untouched/hold look.
-        if (!isUnreleased && unit.color && block.cluster !== "tahap1") {
-          cell.style.fill = hexToRgba(unit.color, 0.62);
-        }
-        g.appendChild(cell);
-
-        // Where labels sit/tilt: a polygon cell (e.g. the tilted Ruko row, or E3's own
-        // per-unit sub-quads) gets its rotation computed straight from its own true
-        // shape (getLabelTransform), so its number/SOLD/SU labels read parallel to the
-        // lot's long side instead of sitting axis-aligned against a slanted cell. A
-        // plain rectangular cell has no polygon to derive an angle from, so it falls
-        // back to the block's own manually-measured block.tagRotate -- 0 for every
-        // block that doesn't set it, so nothing there changes.
-        let labelCx, labelCy, labelAngle, labelW, labelH;
-        if (clipPath) {
-          const t = getLabelTransform(clipPathToAbsPoints(clipPath, box));
-          labelCx = t.cx; labelCy = t.cy; labelAngle = t.angle;
-          labelW = t.width; labelH = t.height;
-        } else {
-          labelCx = bb.left + bb.width / 2;
-          labelCy = bb.top + bb.height / 2;
-          labelAngle = block.tagRotate || 0;
-          labelW = bb.width; labelH = bb.height;
-        }
-        const rotateAttr = labelAngle
-          ? `rotate(${labelAngle.toFixed(2)} ${labelCx.toFixed(2)} ${labelCy.toFixed(2)})`
-          : null;
-
-        // Tahap 1 kavling already print their own lot number on the base image, so
-        // our overlay number is redundant -- and per owner feedback, the
-        // still-available ones (e.g. B1 01-03) should look as blank as an
-        // unreleased cell instead of drawing attention with a duplicate number.
-        if (!isUnreleased && block.cluster !== "tahap1") {
-          const noText = svgEl("text", {
-            class: "mp-unit__no",
-            x: labelCx.toFixed(2), y: labelCy.toFixed(2),
-          });
-          if (rotateAttr) noText.setAttribute("transform", rotateAttr);
-          noText.textContent = unit.no;
-          g.appendChild(noText);
-        }
-
-        if (unit.status === "SOLD" || (unit.status === "HOLD" && !isUnreleased)) {
-          if (unit.status === "SOLD") {
-            // Native vector stamp (bold, crisp at any zoom) instead of rendered text
-            // or an <image> reference -- badge sized at 80%x60% of the cell, not
-            // filling it, so the cell's own type color still shows around it (same
-            // as the reference master plan's small "terjual" sticker on a colored lot).
-            const tagW = labelW * 0.8, tagH = labelH * 0.6;
-            const soldTag = createSoldTag(labelCx, labelCy, tagW, tagH);
-            if (rotateAttr) {
-              // Prepended (not appended) -- it must be the outermost transform, applied
-              // in the same absolute cell-center coordinates as labelCx/labelCy, not
-              // inside the already-scaled/translated local space createSoldTag() set up.
-              soldTag.setAttribute("transform", rotateAttr + " " + soldTag.getAttribute("transform"));
-            }
-            g.appendChild(soldTag);
-          } else {
-            // Hold/"Show Unit" units keep the short text label since there's no
-            // equivalent stamp asset.
-            const tagW = labelW * 0.62, tagH = labelH * 0.26;
-            const tagG = svgEl("g", { class: "mp-unit__tag" });
-            tagG.appendChild(svgEl("rect", {
-              class: "mp-unit__tag-bg",
-              x: (labelCx - tagW / 2).toFixed(2), y: (labelCy - tagH / 2).toFixed(2),
-              width: tagW.toFixed(2), height: tagH.toFixed(2), rx: (2 * VB).toFixed(2),
-            }));
-            const tagText = svgEl("text", {
-              class: "mp-unit__tag-text",
-              x: labelCx.toFixed(2), y: labelCy.toFixed(2),
-            });
-            tagText.textContent = "SU";
-            tagG.appendChild(tagText);
-            if (rotateAttr) tagG.setAttribute("transform", rotateAttr);
-            g.appendChild(tagG);
-          }
-        }
-
-        if (!isUnreleased) {
-          g.style.cursor = "pointer";
-          g.addEventListener("click", () => openPopup(block, unit));
-        } else {
-          g.style.cursor = "default";
-        }
+        // clipPath per unit (blok miring) atau per blok (ruko); selain itu kotak blok dibagi rata n sel.
+        const clip = unit.clipPath || block.clipPath, st = statusOf(unit), g = svgEl("g", { class: "mp-unit mp-unit--" + st, tabindex: "-1" }); let cx, cy, ang = 0, w, h, cell;
+        if (clip) { const p = clipPathToAbsPoints(clip, box), t = getLabelTransform(p); cell = svgEl("polygon", { points: p.map((q) => q.map((v) => v.toFixed(2)).join(",")).join(" ") }); cx = t.cx; cy = t.cy; ang = t.angle; w = t.width; h = t.height; }
+        else { const col = block.orientation === "col"; w = col ? box.width : box.width / n; h = col ? box.height / n : box.height; const x = box.left + (col ? 0 : i * w), y = box.top + (col ? i * h : 0); cell = svgEl("rect", { x: x.toFixed(2), y: y.toFixed(2), width: w.toFixed(2), height: h.toFixed(2) }); cx = x + w / 2; cy = y + h / 2; ang = block.tagRotate || 0; }
+        cell.setAttribute("class", "mp-unit__cell"); if (unit.color) cell.style.setProperty("--tipe", unit.color); const ti = svgEl("title"); ti.textContent = `${block.id}-${unit.no} · ${unit.title || unit.type} · ${STATUS[st][0]}`; g.append(ti, cell);
+        const lab = svgEl("g", { class: "mp-unit__lab" }); if (ang) lab.setAttribute("transform", `rotate(${ang.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})`); g.appendChild(lab);
+        // nomor kavling + label status: ditumpuk untuk kavling tegak, berdampingan untuk kavling mendatar
+        const wide = w > h, m = Math.min(w, h), fs = Math.min(22, m * .5), tag = st === "sold" ? "SOLD" : st === "show" ? "SHOW" : "", cw = Math.min(wide ? w * .43 : w * .9, 42), ch = cw * .4;
+        if (!tag) txt(lab, "mp-unit__no", cx, cy, unit.no, fs * 1.08); else if (wide) { txt(lab, "mp-unit__no", cx - w * .28, cy, unit.no, fs); chip(lab, "mp-chip--" + st, cx + w * .2, cy, cw, ch, tag, ch * .72); } else { txt(lab, "mp-unit__no", cx, cy - h * .17, unit.no, fs); chip(lab, "mp-chip--" + st, cx, cy + h * .14, cw, ch, tag, ch * .72); }
+        const pilih = () => { overlay.querySelectorAll(".mp-unit.is-pilih").forEach((q) => q.classList.remove("is-pilih")); g.classList.add("is-pilih"); openPopup(block, unit); };
+        // di HP kavling hanya ~10 px: ketukan pertama memperbesar peta di titik itu, kavling dibuka setelah cukup besar untuk jari
+        g.addEventListener("click", (e) => { const q = cell.getBoundingClientRect(); if (Math.min(q.width, q.height) < 24 && matchMedia("(pointer: coarse)").matches) return; e.stopPropagation(); pilih(); });
+        kavling.push({ block, unit, st, pilih, cell });
         overlay.appendChild(g);
       });
     });
   }
+
+  /** Nama blok, lebar jalan, dan nama fasilitas di atas peta (posisi mengikuti masterplan cetak). */
+  function renderNama() {
+    const L = svgEl("g", { class: "mp-nama" }), K = (v) => v * KV;
+    txt(L, "mp-jalan mp-jalan--raya", K(640), K(408), "JL. RAYA SIDODADI", 34, -7.07);
+    [...(window.MASTERPLAN_ROW || []).map((q) => [...q.label, q.m, q.rot || 0]), [616, 935, "9", 0], [616, 1082, "8,5", 0], [619, 1215, "8,5", 0], [619, 1361, "9", 0], [616, 1523, "9", 0], [620, 1793, "8,5", 0], [620, 1927, "8,5", 0], [742, 1657, "9", -90], [742, 1791, "9", -90], [732, 700, "9", -90], [737, 1010, "9", -90], [496, 700, "8", -90], [498, 1012, "8", -90], [503, 1288, "8", -90], [511, 1857, "8", -90], [675, 627, "6,75", 0], [776, 586, "8", -7]].forEach(([x, y, m, r]) => txt(L, "mp-jalan", K(x), K(y), "ROW " + m, 15, r));
+    const pil = (x, y, t, off) => chip(L, "mp-blok" + (off ? " mp-blok--off" : ""), K(x), K(y), 12 + t.length * 13, 26, t, 19), off = ["E2", "E5", "E6", "E9", "E10", "E11"], done = new Set(), bawah = { B1: 1, B2: 1, F1: 1 };
+    data.blocks.forEach((b) => { if (/^A-/.test(b.id) || b.id === "E3" || b.id === "E1" || done.has(b.id)) return; const q = { l: b.box.left * 14.14, t: b.box.top * 20, w: b.box.width * 14.14, h: b.box.height * 20 }; done.add(b.id); if (b.orientation === "col") pil(q.l + q.w / 2, bawah[b.id] ? q.t + q.h + 9 : q.t - 9, b.id); else pil(q.l + q.w + 15, q.t + q.h / 2, b.id); });
+    pil(650, 597, "E3"); pil(780, 751, "E1"); pil(660, 462, "RUKO A"); (window.MASTERPLAN_LAHAN || []).forEach((b) => { if (!off.includes(b.id)) return; b.id === "E11" ? pil(724, 1107, b.id, 1) : b.v ? pil((b.x[0] + b.x[1]) / 2, b.y[0] - 9, b.id, 1) : pil(b.x[b.x.length - 1] + 16, (b.y[0] + b.y[1]) / 2, b.id, 1); });
+    [[890, 432, "GERBANG UTAMA"], [810, 771, "GATE SIERRA"], [818, 1474, "GATE MONTANA"], [764, 1142, "MASJID AN-NUR"], [946, 765, "GYM & BBQ"], [946, 1481, "PLAYGROUND"], [503, 1724, "LAPANGAN", -90]].forEach(([x, y, t, r]) => txt(L, "mp-fas", K(x), K(y), t, 14, r)); overlay.appendChild(L);
+  }
+
+  // ---------- Cari kavling: pilih blok, lalu nomornya ----------
+  const cari = document.getElementById("cari"), cariBlok = document.getElementById("cari-blok"), cariNo = document.getElementById("cari-no");
+  function isiCari(id) {
+    const ids = [...new Set(kavling.map((k) => /^A-/.test(k.block.id) ? "Ruko" : k.block.id))].sort((a, b) => (a === "Ruko") - (b === "Ruko") || a.localeCompare(b, "id", { numeric: true })); id = id || ids[0];
+    cariBlok.innerHTML = ""; ids.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.classList.toggle("is-on", t === id); b.setAttribute("aria-pressed", t === id); b.addEventListener("click", () => isiCari(t)); cariBlok.appendChild(b); });
+    cariNo.innerHTML = ""; kavling.filter((k) => (/^A-/.test(k.block.id) ? "Ruko" : k.block.id) === id).sort((a, b) => a.unit.no.localeCompare(b.unit.no)).forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "st-" + k.st; b.innerHTML = "<b></b><small></small>"; b.firstChild.textContent = k.unit.no; b.lastChild.textContent = { sold: "SOLD", show: "Show unit", belum: "Belum dijual", tersedia: "Tersedia" }[k.st]; b.addEventListener("click", () => { cari.hidden = true; peta.ke(k.cell); k.pilih(); }); cariNo.appendChild(b); });
+  }
+  document.getElementById("cari-buka").addEventListener("click", () => { isiCari((cariBlok.querySelector(".is-on") || {}).textContent); cari.hidden = false; }); cari.addEventListener("click", (e) => { if (e.target === cari || e.target.closest("#cari-tutup")) cari.hidden = true; });
+
+  // ---------- Pilihan warna peta ----------
+  const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");
+  function setWarna(m) { overlay.dataset.w = m; zoomTarget.dataset.w = m; legendPanel.dataset.w = m; const src = m === "cetak" ? "assets/masterplan.jpg" : "assets/masterplan-3d.webp"; if (mpImg.getAttribute("src") !== src) mpImg.src = src; modeEl.querySelectorAll("button").forEach((b) => { b.classList.toggle("is-on", b.dataset.w === m); b.setAttribute("aria-pressed", b.dataset.w === m); }); }
+  modeEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setWarna(b.dataset.w); });
 
   // ---------- Facility markers (mosque, etc.) ----------
   function renderFacilities() {
@@ -714,6 +627,11 @@
       }
     }, true);
 
+    // Ketuk peta di HP saat masih kecil: perbesar halus ke titik yang diketuk. Dipakai juga oleh "Cari kavling".
+    function zoomKe(x, y, target) { const a = scale, t0 = performance.now(), f = (t) => { const k = Math.min(1, (t - t0) / 240), e = 1 - Math.pow(1 - k, 3); zoomAt(x, y, (a + (target - a) * e) / scale); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    stageInner.addEventListener("click", (e) => { if (dragOccurred || e.target.closest(".zoom-controls") || scale > 2.4 || !matchMedia("(pointer: coarse)").matches) return; zoomKe(e.clientX, e.clientY, 3.4); });
+    peta = { ke(cell) { scale = 1; tx = ty = 0; applyTransform(); const q = cell.getBoundingClientRect(), v = stageInner.getBoundingClientRect(), t = matchMedia("(max-width: 860px)").matches ? 3.4 : 1.8; scale = t; tx = v.width / 2 - (q.x + q.width / 2 - v.x) * t; ty = Math.min(v.height, innerHeight - 120) / 2 - (q.y + q.height / 2 - v.y) * t; clamp(); applyTransform(); stageInner.scrollIntoView({ block: "start" }); scrollBy(0, -140); } };
+
     // Establish explicit sizing up front (identical to the natural 100%-width layout
     // at scale 1) so the very first zoom doesn't jump between implicit and explicit sizing.
     applyTransform();
@@ -748,7 +666,7 @@
     const code = `SC-${block.id}-${unit.no}`;
     upCode.textContent = unit.title ? `${unit.title} - ${block.id}-${unit.no}` : code;
     currentUnitView = { code, unit };
-    upView3d.hidden = !(unit.render || (findHouseView(unit.type) || {}).url);
+    upView3d.hidden = statusOf(unit) === "belum" || !(unit.render || (findHouseView(unit.type) || {}).url);
     upStatus.hidden = false;
     upAddr.hidden = false;
     upCluster.hidden = false;
@@ -796,7 +714,7 @@
   popupBackdrop.addEventListener("click", closePopup);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!houseView.hidden) closeHouseView(); else closePopup();
+      if (!cari.hidden) cari.hidden = true; else if (!houseView.hidden) closeHouseView(); else if (!kwView.hidden) closeKawasan(); else closePopup();
     }
   });
 
@@ -811,6 +729,7 @@
     });
   }
 
+  { const c = {}; data.blocks.forEach((b) => b.units.forEach((u) => { const k = statusOf(u); c[k] = (c[k] || 0) + 1; })); document.getElementById("legend-status").innerHTML = Object.keys(STATUS).map((k) => `<div class="legend-row"><span class="swatch" style="background:${STATUS[k][1]}"></span>${STATUS[k][0]}<b>${c[k] || 0}</b></div>`).join(""); }
   btnLegend.addEventListener("click", () => {
     legendPanel.classList.toggle("is-hidden");
   });
@@ -821,8 +740,11 @@
     legendPanel.classList.add("is-hidden");
   }
 
-  renderBlocks();
+  renderLahan();
   renderFacilities();
+  renderBlocks();
+  renderNama();
+  setWarna("status");
   renderLegend();
   initPanZoom();
 })();

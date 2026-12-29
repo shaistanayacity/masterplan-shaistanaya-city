@@ -3,6 +3,7 @@
 // Dipakai "Tampak Luar" (house3d.js) dan maket interior (interior-arnica-pool.js). Satuan meter; rumah A: jendela di kiri, pintu di kanan; mirror = rumah B.
 import * as THREE from "./vendor/three.module.js";
 import { walnut, oak, marble, tile, wash } from "./interior-kit.js";
+import { nyala } from "./suasana.js";
 
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 function tex(w, h, draw, wrap = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
@@ -23,7 +24,7 @@ export function mats() {
       if (!glow) { c.fillStyle = "rgba(70,45,25,.6)"; c.fillRect(w * .4, h * .3, w * .16, h * .7); c.fillStyle = "rgba(240,232,214,.85)"; c.fillRect(w * .6, h * .32, w * .07, h * .22); } else { c.fillStyle = "#fff0cc"; [[.45, .1], [.55, .1], [.65, .1]].forEach(([x, y]) => { c.beginPath(); c.arc(x * w, y * h, 9, 0, 7); c.fill(); }); }
       [[0, .33], [.7, 1]].forEach(([a, b]) => { for (let x = a * w; x < b * w; x += 3) { const s = .5 + .5 * Math.sin(x * .16 + Math.sin(x * .031) * 2); const v = glow ? [96 + 66 * s, 78 + 56 * s, 52 + 40 * s] : [214 + 38 * s, 212 + 38 * s, 204 + 38 * s]; c.fillStyle = `rgb(${v.map(Math.round)})`; c.fillRect(x, 0, 3.5, h); } }); }, false); return new THREE.MeshPhysicalMaterial({ map: mk(false), emissive: 0xffffff, emissiveMap: mk(true), emissiveIntensity: .75, roughness: .25, clearcoat: .6, clearcoatRoughness: .06 }); })(),
   };
-  return cache;
+  nyala(cache.glass, 1.5); return cache;
 }
 
 // Penampung segitiga: digabung jadi satu mesh per material, dan dipotong di ketinggian split (agar bagian atap bisa terangkat terpisah).

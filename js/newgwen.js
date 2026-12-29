@@ -1,10 +1,11 @@
 // NEW GWEN (42/72, 1 lantai, 6 x 12 m): fasad, badan, atap, dan deretan rumah untuk Tampak Luar. Mengikuti render resmi + denah pemilik.
-// Koordinat denah: x 0..6, z 0 = batas depan kavling, ke belakang negatif; dinding depan z=-4.75, dapur terbuka mulai z=-10.6, batas belakang z=-12.
+// Koordinat denah: x 0..6, z 0 = batas depan kavling, ke belakang negatif; dinding depan z=-4.75, dapur di belakang beratap panel tembus cahaya mulai z=-10.6, batas belakang z=-12.
 // Kiri (x 0..1.8) atap rendah; kanan atap tinggi dengan kotak kisi-kisi; teras lengkung di x 4.5..6. mirror = rumah pasangan (dua teras berdempetan).
 import * as THREE from "./vendor/three.module.js";
 import { Bag, mats, leafTree, shrub } from "./arnica-facade.js";
 import { kit, paneFn, bm, bxm } from "./bianca.js";
 import { wash } from "./interior-kit.js";
+import { redup } from "./suasana.js";
 import { environment, motor, person } from "./house3d-more.js";
 
 export const GW = 6, GH = 3.0, GF = -4.75, GP = -3.55, GK = -10.6, GE = -12, GS = 1.8;
@@ -40,6 +41,17 @@ export function gwenFront(o = {}) {
   // tembok batas: sirip putih turun ke tanah + bibir rendah di carport
   bx(M.white, 0, .1, 0, GH, GF, -3.95); bx(M.white, 0, .1, 0, .45, -3.95, -2.9); B.flush(g); return g;
 }
+/** Atap dapur belakang (New Gwen, bukan Hook): dinding dinaikkan + atap permanen rangka baja hitam dengan panel susu tembus cahaya, sesuai foto unit asli (assets/interior/new-gwen/dapur.jpg). */
+const KY0 = 4.3, KY1 = 3.72;                                                                       // tinggi atap di sisi rumah dan di tembok belakang
+function kitchenRoof(add, X, m, M) {
+  const z0 = GK - .02, z1 = GE - .04, L = Math.hypot(z0 - z1, KY0 - KY1), rx = -Math.atan2(KY0 - KY1, z0 - z1), mz = (z0 + z1) / 2, my = (KY0 + KY1) / 2, hy = (z) => KY1 + (KY0 - KY1) * (z - z1) / (z0 - z1);
+  const wallS = (x0, x1) => { const s = new THREE.Shape(); [[GK, GH], [GK, hy(GK) - .03], [GE, hy(GE) - .03], [GE, GH]].forEach(([z, y], i) => i ? s.lineTo(-z, y) : s.moveTo(-z, y)); s.closePath(); const q = add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: x1 - x0, bevelEnabled: false }), m.ivory)); q.rotation.y = Q; q.position.x = Math.min(X(x0), X(x1)); }; wallS(5.9, 6); wallS(2.95, 3.05);
+  const bk = add(new THREE.Mesh(new THREE.BoxGeometry(3, KY1 - GH, .1), m.ivory)); bk.position.set(X(4.5), (KY1 + GH) / 2, GE + .05);
+  const k = kitchenRoof.m || (kitchenRoof.m = new THREE.MeshStandardMaterial({ color: 0xe6ecee, roughness: .35, emissive: 0xf4f8fb, emissiveIntensity: .42 })); redup(k, .02);
+  const slab = (w, h, d, mt, x, dy, dz = 0) => { const q = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt)); q.position.set(X(x), my + dy + dz * Math.sin(-rx), mz + dz * Math.cos(rx)); q.rotation.x = rx; return q; };
+  slab(2.98, .03, L, k, 4.5, .06); [3.05, 4.02, 4.98, 5.95].forEach((x) => slab(.06, .09, L, M.black, x, 0)); [-1, -.33, .33, 1].forEach((t) => slab(2.94, .07, .06, M.black, 4.5, 0, t * (L / 2 - .04)));
+  const gt = add(new THREE.Mesh(new THREE.BoxGeometry(3.02, .12, .12), M.black)); gt.position.set(X(4.5), KY1 + .02, GE - .06);                  // talang di tepi belakang
+}
 /** Atap + sirip pelana; semua bernama "ceil2" (ikut terangkat di maket). */
 export function gwenTop(o = {}) {
   const g = new THREE.Group(), M = mats(), m = bm(), mir = o.mirror, add = (q) => { q.name = "ceil2"; q.castShadow = q.receiveShadow = true; g.add(q); return q; };
@@ -56,15 +68,15 @@ export function gwenTop(o = {}) {
   };
   fin(0, .1, LOW, GE, GH); fin(GS - .06, GS + .06, WIDE, GE, GH); fin(5.93, 6, WIDE, GK, GH);
   const bk = (a, b, z, h) => { const q = add(new THREE.Mesh(new THREE.BoxGeometry(b - a, h - GH, .12), m.ivory)); q.position.set(mir ? GW - (a + b) / 2 : (a + b) / 2, (h + GH) / 2, z + .06); }; bk(0, 3, GE, 3.35); bk(3, 6, GK, at(WIDE, GK));
-  const sd = add(new THREE.Mesh(new THREE.BoxGeometry(.1, 1, 1.4), m.ivory)); sd.scale.y = 1.55; sd.position.set(mir ? 3 : 3, GH + .7, GK - .65); sd.scale.y = 1.3;
+  const sd = add(new THREE.Mesh(new THREE.BoxGeometry(.1, 1, 1.4), m.ivory)); sd.scale.y = 1.55; sd.position.set(mir ? 3 : 3, GH + .7, GK - .65); sd.scale.y = 1.3; if (!o.hook) kitchenRoof(add, (x) => mir ? GW - x : x, m, M);
   return g;
 }
 /** Badan, halaman belakang; hook = sisi kanan terbuka ke taman samping. */
 export function gwenBody(o = {}) {
   const g = new THREE.Group(), M = mats(), m = bm(), B = new Bag(), { X, bx } = kit(B, o.mirror), pane = paneFn(bx, X, M), W = m.ivory;
   bx(W, 0, 3, 0, GH, GE, GF); bx(W, 3, 6, 0, GH, GK, GF); pane(3.07, 3.93, .1, 2.3, GK, 1, -1); pane(3.95, 4.2, .1, 2.3, GK, 1, -1); pane(4.5, 5.6, 1.2, 2.2, GK, 2, -1);
-  bx(M.conc, 3, 6, 0, .06, GE, GK); bx(W, 3, 6, 0, 2.2, GE, GE + .1); bx(M.white, 3, 6, 2.2, 2.26, GE - .02, GE + .12);
-  if (!o.hook) { bx(W, 5.9, 6, 0, 2.6, GE, GK); bx(M.slate || M.grey, 5.35, 5.9, .06, .86, GE + .1, GK); bx(M.white, 5.33, 5.9, .86, .9, GE + .1, GK); }
+  bx(M.conc, 3, 6, 0, .06, GE, GK); const hb = o.hook ? 2.2 : GH; bx(W, 3, 6, 0, hb, GE, GE + .1); if (o.hook) bx(M.white, 3, 6, 2.2, 2.26, GE - .02, GE + .12);
+  if (!o.hook) { bx(W, 5.9, 6, 0, GH, GE, GK); bx(M.slate || M.grey, 5.35, 5.9, .06, .86, GE + .1, GK); bx(M.white, 5.33, 5.9, .86, .9, GE + .1, GK); }
   B.flush(g); wash(g, X(4.9), 2.8, GK - .012, Math.PI, 1.2, 1.7); g.add(gwenTop(o)); return g;
 }
 /** Sisi samping Hook (x=6): panel kayu, jendela samping berbingkai abu, kanopi tipis. */

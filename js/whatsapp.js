@@ -64,7 +64,7 @@
 
   // ---- Timer: jalan saat tab aktif & form tertutup. Kartu unit (tombol "Lihat Tampilan 3D") tidak pernah ditutupi pop-up otomatis. ----
   var active = 0, total = 0, isOpen = false, backTo = null, popup = document.getElementById("unit-popup"), house = document.getElementById("house-view");
-  function onCard() { return popup && !popup.hidden && (!house || house.hidden); }
+  function onCard() { return (popup && !popup.hidden && (!house || house.hidden)) || document.body.classList.contains("ada-pilihan") || document.body.classList.contains("tur-jalan"); }        // juga menunggu selama halaman pilihan tampil dan motor berjalan
   setInterval(function () {
     if (isOpen || document.hidden) return;
     total++; if (!CFG.everySeconds || read()) return;
