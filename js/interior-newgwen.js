@@ -307,7 +307,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     if (!mk) return; const first = !mk.on; mk.on = true; mk.mode = mode || (first ? "utuh" : mk.mode); tw = null; walkOn = false; keys.clear(); scene.background = mkBg;
     if (first) { mk.lift = 0; mk.top = 30; mk.low = -.3; mk.elGoal = .5; el.classList.add("hv-maket"); mk.zoom = 1; mk.spin = true; scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") o.visible = true; }); }
     if (mode) { mk.elGoal = mk.mode === "utuh" ? .5 : .95; if (first) mk.el = .5; }
-    castFor(mk.mode === "bawah" ? 1 : 2);
+    castFor(mk.mode === "bawah" || walk.single ? 1 : 2);
     ui.modes.style.display = ""; [...ui.modes.children].forEach((b) => b.classList.toggle("is-on", b.dataset.m === mk.mode)); syncUi(); if (first && onRoom) onRoom({ key: "maket", floor: 1, photos: [] });
   }
   function stepMaket(dt) {
@@ -320,7 +320,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     const t = c.target, F = 30, half = Math.tan(F * Math.PI / 360), dist = c.radius / (half * Math.min(1, cam.aspect)) * mk.zoom;
     cam.position.set(t[0] + Math.sin(mk.az) * Math.cos(mk.el) * dist, t[1] + Math.sin(mk.el) * dist, t[2] + Math.cos(mk.az) * Math.cos(mk.el) * dist);
     cam.fov = F; cam.updateProjectionMatrix(); cam.lookAt(t[0], t[1], t[2]); cam.updateMatrixWorld();
-    const show = mk.mode === "bawah" ? 1 : mk.mode === "utuh" ? 0 : 2, v = new THREE.Vector3(), w = el.clientWidth, h = el.clientHeight;
+    const show = mk.mode === "bawah" || (walk.single && mk.mode !== "utuh") ? 1 : mk.mode === "utuh" ? 0 : 2, v = new THREE.Vector3(), w = el.clientWidth, h = el.clientHeight;
     mk.badges.forEach((b) => { const q = b.__r, on = q.floor === show && mk.lift > .6; b.style.display = on ? "" : "none"; if (!on) return; const m = q.mark || [q.pos[0], q.pos[2]];
       v.set(m[0], (q.floor === 2 ? c.split : 0) + 1.2, m[1]).project(cam); b.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px)`; });
   }
@@ -382,7 +382,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.stairs = document.createElement("button"); ui.stairs.type = "button"; ui.stairs.className = "hv-stairs"; el.appendChild(ui.stairs);
     ui.stairs.addEventListener("click", () => curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down));
     ui.modes = mk$("hv-modes"); ui.modes.style.display = "none";
-    [["utuh", "Utuh"], ["tanpa", "Tanpa atap"], ["atas", "Lantai atas"], ["bawah", "Lantai bawah"]].forEach(([m, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.textContent = t; b.addEventListener("click", () => maket(m)); ui.modes.appendChild(b); });
+    [["utuh", "Utuh"], ["tanpa", "Tanpa atap"], ["atas", "Lantai atas"], ["bawah", "Lantai bawah"]].slice(0, walk.single ? 2 : 4).forEach(([m, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.textContent = t; b.addEventListener("click", () => maket(m)); ui.modes.appendChild(b); });
     if (mk) rooms.filter((q) => q.walk !== false).forEach((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-badge"; b.textContent = i + 1; b.title = q.label; b.setAttribute("aria-label", q.label); b.style.display = "none"; b.__r = q; b.addEventListener("click", () => goTo(q.key)); el.appendChild(b); mk.badges.push(b); });
     const jp = (e) => { const r = ui.joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, m = r.width / 2 - 14; let x = (e.clientX - cx) / m, y = (e.clientY - cy) / m; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } mv.x = x; mv.y = -y; ui.knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
     ui.joy.addEventListener("pointerdown", (e) => { e.stopPropagation(); ui.joy.setPointerCapture(e.pointerId); tw = null; jp(e); ui.joy.dataset.on = "1"; });
@@ -393,11 +393,11 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     window.addEventListener("keydown", ui.kd); window.addEventListener("keyup", ui.ku);
   }
   function syncUi() {
-    if (!ui.label) return; const on = walkOn; ["label", "mini", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return;
+    if (!ui.label) return; const on = walkOn; ["label", "mini", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return; if (walk.single) ui.stairs.style.display = "none";
     const f = walk.floors[curFloor], w = f.x[1] - f.x[0], h = f.z[1] - f.z[0], mw = Math.min(104, 168 * w / h), mh = mw * h / w;
     ui.mini.style.width = mw + "px"; ui.mini.style.height = mh + "px";
     ui.dot.style.left = ((cam.position.x - f.x[0]) / w * mw) + "px"; ui.dot.style.top = ((cam.position.z - f.z[0]) / h * mh) + "px"; ui.dir.style.transform = `rotate(${yaw}rad)`;
-    const nr = nearestRoom(); ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = "Lantai " + (curFloor === 1 ? "bawah" : "atas");
+    const nr = nearestRoom(); ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : ""; ui.cap.textContent = walk.single ? "Denah" : "Lantai " + (curFloor === 1 ? "bawah" : "atas");
     ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
   }
   function drawMini() {

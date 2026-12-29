@@ -137,7 +137,7 @@ export function parking(g, o) {
     }
     if (d.tree !== false) tree(g, dx - (d.treeSide || 1) * gw * .25, gz1 - 1.5, 4.6, .55);   // pohon ramping di hamparan rumput
   });
-  const lampXs = [x0 - 1.5, x1 + 1.5];
+  const lampXs = o.lamps || [x0 - 1.5, x1 + 1.5];
   for (const lx of lampXs) {                                                           // lampu jalan (PJU) di kedua ujung deret, tidak menutupi fasad
     const pole = mk(0x2b2d33, .5);
     g.add(box(.12, 4.6, .12, pole, lx, 2.3, driveEnd + .55, true));
@@ -156,7 +156,7 @@ export function environment(g, o) {
   });
   pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(Math.max(4, w / 3), 2);
   g.add(box(w + 8, .05, 7, mk(0x55575c, .95), cx, .02, roadZ, false));
-  if (o.bays) parking(g, { x0, x1, bays: o.bays, doors: o.doors || [], roadZ });
+  if (o.bays) parking(g, { x0, x1, bays: o.bays, doors: o.doors || [], roadZ, lamps: o.lamps });
   else {
     const drive = new THREE.Mesh(new THREE.BoxGeometry(w + 8, .06, 6), new THREE.MeshStandardMaterial({ map: pave, roughness: .9 }));
     drive.position.set(cx, .03, 3.3); drive.receiveShadow = true; g.add(drive);
