@@ -248,7 +248,7 @@
         let n = 0;
         [1, 2].forEach((fl) => {
           const list = walkable.filter((r) => (r.floor || 1) === fl); if (!list.length) return;
-          const g = document.createElement("div"); g.className = "hv-sheet__grp"; g.textContent = fl === 1 ? "LANTAI BAWAH" : "LANTAI ATAS"; sheet.appendChild(g);
+          const g = document.createElement("div"); g.className = "hv-sheet__grp"; g.textContent = !walkable.some((r) => r.floor === 2) ? "RUANG" : fl === 1 ? "LANTAI BAWAH" : "LANTAI ATAS"; sheet.appendChild(g);
           list.forEach((r) => { n += 1; const b = document.createElement("button"); b.type = "button"; b.className = "hv-sheet__row" + (r.key === activeKey ? " is-on" : ""); b.dataset.key = r.key; b.innerHTML = "<b>" + n + "</b><span></span>"; b.lastChild.textContent = r.label.replace(/\s*\(Lt\.\d\)/, ""); sheet.appendChild(b); });
         });
         const ex = document.createElement("div"); ex.className = "hv-sheet__grp"; ex.textContent = "TAMPILAN LAIN"; sheet.appendChild(ex);

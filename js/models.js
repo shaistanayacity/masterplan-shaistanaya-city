@@ -41,12 +41,14 @@ window.HOUSE_VIEWS = {
 };
 
 // Interior 3D per tipe (tab "Interior" di overlay). `photos` = folder foto asli unit contoh untuk galeri per ruangan.
-// Interior New Gwen dinonaktifkan sementara (hanya Arnica yang punya tab Interior). Modul js/interior-newgwen.js tetap
-// ada karena komponennya dipakai interior Arnica.
+// js/interior-newgwen.js = mesin penampil (maket, mode jalan) yang dipakai semua interior; ruang New Gwen ada di js/interior-gwen.js.
 window.HOUSE_INTERIORS = {
   // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap). Berlaku untuk semua unit ARNICA non-Hook;
   // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
   // BIANCA GARDEN (55/72): denah pemilik data 6 x 12 m. BIANCA DELUXE (65/72): ruang sesuai PDF Studio LBA; letak kamar lantai 1 masih perkiraan (denah resmi Deluxe belum ada).
+  // NEW GWEN (36/72, 1 lantai): denah pemilik data; gaya ruang mengikuti dokumen desain Studio LBA. Hook = jendela & taman samping, dapur di dalam.
+  "NEW GWEN": { module: "gwen", plans: { 1: "assets/interior/new-gwen/denah.jpg" } },
+  "NEW GWEN (HOOK)": { module: "gwen-hook", plans: { 1: "assets/interior/new-gwen/denah-hook.jpg" } },
   "BIANCA DELUXE": { module: "bianca-deluxe" },
   "BIANCA DELUXE (HOOK)": null,
   "BIANCA GARDEN": { module: "bianca", plans: { 1: "assets/interior/bianca/denah.jpg", 2: "assets/interior/bianca/denah-lt2.jpg" } },

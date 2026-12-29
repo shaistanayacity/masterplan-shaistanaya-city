@@ -9,10 +9,10 @@ import { environment, motor, person } from "./house3d-more.js";
 export const BW = 6, BH = 3.0, BY2 = 3.25, BYC = 6.05, BE = 7.6, BA = 9.6, ZF = -5, ZU = -4.25, ZR = -4.5, ZB = -8.5, ZBB = -9.75, ZE = -12;
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: .85, ...o });
 let own = null;
-const bm = () => own || (own = { ivory: std({ color: 0xf7f3e8 }), slate: std({ color: 0x4a4e57, roughness: .7 }), roof: std({ roughness: .6, map: (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#3b414d"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#292e38"; for (let r = 0; r < 16; r++) { x.fillRect(0, r * 16, 256, 2); for (let i = (r % 2) * 16; i < 256; i += 32) x.fillRect(i, r * 16, 2, 16); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })() }), lawn: std({ color: 0x6f9f42, roughness: 1 }), steel: std({ color: 0xa9a49b, roughness: .3, metalness: .8 }) });
+export const bm = () => own || (own = { ivory: std({ color: 0xf7f3e8 }), slate: std({ color: 0x4a4e57, roughness: .7 }), roof: std({ roughness: .6, map: (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#3b414d"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#292e38"; for (let r = 0; r < 16; r++) { x.fillRect(0, r * 16, 256, 2); for (let i = (r % 2) * 16; i < 256; i += 32) x.fillRect(i, r * 16, 2, 16); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })() }), lawn: std({ color: 0x6f9f42, roughness: 1 }), steel: std({ color: 0xa9a49b, roughness: .3, metalness: .8 }) });
 
-const kit = (B, mirror) => { const X = mirror ? (x) => BW - x : (x) => x; return { X, bx: (m, a, b, y0, y1, z0, z1, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(z0, z1), Math.max(z0, z1), u); } }; };
-const paneFn = (bx, X, M) => (a, b, y0, y1, z, n, dir = 1) => {                                  // kaca hangat berbingkai hitam; dir 1 = menghadap depan, -1 = belakang
+export const kit = (B, mirror) => { const X = mirror ? (x) => BW - x : (x) => x; return { X, bx: (m, a, b, y0, y1, z0, z1, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(z0, z1), Math.max(z0, z1), u); } }; };
+export const paneFn = (bx, X, M) => (a, b, y0, y1, z, n, dir = 1) => {                                  // kaca hangat berbingkai hitam; dir 1 = menghadap depan, -1 = belakang
   bx(M.glass, a, b, y0, y1, z, z + .02 * dir, (x, y) => [(X(x) - a) / (b - a), (y - y0) / (y1 - y0)]); const k = .05;
   bx(M.black, a, b, y1 - k, y1, z, z + .06 * dir); bx(M.black, a, b, y0, y0 + k, z, z + .06 * dir); for (let i = 0; i <= n; i++) { const c = a + k / 2 + (b - a - k) * i / n; bx(M.black, c - k / 2, c + k / 2, y0, y1, z, z + .06 * dir); } };
 
@@ -96,4 +96,4 @@ export function buildBianca(o = {}) {
   leafTree(g, gx + total + 2.4, 3.4, 6.5, 1.8, 0x7aa83e, 700); const back = new THREE.Group(); back.name = "latar"; g.add(back); for (let k = 0; k < 13; k++) leafTree(back, -42 + k * 7 + (k % 2) * 1.5, -20 - (k % 3) * 4, 13 + (k % 4) * 2, 5.8, k % 3 ? 0x456f2f : 0x54803a, 2200, .085);
   return g;
 }
-function bxm(w, h, d, mt, x, y, z) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q; }
+export function bxm(w, h, d, mt, x, y, z) { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q; }
