@@ -2,6 +2,7 @@
 // rumah, panel putih bernat, bilah kayu vertikal, kanopi + kaca geser hitam, balkon, papan kayu mendatar, jendela berbingkai, pintu + kanopi, kolom tengah.
 // Dipakai "Tampak Luar" (house3d.js) dan maket interior (interior-arnica-pool.js). Satuan meter; rumah A: jendela di kiri, pintu di kanan; mirror = rumah B.
 import * as THREE from "./vendor/three.module.js";
+import { walnut, oak, marble, tile } from "./interior-kit.js";
 
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 function tex(w, h, draw, wrap = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
@@ -100,27 +101,39 @@ export function shrub(g, x, z, r = .4, col = 0x4c7a34, flower = 0, n = 150) {
   im.castShadow = true; im.position.set(x, .04, z); g.add(im);
 }
 
-/** Halaman belakang satu rumah pada x 0..W, mulai muka belakang rumah z=-D sampai z=-D-Y. kind: "pool" = dek kayu + kolam renang, "garden" = taman rumput. */
-export function arnicaYard(o) {
-  const g = new THREE.Group(), M = mats(), B = new Bag(), { W, D, Y, gh, fl, mirror, kind } = o, z0 = -D, z1 = -D - Y;
+/** Bagian belakang satu rumah pada x 0..W, sama dengan maket interior: kamar bawah menjorok beratap slate, dapur terbuka di bawah lantai atas, dek kayu.
+ *  kind "pool" = kolam + kursi santai, "garden" = bangunan sama, kolam diganti taman. zK = dinding kaca ruang tamu, D = muka belakang lantai atas, zB = belakang kamar, zE = ujung kavling. */
+export function arnicaBack(o) {
+  const g = new THREE.Group(), M = mats(), B = new Bag(), { W, gh, fl, D, zK, zB, zE, h1, zG, mirror, kind } = o, cut = gh + 3.3, BX = 2.95;
   const X = mirror ? (x) => W - x : (x) => x, bx = (m, a, b, y0, y1, za, zb, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(za, zb), Math.max(za, zb), u); };
-  // muka belakang: pintu kaca geser dapur, jendela kamar, jendela kamar atas, kanopi
-  const win = (a, b, y0, y1, n) => { bx(M.glass, a, b, y0, y1, z0 - .03, z0, (x, y) => [(X(x) - a) / (b - a), (y - y0) / (y1 - y0)]); const k = .06; bx(M.black, a - k, b + k, y1, y1 + k, z0 - .07, z0); bx(M.black, a - k, b + k, y0 - k, y0, z0 - .07, z0); for (let i = 0; i <= n; i++) { const c = a + (b - a) * i / n; bx(M.black, c - k / 2, c + k / 2, y0, y1, z0 - .07, z0); } };
-  win(3.15, 5.65, .2, 2.9, 3); win(.9, 2.3, .95, 2.75, 2); win(3.5, 4.9, fl + .9, fl + 2.5, 2); bx(M.grey, 2.9, W - .1, 3.05, 3.2, z0 - 1.0, z0); bx(M.plank, .1, 2.6, 0, .75, z0 - .04, z0); bx(M.grey, 0, W, gh - .06, gh + .12, z0 - .06, z0);
-  // tembok keliling
-  const h = 2.3; bx(M.white, 0, .07, 0, h, z1, z0); bx(M.white, W - .07, W, 0, h, z1, z0); bx(M.white, 0, W, 0, .75, z1 - .12, z1); bx(M.grey, 0, W, .75, .82, z1 - .15, z1 + .03);        // sisi belakang sengaja rendah supaya kolam/taman terlihat
+  const wall = cache.cream || (cache.cream = std({ color: 0xdccfba, roughness: .9 })), top = M.white, slate = cache.slate || (cache.slate = std({ roughness: .8, map: tex(256, 256, (c, w, h) => { c.fillStyle = "#74767c"; c.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let i = -1; i < 5; i++) { const v = 104 + rnd() * 26; c.fillStyle = `rgb(${v},${v + 1},${v + 6})`; c.fillRect(i * 64 + (r % 2) * 32 + 1, r * 32 + 1, 62, 30); } }) }));
+  const flat = (k) => (x, y, z) => [x * k, z * k];
+  const win = (a, b, y0, y1, n, z) => { bx(M.glass, a, b, y0, y1, z - .03, z, (x, y) => [(X(x) - a) / (b - a), (y - y0) / (y1 - y0)]); const k = .06; bx(M.black, a - k, b + k, y1, y1 + k, z - .07, z); bx(M.black, a - k, b + k, y0 - k, y0, z - .07, z); for (let i = 0; i <= n; i++) { const c = a + (b - a) * i / n; bx(M.black, c - k / 2, c + k / 2, y0, y1, z - .07, z); } };
+  // badan: ruang tamu, lantai atas (sisi kamar lebih mundur, tertutup loteng), kamar bawah menjorok + atap slate
+  bx(wall, 0, W, 0, gh, zK, zG); bx(wall, 0, BX, gh, cut, zK - .5, 0); bx(wall, BX, W, gh, cut, -D, 0); bx(wall, W - .1, W, 0, gh, -D, zK); bx(wall, BX - .12, BX, 0, gh, zK - .5, zK);
+  bx(wall, 0, BX, 0, 3.05, zB, zK); bx(slate, -.0, BX + .3, 3.05, 3.2, zB - .3, zK - .5, flat(.9)); bx(M.black, 0, BX + .3, 3.0, 3.06, zB - .3, zB - .26); bx(M.black, BX + .26, BX + .3, 3.0, 3.06, zB - .3, zK - .5);
+  win(3.15, 4.95, .14, 2.85, 3, zK); win(1.75, 2.6, .24, 2.55, 1, zB); win(3.25, 4.05, fl + .9, fl + 2.1, 1, -D);
+  // lantai dapur + dek kayu
+  const y = .14; bx(tile(), BX, W - .1, 0, y, -D - .05, zK, flat(1.6)); bx(oak(), BX, W - .07, 0, y, zB - .1, -D - .05, (x, yy, z) => [z * .9, x * .3]); for (let i = 1; i < 22; i++) bx(M.slatBack, BX + i * .137, BX + i * .137 + .008, y, y + .002, zB - .1, -D - .05);
+  // kitchen set walnut di dinding batas: kabinet, meja marmer, bak cuci, kompor, ambalan, lemari atas
+  const k0 = -D + .1, k1 = k0 + 1.75, w = walnut(), x1 = W - .1; bx(w, x1 - .6, x1, y, y + .84, k0, k1); bx(marble(), x1 - .64, x1, y + .84, y + .89, k0 - .02, k1 + .02, flat(1)); bx(marble(), x1 - .02, x1, y + .89, y + 1.5, k0, k1, (x, yy, z) => [z, yy]); for (let i = 1; i < 4; i++) bx(M.black, x1 - .604, x1 - .6, y + .05, y + .82, k0 + i * .437, k0 + i * .437 + .012);
+  bx(M.greyL, x1 - .5, x1 - .14, y + .89, y + .9, k0 + .15, k0 + .65); bx(M.black, x1 - .52, x1 - .12, y + .89, y + .91, k0 + 1.0, k0 + 1.55); bx(w, x1 - .26, x1, y + 1.5, y + 1.54, k0, k1); bx(w, x1 - .36, x1, y + 1.95, y + 2.65, k0, k1); bx(M.lamp, x1 - .06, x1 - .04, y + 1.93, y + 1.95, k0 + .05, k1 - .05);
+  // tembok kavling krem berbibir putih; sisi paling belakang sedikit lebih rendah supaya halaman terlihat
+  const h = 2.6, hb = 1.5; bx(wall, 0, .08, 0, h, zE, zB); bx(wall, W - .08, W, 0, h, zE, -D); bx(wall, 0, W, 0, hb, zE - .12, zE); bx(top, 0, .1, h, h + .07, zE - .12, zB); bx(top, W - .1, W, h, h + .07, zE - .12, -D); bx(top, 0, W, hb, hb + .07, zE - .15, zE + .02);
+  const pot = (x, z, r) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r * .55, 16, 12), M.black); c.scale.y = .95; c.position.set(X(x), y + r * .45, z); c.castShadow = true; g.add(c); const t = new THREE.Group(); t.position.y = y + r * .75; g.add(t); shrub(t, X(x), z, r, 0x3f6b30, 0, 90); };
   if (kind === "pool") {
-    const water = cache.water || (cache.water = std({ roughness: .06, metalness: .1, map: tex(512, 512, (c, w, hh) => { const q = c.createLinearGradient(0, 0, w, hh); q.addColorStop(0, "#5cc4de"); q.addColorStop(1, "#2f95c4"); c.fillStyle = q; c.fillRect(0, 0, w, hh); c.strokeStyle = "rgba(20,90,140,.22)"; c.lineWidth = 1; for (let i = 0; i < w; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, hh); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } c.strokeStyle = "rgba(235,252,255,.4)"; c.lineWidth = 2; for (let i = 0; i < 70; i++) { let x = rnd() * w, y = rnd() * hh; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { const a = rnd() * 6.28; c.quadraticCurveTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18, x += (rnd() - .5) * 60, y += (rnd() - .5) * 60); } c.stroke(); } }) }));
-    const p0 = z0 - 1.35, p1 = z1 + .35, a = .4, b = W - .4; bx(M.slat, .07, W - .07, 0, .2, p0 + .02, z0, (x, y, z) => [z * 1.6, x * .35]); bx(M.conc, .07, a, 0, .2, z1, p0 + .02); bx(M.conc, b, W - .07, 0, .2, z1, p0 + .02); bx(M.conc, a, b, 0, .2, z1, p1); const w = std({ color: 0x1f5f9a, roughness: .3 }); bx(w, a, b, 0, .185, p0 - .1, p0 + .02); bx(w, a, a + .1, 0, .185, p1, p0); bx(w, b - .1, b, 0, .185, p1, p0); bx(w, a, b, 0, .185, p1, p1 + .1);
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(b - a - .2, p0 - p1 - .2), water); wm.rotation.x = -Math.PI / 2; wm.position.set(W / 2, .15, (p0 + p1) / 2); wm.receiveShadow = true; g.add(wm);
-    const st = std({ color: 0xd4d8dc, roughness: .2, metalness: .9 }); [4.6, 5.05].forEach((x) => { const t = new THREE.Mesh(new THREE.TorusGeometry(.24, .025, 8, 18, Math.PI), st); t.rotation.y = Math.PI / 2; t.position.set(X(x), .2, p0); g.add(t); });
-    [1.0, 1.95].forEach((x) => { bx(M.white, x - .32, x + .32, .42, .5, z0 - 1.25, z0 - .12); bx(M.white, x - .32, x + .32, .5, .82, z0 - .2, z0 - .12); [[-.28, -1.2], [.28, -1.2], [-.28, -.2], [.28, -.2]].forEach(([d, z]) => bx(M.slatBack, x + d - .03, x + d + .03, .2, .42, z0 + z - .03, z0 + z + .03)); });
-    shrub(g, X(5.55), z0 - 1.05, .42, 0x3f7a34, 0, 130);
+    const water = cache.water || (cache.water = std({ roughness: .06, metalness: .05, map: tex(512, 512, (c, w2, hh) => { const q = c.createLinearGradient(0, 0, w2, hh); q.addColorStop(0, "#bfe3ee"); q.addColorStop(1, "#93cde2"); c.fillStyle = q; c.fillRect(0, 0, w2, hh); c.strokeStyle = "rgba(60,130,170,.16)"; c.lineWidth = 1; for (let i = 0; i < w2; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, hh); c.moveTo(0, i); c.lineTo(w2, i); c.stroke(); } c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; for (let i = 0; i < 45; i++) { let x = rnd() * w2, yy = rnd() * hh; c.beginPath(); c.moveTo(x, yy); for (let k = 0; k < 4; k++) { const a = rnd() * 6.28; c.quadraticCurveTo(x + Math.cos(a) * 18, yy + Math.sin(a) * 18, x += (rnd() - .5) * 60, yy += (rnd() - .5) * 60); } c.stroke(); } }) }));
+    const p0 = zB - .38, p1 = zE + .3, a = .38, b = W - .38, blue = cache.blue || (cache.blue = std({ color: 0x24507f, roughness: .3 })); bx(M.greyL, .08, W - .08, 0, y, p0, zB - .1); bx(M.greyL, .08, a, 0, y, zE, p0); bx(M.greyL, b, W - .08, 0, y, zE, p0); bx(M.greyL, a, b, 0, y, zE, p1);
+    bx(blue, a, b, 0, y - .01, p0 - .09, p0); bx(blue, a, a + .09, 0, y - .01, p1, p0); bx(blue, b - .09, b, 0, y - .01, p1, p0); bx(blue, a, b, 0, y - .01, p1, p1 + .09);
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(b - a - .18, p0 - p1 - .18), water); wm.rotation.x = -Math.PI / 2; wm.position.set(W / 2, y - .05, (p0 + p1) / 2); wm.receiveShadow = true; g.add(wm);
+    const st = cache.steel || (cache.steel = std({ color: 0xd4d8dc, roughness: .2, metalness: .9 })); [3.75, 4.35].forEach((x) => { const t = new THREE.Mesh(new THREE.TorusGeometry(.24, .025, 8, 18, Math.PI), st); t.rotation.y = Math.PI / 2; t.position.set(X(x), y, p0); g.add(t); });
+    [.75, 1.6].forEach((x) => { const z = zB - .25; bx(top, x - .32, x + .32, y + .24, y + .32, z - 1.35, z); bx(top, x - .32, x + .32, y + .32, y + .68, z - .09, z); [[-.28, -1.28], [.22, -1.28], [-.28, -.1], [.22, -.1]].forEach(([d, q]) => bx(M.black, x + d, x + d + .05, 0, y + .24, z + q, z + q + .05)); });
   } else {
-    const lawn = cache.lawn || (cache.lawn = std({ roughness: 1, map: tex(256, 256, (c, w, hh) => { c.fillStyle = "#6f9f42"; c.fillRect(0, 0, w, hh); for (let i = 0; i < 2600; i++) { c.fillStyle = ["#7fb04c", "#5f8d36", "#8aba58"][i % 3]; c.fillRect(rnd() * w, rnd() * hh, 1.5, 4); } }) }));
-    bx(M.slat, .07, W - .07, 0, .2, z0 - 1.1, z0, (x, y, z) => [z * 1.6, x * .35]); bx(lawn, .07, W - .07, 0, .12, z1, z0 - 1.1, (x, y, z) => [x * .5, z * .5]); for (let i = 0; i < 4; i++) bx(M.conc, 3.0 + (i % 2) * .25, 3.6 + (i % 2) * .25, .12, .15, z0 - 1.62 - i * .66, z0 - 1.22 - i * .66);
-    const fl2 = [0xd96aa0, 0xf1efe8, 0xe9a13a]; for (let i = 0; i < 7; i++) shrub(g, X(.55 + i * .82), z1 + .45, .34 + (i % 3) * .08, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? fl2[i % 3] : 0, 110); [1.9, 2.8].forEach((d, i) => shrub(g, X(.5), z0 - d, .34, 0x4c7a34, fl2[i], 100)); leafTree(g, X(1.3), z1 + 1.3, 3.8, .95, 0x7fae40, 420);
-    bx(M.slat, 4.3, 5.6, .5, .56, z0 - 2.6, z0 - 2.15); [4.4, 5.4].forEach((x) => bx(M.conc, x - .08, x + .16, .12, .5, z0 - 2.55, z0 - 2.2));                     // bangku taman
+    const lawn = cache.lawn || (cache.lawn = std({ roughness: 1, map: tex(256, 256, (c, w2, hh) => { c.fillStyle = "#6f9f42"; c.fillRect(0, 0, w2, hh); for (let i = 0; i < 2600; i++) { c.fillStyle = ["#7fb04c", "#5f8d36", "#8aba58"][i % 3]; c.fillRect(rnd() * w2, rnd() * hh, 1.5, 4); } }) }));
+    bx(lawn, .08, W - .08, 0, .1, zE, zB - .1, flat(.5)); for (let i = 0; i < 4; i++) bx(M.conc, 3.7 + (i % 2) * .25, 4.35 + (i % 2) * .25, .1, .135, zB - .6 - i * .66, zB - .2 - i * .66);
+    const fc = [0xd96aa0, 0xf1efe8, 0xe9a13a]; for (let i = 0; i < 7; i++) shrub(g, X(.55 + i * .82), zE + .42, .34 + (i % 3) * .08, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? fc[i % 3] : 0, 110); shrub(g, X(.45), zB - .6, .36, 0x4c7a34, fc[0], 100); leafTree(g, X(1.0), zE + 1.35, 3.8, .95, 0x7fae40, 420);
+    bx(M.slat, 1.75, 3.05, .48, .54, zB - 1.45, zB - 1.0); [1.85, 2.85].forEach((x) => bx(M.conc, x - .04, x + .18, .1, .48, zB - 1.4, zB - 1.05));
   }
+  pot(W - .45, -D - .55, .42); pot(W - .5, zB + .15, .34); if (kind === "pool") pot(.4, zB - .22, .3);
   B.flush(g); return g;
 }
