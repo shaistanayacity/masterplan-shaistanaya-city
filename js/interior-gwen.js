@@ -10,9 +10,9 @@ import { bath } from "./interior-bianca.js";
 import { mountWith, M, box, plane, wallWithOpenings, ac } from "./interior-newgwen.js";
 
 const Q = Math.PI / 2, W0 = .08, E = 5.92, XM = 3, ZA = -7.75, ZC = -9.0, EXT_X = 300;
-const wallM = () => K.mat(0xfbf6ec, .95), wh = () => K.mat(0xf4f1ea, .6), cab = () => K.mat(0x1c1c1f, .3), cabL = () => K.mat(0x3a3a3e, .45), gry = () => K.mat(0x595858, .6), gryL = () => K.mat(0x665a50, .75), stp = () => K.mat(0xb7b7ba, .6), blk = () => K.mat(0x1a1919, .4, { metalness: .5 }), brass = () => K.mat(0xb8944e, .35, { metalness: .8 }), led = () => K.glow(0xffd9a0, 3);
-const floorT = () => K.once("gwTile", () => { const m = K.tilePlain(0xa99b84, 0x9a8c75).clone(); m.roughness = .13; m.envMapIntensity = 1.5; return m; });
-const mould = (q, x, y, z, w, h, m = wh(), t = .022, d = .014) => { [-1, 1].forEach((s) => { K.bx(q, w, t, d, m, x, y + s * (h / 2 - t / 2), z + d / 2, { cast: false }); K.bx(q, t, h, d, m, x + s * (w / 2 - t / 2), y, z + d / 2, { cast: false }); }); };   // lis bingkai
+export const wallM = () => K.mat(0xfbf6ec, .95), wh = () => K.mat(0xf4f1ea, .6), cab = () => K.mat(0x1c1c1f, .3), cabL = () => K.mat(0x3a3a3e, .45), gry = () => K.mat(0x595858, .6), gryL = () => K.mat(0x665a50, .75), stp = () => K.mat(0xb7b7ba, .6), blk = () => K.mat(0x1a1919, .4, { metalness: .5 }), brass = () => K.mat(0xb8944e, .35, { metalness: .8 }), led = () => K.glow(0xffd9a0, 3);
+export const floorT = () => K.once("gwTile", () => { const m = K.tilePlain(0xa99b84, 0x9a8c75).clone(); m.roughness = .13; m.envMapIntensity = 1.5; return m; });
+export const mould = (q, x, y, z, w, h, m = wh(), t = .022, d = .014) => { [-1, 1].forEach((s) => { K.bx(q, w, t, d, m, x, y + s * (h / 2 - t / 2), z + d / 2, { cast: false }); K.bx(q, t, h, d, m, x + s * (w / 2 - t / 2), y, z + d / 2, { cast: false }); }); };   // lis bingkai
 // warna diambil dari foto unit contoh New Gwen: dinding abu muda hangat, panel putih mengilap, lantai krem glossy, kabinet & kusen hitam
 const trim = () => K.mat(0xf6f5f2, .3), grayW = () => K.mat(0xb1b2b2, .95), skirt = () => K.mat(0xa39681, .5), char = () => K.fabric(0x45484d, 0x24262a, .22), sofaG = () => K.fabric(0xb5b1aa, 0x8b8781, .22);
 /** Kulit dinding satu sisi: lis lantai, lis plafon, dan (wn) wainscot putih berpanel. ax/f = sumbu & posisi muka dinding, n = arah ke ruangan (+1/-1). */
@@ -43,8 +43,8 @@ const leafM = () => beam("gwLeaf", 0xfff0cd, .8, (q) => {                       
 });
 const floorM = () => beam("gwSun", 0xffdf9f, .5, (q) => { q.filter = "blur(12px)"; q.fillStyle = "#fff"; [[60, 40, 170, 430], [280, 40, 170, 430]].forEach((v) => q.fillRect(...v)); q.fillStyle = "#000"; [150, 260, 370].forEach((y) => q.fillRect(0, y, 512, 9)); });
 const haloM = () => beam("gwHalo", 0xffe0aa, .8, (q) => { q.filter = "blur(38px)"; q.fillStyle = "#fff"; q.fillRect(95, 120, 322, 272); });
-const sunWall = (g, x, y, z, ry, w, h) => K.pl(g, w, h, leafM(), x, y, z, ry), sunFloor = (g, x, z, w, d) => K.pl(g, w, d, floorM(), x, .024, z, 0, -Q), halo = (g, x, y, z, ry, w, h) => K.pl(g, w, h, haloM(), x, y, z, ry);
-function sconce(g, x, y, z, ry) {                                                                // lampu dinding kuningan bergaya klasik, menyorot ke atas dan ke bawah
+export const sunWall = (g, x, y, z, ry, w, h) => K.pl(g, w, h, leafM(), x, y, z, ry), sunFloor = (g, x, z, w, d) => K.pl(g, w, d, floorM(), x, .024, z, 0, -Q), halo = (g, x, y, z, ry, w, h) => K.pl(g, w, h, haloM(), x, y, z, ry);
+export function sconce(g, x, y, z, ry) {                                                                // lampu dinding kuningan bergaya klasik, menyorot ke atas dan ke bawah
   const q = K.grp(g, x, y, z, ry), b = brass(); K.cy(q, .045, .045, .012, b, 0, 0, .006, 20, { rx: Q }); K.rod(q, [0, 0, 0], [0, .01, .085], .007, b); K.cy(q, .012, .02, .05, b, 0, .035, .085, 14); K.cy(q, .05, .07, .13, K.once("scn", () => new THREE.MeshStandardMaterial({ color: 0xfff0d2, emissive: 0xffd89c, emissiveIntensity: 1.3, side: THREE.DoubleSide, roughness: 1 })), 0, .12, .085, 22, { open: true });
   K.wash(q, 0, -.02, .016, 0, .75, .95); const u = K.wash(q, 0, 1.08, .017, 0, .8, .95); u.rotation.z = Math.PI;
 }
@@ -57,7 +57,7 @@ function lights(g, hook) {
   [[4.3, -6.6], [4.7, -9.0], [2.45, -8.35], [1.9, -10.5], [2.0, -6.2]].forEach(([x, z]) => { const p = K.pl(g, 2.0, 2.0, K.once("pool", () => { const m = haloM().clone(); m.opacity = .28; return m; }), x, .022, z, 0, -Q); p.renderOrder = 1; });   // genangan cahaya hangat di lantai
 }
 const panel = (g, x, y, z, ry, w, h) => { const q = K.grp(g, x, y, z, ry), s = K.mat(0xe4ded2, .8); K.bx(q, w, h, .012, wallM(), 0, 0, .006, { cast: false }); mould(q, 0, 0, .012, w, h, s); mould(q, 0, 0, .012, w - .12, h - .12, s, .014, .01); return q; };
-const front = (q, w, h, x, y, z, m, line, hd) => { K.bx(q, w - .008, h - .008, .02, m, x, y, z + .01); mould(q, x, y, z + .02, w - .1, h - .1, line, .012, .006); if (hd === "bar") K.rod(q, [x - .07, y, z + .045], [x + .07, y, z + .045], .007, blk()); };      // daun pintu/laci berlis
+export const front = (q, w, h, x, y, z, m, line, hd) => { K.bx(q, w - .008, h - .008, .02, m, x, y, z + .01); mould(q, x, y, z + .02, w - .1, h - .1, line, .012, .006); if (hd === "bar") K.rod(q, [x - .07, y, z + .045], [x + .07, y, z + .045], .007, blk()); };      // daun pintu/laci berlis
 const archShape = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-r, 0); s.lineTo(-r, h - r); s.absarc(0, h - r, r, Math.PI, 0, true); s.lineTo(r, 0); s.closePath(); return s; };
 
 function tvWall(g) {                                                                           // unit TV + rak lengkung marmer berlampu (PDF hal. Living Room)

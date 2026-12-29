@@ -9,7 +9,7 @@ import { environment, motor, person } from "./house3d-more.js";
 
 export const GW = 6, GH = 3.0, GF = -4.75, GP = -3.55, GK = -10.6, GE = -12, GS = 1.8;
 const Q = Math.PI / 2, ZR = -8.2;
-let dkP = null; const plankD = () => dkP || (dkP = (() => { const q = mats().plank.clone(); q.color.set(0xc6b8ae); return q; })());      // papan kayu lebih gelap, sesuai render
+let dkP = null; export const plankD = () => dkP || (dkP = (() => { const q = mats().plank.clone(); q.color.set(0xc6b8ae); return q; })());      // papan kayu lebih gelap, sesuai render
 const WIDE = [[-3.95, 4.55], [ZR, 7.55], [GE, 3.3]], LOW = [[-4.4, 3.02], [ZR, 6.95], [GE, 3.2]];        // garis atap [z, y]: tepi depan, bubungan, tepi belakang
 const at = (P, z) => { const [a, r, b] = P; return z > r[0] ? a[1] + (r[1] - a[1]) * (a[0] - z) / (a[0] - r[0]) : r[1] + (b[1] - r[1]) * (r[0] - z) / (r[0] - b[0]); };
 
@@ -86,6 +86,16 @@ export function gwenPlants(g, dx, z0, w = 3) {                                  
   yucca(g, dx - .25, z0 + .75, 2.1); const p = []; for (let i = 0; i < Math.round(w / .36); i++) p.push([dx - w / 2 + .3 + i * .36, z0 + 1.45 + (i % 2) * .22]); broad(g, p); g.add(blades([[dx + .75, .25, z0 + .6, .8, 60], [dx + 1.05, .2, z0 + .95, .65, 44]], 0x4c7f35, .09, 1));
   [[-.95, .75], [-.45, 1.1], [.3, 1.05]].forEach(([a, b]) => shrub(g, dx + a, z0 + b, .42, 0xc9b52e, 0xe8d23c, 170));
 }
+/** Taman sudut melengkung unit Hook. e0 = sisi kanan rumah terakhir, zb = batas belakang kavling (dinding depan rumah di z=0). */
+export function cornerGarden(g, e0, zb) {
+  const M = mats(), m = bm();
+    const x0 = e0 - 1.5, x1 = e0 + 4.2, zf = 6.3, R = 4.6, shp = (e) => { const s = new THREE.Shape(); s.moveTo(x0, -zf - e); s.lineTo(x1 - R, -zf - e); s.absarc(x1 - R, -(zf - R), R + e, -Q, 0, false); s.lineTo(x1 + e, -zb); s.lineTo(x0, -zb); s.closePath(); return s; }, lay = (s, h, mt) => { const q = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 28 }), mt); q.rotation.x = -Q; q.receiveShadow = true; g.add(q); };
+    // tutup sudut: rumput mulai dari depan teras, tidak menembus rumah
+    const lawn = (e, h, mt) => { const s = shp(e), hole = new THREE.Path(); hole.moveTo(x0 - .01, -1.22); hole.lineTo(e0 + .08, -1.22); hole.lineTo(e0 + .08, -zb + .01); hole.lineTo(x0 - .01, -zb + .01); s.holes = []; const t = new THREE.Shape(); t.moveTo(x0, -zf - e); t.lineTo(x1 - R, -zf - e); t.absarc(x1 - R, -(zf - R), R + e, -Q, 0, false); t.lineTo(x1 + e, -zb); t.lineTo(e0 + .08, -zb); t.lineTo(e0 + .08, -1.22); t.lineTo(x0, -1.22); t.closePath(); lay(t, h, mt); };
+    lawn(.28, .13, M.conc); lawn(0, .17, m.lawn); const e = e0, p = []; for (let i = 0; i < 17; i++) { const a = i / 16; p.push([x0 + .3 + a * 4.6, 4.1 - Math.max(0, a - .55) * 5.5 + (i % 2) * .2]); } broad(g, p, 0x3f8033, .72); broad(g, p.map(([x, z]) => [x + .15, z - .35]), 0x4f9040, .8);
+    yucca(g, e - .75, 2.6, 2.6); yucca(g, e + 1.3, 1.5, 2.3); yucca(g, e + 2.3, -5.6, 2.2); g.add(blades([[e + 3.0, .3, .6, 1.1, 70], [e + 2.2, .25, 2.0, .9, 60], [e + 1.6, .25, -2.2, .9, 60]], 0x6d9a55, .06, 1)); [[1.1, -4.2], [2.6, -3.0], [3.3, -5.2]].forEach(([a, z]) => shrub(g, e + a, z, .5, 0xc9b52e, 0xe8d23c, 170)); leafTree(g, e + 3.2, -6.4, 5.2, 1.2, 0x5d8c3a, 600);
+    const rd = M.joint.clone(); rd.color.set(0x55575c); g.add(bxm(7, .05, 44, rd, e0 + 8.3, .021, -9)); [-3, -10, -17].forEach((z) => g.add(bxm(.14, .02, 2.4, M.white, e0 + 8.3, .05, z))); 
+}
 export function buildNewGwen(o = {}) {
   const g = new THREE.Group(), n = 4, total = n * GW, gx = -total / 2, row = new THREE.Group(), M = mats(), m = bm(); row.position.set(gx, 0, -GF); g.add(row);
   const bays = [], doors = [], cars = [[0xeef0f3, 4.5, 1.36], [0xdfe4ea, 4.6, 1.34], [0x2a3140, 4.5, 1.4], [0xe9e4dc, 4.6, 1.38]];
@@ -98,14 +108,8 @@ export function buildNewGwen(o = {}) {
   if (!o.hook) doors.push({ x: gx + total, w: 0, garden: () => {} });
   environment(g, { x0: gx, x1: gx + total, doors, bays, flowers: false, bg: null, lamps: o.hook ? [gx - 1.5] : null }); g.add(motor(bays[1].x - 1.75 * (o.hook ? -1 : 1), 2.4, 0x23262c, Q));
   g.add(person(gx + (o.hook ? 14 : 3.9), 4.4, 0x6a6258), person(gx + (o.hook ? 14.6 : 4.5), 4.6, 0xe9e6e0, 1.65, 0xe9e6e0));
-  if (o.hook) {                                                                                 // taman sudut melengkung seperti render: rumput, kerb batu, barisan daun lebar, yucca, palem
-    const x0 = gx + total - 1.5, x1 = gx + total + 4.2, zb = GE - GF, zf = 6.3, R = 4.6, shp = (e) => { const s = new THREE.Shape(); s.moveTo(x0, -zf - e); s.lineTo(x1 - R, -zf - e); s.absarc(x1 - R, -(zf - R), R + e, -Q, 0, false); s.lineTo(x1 + e, -zb); s.lineTo(x0, -zb); s.closePath(); return s; }, lay = (s, h, mt) => { const q = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 28 }), mt); q.rotation.x = -Q; q.receiveShadow = true; g.add(q); };
-    // tutup sudut: rumput mulai dari depan teras, tidak menembus rumah
-    const lawn = (e, h, mt) => { const s = shp(e), hole = new THREE.Path(); hole.moveTo(x0 - .01, -1.22); hole.lineTo(gx + total + .08, -1.22); hole.lineTo(gx + total + .08, -zb + .01); hole.lineTo(x0 - .01, -zb + .01); s.holes = []; const t = new THREE.Shape(); t.moveTo(x0, -zf - e); t.lineTo(x1 - R, -zf - e); t.absarc(x1 - R, -(zf - R), R + e, -Q, 0, false); t.lineTo(x1 + e, -zb); t.lineTo(gx + total + .08, -zb); t.lineTo(gx + total + .08, -1.22); t.lineTo(x0, -1.22); t.closePath(); lay(t, h, mt); };
-    lawn(.28, .13, M.conc); lawn(0, .17, m.lawn); const e = gx + total, p = []; for (let i = 0; i < 17; i++) { const a = i / 16; p.push([x0 + .3 + a * 4.6, 4.1 - Math.max(0, a - .55) * 5.5 + (i % 2) * .2]); } broad(g, p, 0x3f8033, .72); broad(g, p.map(([x, z]) => [x + .15, z - .35]), 0x4f9040, .8);
-    yucca(g, e - .75, 2.6, 2.6); yucca(g, e + 1.3, 1.5, 2.3); yucca(g, e + 2.3, -5.6, 2.2); g.add(blades([[e + 3.0, .3, .6, 1.1, 70], [e + 2.2, .25, 2.0, .9, 60], [e + 1.6, .25, -2.2, .9, 60]], 0x6d9a55, .06, 1)); [[1.1, -4.2], [2.6, -3.0], [3.3, -5.2]].forEach(([a, z]) => shrub(g, e + a, z, .5, 0xc9b52e, 0xe8d23c, 170)); leafTree(g, e + 3.2, -6.4, 5.2, 1.2, 0x5d8c3a, 600);
-    const rd = M.joint.clone(); rd.color.set(0x55575c); g.add(bxm(7, .05, 44, rd, gx + total + 8.3, .021, -9)); [-3, -10, -17].forEach((z) => g.add(bxm(.14, .02, 2.4, M.white, gx + total + 8.3, .05, z))); 
-  } else leafTree(g, gx + total + 2.6, 3.2, 5.6, 1.5, 0x7aa83e, 600);
+  if (o.hook) cornerGarden(g, gx + total, GE - GF);
+  else leafTree(g, gx + total + 2.6, 3.2, 5.6, 1.5, 0x7aa83e, 600);
   const back = new THREE.Group(); back.name = "latar"; g.add(back); for (let k = 0; k < 13; k++) leafTree(back, -42 + k * 7 + (k % 2) * 1.5, -19 - (k % 3) * 4, 11 + (k % 4) * 1.6, 5.4, k % 3 ? 0x456f2f : 0x54803a, 2000, .085);
   return g;
 }
