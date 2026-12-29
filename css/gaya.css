@@ -100,18 +100,27 @@ button { font-family: inherit; }
 
 /* halaman pilihan */
 .ada-pilihan { overflow: hidden; } .ada-pilihan .mp-aksi, .ada-pilihan .wa { visibility: hidden; }
-.gerbang { position: fixed; inset: 0; z-index: 70; display: flex; overflow-y: auto; background: #fff; }
+.gerbang { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: linear-gradient(#a9c8ea, #c3daf2 46%); }
 .gerbang[hidden] { display: none; }
-.gerbang__in { width: min(1120px, 100%); margin: auto; box-sizing: border-box; padding: 40px 32px; }
-.gerbang__kop { display: flex; align-items: center; gap: 18px; margin-bottom: 34px; }
-.gerbang__logo { height: 62px; width: auto; }
-.gerbang h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-size: clamp(25px, 4vw, 42px); font-weight: 400; line-height: 1.1; }
-.gerbang p { margin: 5px 0 0; font-size: 15.5px; color: var(--soft); }
-.gerbang__pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.pil { display: block; padding: 0; border: 0; text-align: left; color: var(--ink); background: none; cursor: pointer; }
-.pil img { display: block; width: 100%; height: min(52vh, 460px); object-fit: cover; transition: opacity .25s; } .pil:hover img { opacity: .9; }
-.pil b { display: block; margin-top: 16px; font-size: 19px; font-weight: 600; } .pil:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.pil small { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.45; color: var(--soft); }
+/* HP: foto utuh selebar layar menempel di bawah, langitnya diteruskan ke atas sebagai tempat nama */
+.gerbang__foto { position: absolute; left: 0; bottom: min(0px, calc(100% - 150vw - 190px)); width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 17%); mask-image: linear-gradient(transparent, #000 17%); }
+.gerbang__kop { position: absolute; z-index: 1; left: 0; right: 0; top: max(30px, calc((100% - 150vw - 120px) * .42)); text-align: center; }
+.gerbang__logo { display: block; height: 58px; width: auto; margin: 0 auto 14px; }
+.gerbang h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-size: clamp(28px, 8.4vw, 40px); font-weight: 400; line-height: 1.1; letter-spacing: .01em; }
+.gerbang p { margin: 7px 0 0; font-size: 15px; color: #33424f; }
+.gerbang__pilih { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: grid; gap: 9px; }
+.gerbang__pilih button { height: 54px; border: 0; border-radius: 2px; font-size: 16px; font-weight: 500; cursor: pointer; transition: background .15s; }
+#pilih-tur { color: #fff; background: var(--ink); } #pilih-tur:hover { background: #3a3a3a; }
+#pilih-peta { color: var(--ink); background: #fff; } #pilih-peta:hover { background: #efefec; }
+@media (min-width: 760px) and (orientation: landscape) {
+  .gerbang { display: grid; grid-template-columns: 1fr 50vw; grid-template-rows: 1fr auto auto 1fr; column-gap: 4vw; padding-left: 7vw; background: #fff; }
+  .gerbang[hidden] { display: none; }
+  .gerbang__foto { position: static; grid-column: 2; grid-row: 1 / -1; width: 100%; height: 100vh; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: none; mask-image: none; }
+  .gerbang__kop { position: static; grid-column: 1; grid-row: 2; text-align: left; }
+  .gerbang__logo { height: 84px; margin: 0 0 26px; } .gerbang h2 { font-size: clamp(30px, 3.9vw, 66px); } .gerbang p { margin-top: 12px; font-size: 18px; color: var(--soft); }
+  .gerbang__pilih { position: static; grid-column: 1; grid-row: 3; grid-template-columns: 190px 190px; margin-top: 40px; }
+  #pilih-peta { box-shadow: inset 0 0 0 1px var(--ink); }
+}
 button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .house-view button:focus-visible { outline-color: #fff; }
 
 /* tampilan 3D: gelap netral, gambar penuh sampai tepi */
@@ -133,7 +142,6 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
   .stage__scroll { margin: 0 -18px; width: auto; }
   .mp-aksi { position: fixed; left: 18px; right: 86px; bottom: 19px; z-index: 30; flex-direction: row; margin: 0; } .mp-aksi button { flex: 1; padding: 0 8px; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.14); }
   .zoom-controls { right: 18px; bottom: 88px; }
-  .gerbang__in { padding: 26px 18px; margin: 0; } .gerbang__kop { margin-bottom: 22px; gap: 14px; } .gerbang__logo { height: 46px; } .gerbang__pilih { grid-template-columns: 1fr; gap: 22px; } .pil img { height: 28vh; min-height: 170px; } .pil b { margin-top: 11px; font-size: 18px; } .pil small { font-size: 14px; }
 }
 @media (min-width: 700px) { .cari { align-items: center; } }
-@media (prefers-reduced-motion: reduce) { .pil img, .tipe__warna button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gerbang__pilih button, .tipe__warna button { transition: none; } }

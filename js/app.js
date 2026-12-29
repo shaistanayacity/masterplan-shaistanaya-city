@@ -301,7 +301,7 @@
   // ---------- Tur 3D: naik motor, jalan kaki, lihat dari atas (js/kawasan-view.js) ----------
   const kwView = document.getElementById("kawasan"), kwBody = document.getElementById("kw-body"), kwPlace = document.getElementById("kw-place"), pilihan = document.getElementById("pilihan");
   let kawasan = null, kwAbort = null, kwSeq = 0;
-  const bukaPilihan = () => { pilihan.hidden = false; document.body.classList.add("ada-pilihan"); }, tutupPilihan = () => { pilihan.hidden = true; document.body.classList.remove("ada-pilihan"); };
+  const bilah = document.getElementById("warna-bilah"), bukaPilihan = () => { bilah.content = "#c3daf2"; pilihan.hidden = false; document.body.classList.add("ada-pilihan"); }, tutupPilihan = () => { bilah.content = "#ffffff"; pilihan.hidden = true; document.body.classList.remove("ada-pilihan"); };
   function closeKawasan() { kwSeq++; if (kwAbort) kwAbort(); kwAbort = null; if (kawasan) kawasan.dispose(); kawasan = null; kwBody.innerHTML = ""; kwView.hidden = true; }
   function openKawasan() {
     if (!kwView.hidden) return; closePopup(); tutupPilihan(); const seq = ++kwSeq, sentuh = matchMedia("(pointer: coarse)").matches; kwView.hidden = false; kwBody.innerHTML = ""; kwPlace.textContent = "Shaistanaya City";
