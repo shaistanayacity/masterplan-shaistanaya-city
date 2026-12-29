@@ -1,6 +1,7 @@
 // Perlengkapan interior detail (dipakai interior Arnica): material kayu/kain/marmer, perabot membulat, tirai voil, lukisan, lampu, dekorasi.
 // Gaya mengikuti dokumen desain interior Arnica Pool dari Studio LBA. Satuan meter.
 import * as THREE from "./vendor/three.module.js";
+import { redup, warna } from "./suasana.js";
 
 const R = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const memo = new Map(); export const once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };
@@ -62,10 +63,10 @@ export function spot(g, x, y, z) { cy(g, .055, .055, .012, mat(0xf4efe6, .5), x,
 // ---------- tirai & jendela ----------
 export function sheer(g, x, y0, z, w, h, ry = 0, o = {}) {                                       // tirai voil berlipat halus (satu mesh)
   const n = Math.round(w * 96), geo = new THREE.PlaneGeometry(w, h, n, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 46 + Math.sin(p.getX(i) * 9) * 1.6) * .028); { const u = geo.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w * 3, u.getY(i) * h * 3); } geo.computeVertexNormals();
-  const m = o.solid ? once("drape" + o.solid, () => new THREE.MeshStandardMaterial({ map: weave(o.solid, 0x554433, .2), roughness: 1, side: THREE.DoubleSide })) : once("sheer", () => new THREE.MeshStandardMaterial({ color: 0xfff6e6, roughness: 1, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, emissive: 0xffe9c8, emissiveIntensity: .16 }));
+  const m = o.solid ? once("drape" + o.solid, () => new THREE.MeshStandardMaterial({ map: weave(o.solid, 0x554433, .2), roughness: 1, side: THREE.DoubleSide })) : once("sheer", () => redup(new THREE.MeshStandardMaterial({ color: 0xfff6e6, roughness: 1, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, emissive: 0xffe9c8, emissiveIntensity: .16 }), .01));
   const q = new THREE.Mesh(geo, m); q.position.set(x, y0 + h / 2, z); q.rotation.y = ry; g.add(q); return q;
 }
-const skyM = () => once("sky", () => new THREE.MeshBasicMaterial({ map: tex(64, 256, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#cfe0ee"); q.addColorStop(.55, "#fff2da"); q.addColorStop(.75, "#f6dcb2"); q.addColorStop(.8, "#b9b48c"); q.addColorStop(1, "#8f9468"); c.fillStyle = q; c.fillRect(0, 0, w, h); }, false) }));
+const skyM = () => once("sky", () => warna(new THREE.MeshBasicMaterial({ map: tex(64, 256, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#cfe0ee"); q.addColorStop(.55, "#fff2da"); q.addColorStop(.75, "#f6dcb2"); q.addColorStop(.8, "#b9b48c"); q.addColorStop(1, "#8f9468"); c.fillStyle = q; c.fillRect(0, 0, w, h); }, false) }), 0x1c2742));
 export function glassWin(g, x, y0, z, w, h, ry, panes = 2, view = true) {                       // bingkai aluminium hitam; view = pemandangan terang di luar
   const q = grp(g, x, y0, z, ry), k = mat(0x17161a, .45); if (view) pl(q, w, h, skyM(), 0, h / 2, -.05);
   bx(q, w, .06, .1, k, 0, h - .03, 0); bx(q, w, .05, .1, k, 0, .025, 0); for (let i = 0; i <= panes; i++) bx(q, .055, h, .09, k, -w / 2 + w * i / panes, h / 2, 0);

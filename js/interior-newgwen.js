@@ -3,6 +3,7 @@
 // kamar mandi (ujung lorong), dapur, dan area servis.
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
+import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
 
 const W = 5.4, D = 9.0, HL = 4.8, HB = 2.8, ZB = -4.4;           // lebar, panjang, tinggi ruang tamu, tinggi belakang, batas depan/belakang
 export const M = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
@@ -296,7 +297,9 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const mk = walk && walk.maket ? { on: false, mode: "utuh", az: .65, el: .5, zoom: 1, spin: true, lift: 0, top: 30, low: -5, badges: [] } : null;
   const FAR = 1e4, planes = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]].map((n) => new THREE.Plane(new THREE.Vector3(...n), FAR));
   if (mk) renderer.clippingPlanes = planes;
-  const skyBg = scene.background, mkBg = new THREE.Color(0xe6dfcf); let roof = null;
+  const dayBg = scene.background; let skyBg = dayBg, mkBg = new THREE.Color(0xe6dfcf), nightBg = null, roof = null;
+  const lampu = lampuAdegan(scene, { hemi: [.3, 0xcfd3ea], sun: [.04, 0x9db4ff], point: [2.1, 0xffd9a0] });
+  const offSuasana = onSuasana((n) => { lampu(n); if (n && !nightBg) nightBg = nightSky(false); skyBg = n ? nightBg : dayBg; mkBg = new THREE.Color(n ? 0x20263a : 0xe6dfcf); scene.background = mk && mk.on ? mkBg : skyBg; scene.environmentIntensity = opts.rich ? (n ? .2 : .42) : 1; if (opts.rich) renderer.toneMappingExposure = n ? 1.12 : 1.02; });
   const roofs = () => { if (!roof) { roof = []; scene.traverse((o) => { if (o.name === "ceil2") roof.push([o, o.position.y]); }); } return roof; };
   function leaveMaket() {
     if (!mk || !mk.on) return; mk.on = false; el.classList.remove("hv-maket"); planes.forEach((q) => { q.constant = FAR; }); scene.background = skyBg;
@@ -405,5 +408,5 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     if (walk && walkOn && !tw) stepWalk(dt);
     renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
-  return { goTo, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+  return { goTo, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
