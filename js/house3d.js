@@ -117,7 +117,7 @@ const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5
 
 const MODELS = () => ({ arnica: { build: buildArnica, target: [0, 5.5, 0], pos: [-10, 3.2, 40], rich: true },
   "arnica-hook": { build: () => buildArnica({ hook: true }), target: [3, 5, 0], pos: [26, 4, 36], rich: true }, ...EXTRA_MODELS, ...FASUM_MODELS,
-  bianca: { build: () => buildBianca(), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-hook": { build: () => buildBianca({ hook: true }), target: [-3, 4.4, 0], pos: [-26, 3.6, 28], rich: true } });      // fungsi: modul saling impor, jadi dibaca saat dipakai
+  bianca: { build: () => buildBianca(), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-deluxe": { build: () => buildBianca({ deluxe: true }), target: [0, 4.6, 0], pos: [-15, 3.4, 33], rich: true }, "bianca-hook": { build: () => buildBianca({ hook: true, deluxe: true }), target: [-3, 4.4, 0], pos: [-26, 3.6, 28], rich: true } });      // fungsi: modul saling impor, jadi dibaca saat dipakai
 
 export function has(name) { return !!MODELS()[name]; }
 

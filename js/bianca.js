@@ -50,9 +50,12 @@ export function biancaBody(o = {}) {
   // teras dapur: lantai abu, kitchen set di dinding belakang rumah
   const y = .1; bx(tile(0xa39e94, 0x85817a), 3, 6, 0, y, ZBB, ZB, flat(1.6)); biancaKitchen(bx, B, y);
   // taman + tembok kavling
-  bx(m.lawn, 0, 3, 0, .08, ZE, ZB); bx(m.lawn, 3, 6, 0, .08, ZE, ZBB); [0, 1, 2].forEach((i) => bx(M.conc, 3.2 + (i % 2) * .25, 3.85 + (i % 2) * .25, .08, .115, ZBB - .75 - i * .62, ZBB - .35 - i * .62));
+  if (o.deluxe) {                                                                               // Deluxe: kamar tidur lantai 1 di sisi kiri taman, atap datar
+    bx(W, 0, 3, 0, BH, ZE, ZB); bx(m.slate, -.05, 3.12, BH, BH + .14, ZE - .1, ZB); const gl = new THREE.Group(); gl.rotation.y = o.mirror ? -Math.PI / 2 : Math.PI / 2; gl.position.set(X(3), 0, o.mirror ? -11.5 : -10.1); g.add(gl); const b2 = new Bag(); paneFn((mt, a, b, y0, y1, z0, z1, u) => b2.box(mt, a, b, y0, y1, Math.min(z0, z1), Math.max(z0, z1), u), (x) => x, M)(0, 1.4, .1, 2.35, .005, 2); b2.flush(gl);
+  } else bx(m.lawn, 0, 3, 0, .08, ZE, ZB);
+  bx(m.lawn, 3, 6, 0, .08, ZE, ZBB); [0, 1, 2].forEach((i) => bx(M.conc, 3.2 + (i % 2) * .25, 3.85 + (i % 2) * .25, .08, .115, ZBB - .75 - i * .62, ZBB - .35 - i * .62));
   const h = 2.4, hb = 1.4; [[0, .08], [5.92, 6]].forEach(([a, b]) => { bx(W, a, b, 0, h, ZE, ZB); bx(M.white, a - .01, b + .01, h, h + .07, ZE - .1, ZB); }); bx(W, 0, 6, 0, hb, ZE - .1, ZE); bx(M.white, 0, 6, hb, hb + .07, ZE - .13, ZE + .02);
-  B.flush(g); biancaGarden(g, X); g.add(biancaTop(o.mirror)); return g;
+  B.flush(g); biancaGarden(g, X, o.deluxe); g.add(biancaTop(o.mirror)); return g;
 }
 export function biancaKitchen(bx, B, y) {                                                       // kitchen set kayu dengan mesin cuci, keramik putih, ambalan LED (PDF hal. Kitchen)
   const M = mats(), m = bm(), a = 4.2, b = 5.9, z = ZB, w = walnut(), O = oak(), mt = marble(), wt = tile(0xe9e4da, 0xbdb6a8);
@@ -60,7 +63,8 @@ export function biancaKitchen(bx, B, y) {                                       
   bx(M.black, b - .28, b - .275, y + .06, y + .82, z - .565, z - .56); bx(wt, a, b, y + .88, y + 1.42, z - .015, z, (x, yy) => [x * 6, yy * 12]); bx(w, a, b, y + 1.42, y + 1.46, z - .26, z); bx(w, a, b, y + 1.46, y + 1.72, z - .03, z); bx(M.lamp, a + .05, b - .05, y + 1.405, y + 1.42, z - .05, z - .035); bx(M.black, b - .62, b, y + 1.36, y + 1.42, z - .4, z);
   bx(m.steel, a + .1, a + .52, y + .88, y + .885, z - .46, z - .14); bx(M.black, b - .56, b - .06, y + .88, y + .9, z - .48, z - .12);
 }
-export function biancaGarden(g, X = (x) => x) {
+export function biancaGarden(g, X = (x) => x, deluxe = false) {
+  if (deluxe) { const f = [0xd96aa0, 0xf1efe8, 0xe9a13a]; for (let i = 0; i < 4; i++) shrub(g, X(3.45 + i * .72), ZE + .42, .32 + (i % 3) * .08, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? f[i % 3] : 0, 100); leafTree(g, X(5.2), ZE + 1.15, 3.4, .8, 0x7fae40, 360); return; }
   const fc = [0xd96aa0, 0xf1efe8, 0xe9a13a]; for (let i = 0; i < 7; i++) shrub(g, X(.5 + i * .83), ZE + .42, .32 + (i % 3) * .08, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? fc[i % 3] : 0, 100); shrub(g, X(.45), -9.1, .36, 0x4c7a34, fc[0], 90); shrub(g, X(5.5), ZE + 1.15, .5, 0x3f6b30, 0, 120); leafTree(g, X(1.0), ZE + 1.4, 3.6, .9, 0x7fae40, 400);
 }
 /** Sisi sudut unit Hook (menghadap jalan samping, ke arah -x): volume putih polos + pelana samping berjendela tinggi, papan kayu di bawah. */
@@ -80,7 +84,7 @@ export function buildBianca(o = {}) {
   const bays = [], doors = [], cars = [[0xd7dade, 4.5, 1.42], [0x1b1d22, 4.6, 1.45], [0xc9ced6, 4.6, 1.4], [0x7d2323, 4.2, 1.4]];
   const strip = (gg, dx, gw, z0, z1) => { const w = 1.32, a = 1.05; gg.add(bxm(w, .16, z1 - a, M.conc, dx, .1, (a + z1) / 2)); gg.add(bxm(w - .16, .06, z1 - a - .16, m.lawn, dx, .18, (a + z1) / 2)); const fc = [0xd96aa0, 0xf1efe8, 0xc9487a]; for (let i = 0; i < 6; i++) shrub(gg, dx + (i % 2 ? .3 : -.3), a + .4 + i * .42, .3 + (i % 3) * .06, i % 2 ? 0x4c7a34 : 0x5f8f3a, i % 2 ? fc[i % 3] : 0, 100); leafTree(gg, dx, z1 - 1.0, 4.4, .95, 0x86b244, 460); };
   for (let i = 0; i < n; i++) {
-    const mirror = !!o.hook && i === 0, u = new THREE.Group(); u.position.x = i * BW; u.add(biancaFront({ mirror, pil: mirror ? [0, 0] : [1, i === n - 1] }), biancaBody({ mirror })); row.add(u);
+    const mirror = !!o.hook && i === 0, u = new THREE.Group(); u.position.x = i * BW; u.add(biancaFront({ mirror, pil: mirror ? [0, 0] : [1, i === n - 1] }), biancaBody({ mirror, deluxe: o.deluxe })); row.add(u);
     const x = gx + i * BW; bays.push({ x: x + (mirror ? 4.1 : 1.9), car: cars[i] }); doors.push({ x: x + (mirror ? .75 : 5.25), w: 1.4, garden: strip });
   }
   if (o.hook) row.add(biancaCorner());
