@@ -4,7 +4,7 @@ import * as THREE from "./vendor/three.module.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EXTRA_MODELS, addCornerWing, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./house3d-fasum.js";
-import { arnicaUnit, arnicaRecess, leafTree, shrub } from "./arnica-facade.js";
+import { arnicaUnit, arnicaRecess, arnicaBack, leafTree, shrub } from "./arnica-facade.js";
 
 export function canvasTex(w, h, draw) {
   const c = document.createElement("canvas");
@@ -20,7 +20,7 @@ export function canvasTex(w, h, draw) {
 // Satuan gambar: 1 = lebar satu rumah (W = 6 m). Pola deretan di foto: [pilaster][dinding dalam][A][B]
 // dan diulang; B = cermin A, A+B berbagi balkon, kaca, dan kanopi satu bentang.
 const W = 6, G = .6, H1 = .91, RISE = .5, T = H1 + RISE;     // G: tinggi lantai bawah, H1: tinggi dinding atas
-const D = 13;
+const D = 7.2;                                                  // dalam lantai atas; bagian belakang (kamar menjorok, dapur, kolam/taman) ada di arnicaBack
 
 export function drawMirrored(c, w, mirror) { if (mirror) { c.translate(w, 0); c.scale(-1, 1); } }
 
@@ -35,7 +35,7 @@ export function box(w, h, d, mat, x, y, z, cast = true) {
 export function buildArnica(opts = {}) {
   const g = new THREE.Group();
   const gh = G * W, h1 = H1 * W, rise = RISE * W, topH = T * W;       // meter
-  const sideMat = new THREE.MeshStandardMaterial({ color: 0xcfd3e0, roughness: .85 });
+  const sideMat = new THREE.MeshStandardMaterial({ color: 0xdccfba, roughness: .9 });
   const roofTex = canvasTex(256, 256, (c, w, h) => {
     c.fillStyle = "#313a4b"; c.fillRect(0, 0, w, h); c.strokeStyle = "#252c3a"; c.lineWidth = 2;
     for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
@@ -45,14 +45,13 @@ export function buildArnica(opts = {}) {
   const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: .55 });
 
   const shape = new THREE.Shape();
-  [[0, 0], [W, 0], [W, h1], [W / 2, topH], [0, h1]].forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y));
+  [[0, 3.3], [W, 3.3], [W, h1], [W / 2, topH], [0, h1]].forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y));
   const prismGeo = new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: false });
   const slopeLen = Math.hypot(W / 2, rise) + .25;
 
   const ZG = -.75;                                                                   // muka lantai bawah mundur: lantai atas menjorok 75 cm
   function unit(x0, mirror, solo) {
     const u = new THREE.Group(); u.position.x = x0;
-    u.add(box(W, gh, D + ZG, sideMat, W / 2, gh / 2, ZG - (D + ZG) / 2));
     const prism = new THREE.Mesh(prismGeo, sideMat); prism.position.set(0, gh, -D); prism.castShadow = prism.receiveShadow = true; u.add(prism);
     u.add(arnicaUnit({ W, gh, fl: gh + .5, gt: gh + 3.05, eave: gh + h1, apex: gh + topH, zG: ZG, zU: 0, win: [.8, 2.2], door: [4.25, 5.2], gl: 2.62, mirror, solo }));
     [-1, 1].forEach((s) => {
@@ -61,7 +60,8 @@ export function buildArnica(opts = {}) {
     });
     return u;
   }
-  function pair(x0) { const p = new THREE.Group(); p.position.x = x0; p.add(unit(0, false), unit(W, true)); return p; }
+const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5, h1, zG: ZG, zK: -5.2, zB: -8.4, zE: -11.8, mirror, kind }); y.position.x = x; return y; };
+  function pair(x0, kind) { const p = new THREE.Group(); p.position.x = x0; p.add(unit(0, false), unit(W, true), yard(0, false, kind), yard(W, true, kind)); return p; }
   const spacer = (x0, end) => { const q = arnicaRecess({ pw: .12 * W, rw: end ? 0 : .3 * W, gh, h: gh + h1 + .2, zG: ZG, zU: 0, D }); q.position.x = x0; return q; };   // pilaster putih + dinding ceruk berjendela sempit
   const spW = .42 * W, blockW = spW + 2 * W;
   const hook = !!opts.hook;
@@ -69,11 +69,11 @@ export function buildArnica(opts = {}) {
   const row = new THREE.Group();
   for (let k = 0; k < (hook ? 1 : 2); k++) {
     row.add(spacer(k * blockW));
-    row.add(pair(k * blockW + spW));
+    row.add(pair(k * blockW + spW, k ? "garden" : "pool"));                            // pasangan kiri: kolam renang, pasangan kanan: taman
   }
-  if (hook) { row.add(spacer(blockW)); row.add(unit(blockW + spW, false, true)); }
+  if (hook) { row.add(spacer(blockW)); row.add(unit(blockW + spW, false, true), yard(blockW + spW, false, "garden")); }
   row.add(spacer(hook ? blockW + spW + W : 2 * blockW, true));                        // pilaster penutup kanan
-  if (hook) { addCornerWing(row, { x: total, W, gh, h1, D, sideMat, roofMat, upper: true }); total += 5; }
+  if (hook) { addCornerWing(row, { x: total, W, gh, h1, D: 11, sideMat, roofMat, upper: true }); total += 5; }
   row.position.x = -total / 2;
   g.add(row);
 
@@ -109,7 +109,8 @@ export function buildArnica(opts = {}) {
         person(gx + 8.5, 2.5, 0xf1f1f1), person(gx + 9.7, 2.7, 0xd96b8c, 1.2, 0x555b6e));
 
   leafTree(g, gx + total + (hook ? 5 : 2.2), hook ? 5.2 : 3.4, 6.5, 1.8, 0x7aa83e, 700);
-  for (let k = 0; k < 13; k++) leafTree(g, -42 + k * 7 + (k % 2) * 1.5, -D - 9 - (k % 3) * 4, 13 + (k % 4) * 2, 5.8, k % 3 ? 0x456f2f : 0x54803a, 2400, .085);      // pepohonan latar
+  const back = new THREE.Group(); back.name = "latar"; g.add(back);
+  for (let k = 0; k < 13; k++) leafTree(back, -42 + k * 7 + (k % 2) * 1.5, -22 - (k % 3) * 4, 13 + (k % 4) * 2, 5.8, k % 3 ? 0x456f2f : 0x54803a, 2400, .085);      // pepohonan latar
   return g;
 }
 
@@ -133,7 +134,7 @@ export function mount(el, name) {
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  if (def.rich) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16 }); }
+  if (def.rich) { const bl = new THREE.DirectionalLight(0xfff0dc, 1.3); bl.position.set(-12, 22, -30); scene.add(bl); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16 }); }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   el.appendChild(renderer.domElement);
@@ -156,8 +157,9 @@ export function mount(el, name) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
-  let raf = 0;
-  const loop = () => { raf = requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); };
+  let raf = 0; const latar = scene.getObjectByName("latar");
+  const loop = () => { raf = requestAnimationFrame(loop); controls.update(); if (latar) latar.visible = camera.position.z > -9;   // pohon latar disembunyikan saat dilihat dari belakang
+    renderer.render(scene, camera); };
   loop();
 
   return function dispose() {
