@@ -1,4 +1,4 @@
-// NEW GWEN (36/72, 1 lantai, 6 x 12 m): fasad, badan, atap, dan deretan rumah untuk Tampak Luar. Mengikuti render resmi + denah pemilik.
+// NEW GWEN (42/72, 1 lantai, 6 x 12 m): fasad, badan, atap, dan deretan rumah untuk Tampak Luar. Mengikuti render resmi + denah pemilik.
 // Koordinat denah: x 0..6, z 0 = batas depan kavling, ke belakang negatif; dinding depan z=-4.75, dapur terbuka mulai z=-10.6, batas belakang z=-12.
 // Kiri (x 0..1.8) atap rendah; kanan atap tinggi dengan kotak kisi-kisi; teras lengkung di x 4.5..6. mirror = rumah pasangan (dua teras berdempetan).
 import * as THREE from "./vendor/three.module.js";

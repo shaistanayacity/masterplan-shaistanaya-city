@@ -1,4 +1,4 @@
-// Interior 3D NEW GWEN (36/72, 1 lantai, 6 x 12 m). Denah & ukuran dari pemilik data; gaya perabot dari dokumen desain Studio LBA (Gwen):
+// Interior 3D NEW GWEN (42/72, 1 lantai, 6 x 12 m). Denah & ukuran dari pemilik data; gaya perabot dari dokumen desain Studio LBA (Gwen):
 // putih klasik berlis, kabinet abu tua, marmer, kayu oak. hook=true: unit sudut (jendela samping, dapur di dalam, taman melingkar).
 // Koordinat sama dengan js/newgwen.js. Kiri: kamar anak (depan), kamar mandi, kamar utama (belakang). Kanan: ruang tamu, ruang makan, dapur.
 import * as THREE from "./vendor/three.module.js";
