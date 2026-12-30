@@ -5,6 +5,7 @@ import * as THREE from "./vendor/three.module.js";
 import { Bag, mats, arnicaUnit, leafTree, shrub } from "./arnica-facade.js";
 import { walnut, oak, marble, tile, wash } from "./interior-kit.js";
 import { environment, motor, person } from "./house3d-more.js";
+import { cornerGarden } from "./newgwen.js";
 
 export const BW = 6, BH = 3.0, BY2 = 3.25, BYC = 6.05, BE = 7.6, BA = 9.6, ZF = -5, ZU = -4.25, ZR = -4.5, ZB = -8.5, ZBB = -9.75, ZE = -12;
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: .85, ...o });
@@ -90,9 +91,7 @@ export function buildBianca(o = {}) {
   if (o.hook) row.add(biancaCorner());
   environment(g, { x0: gx, x1: gx + total, doors, bays, flowers: false, bg: null }); g.add(motor(bays[1].x + 1.75, 2.2, 0xc0262d, .35));
   g.add(person(gx + 9.9, 5.2, 0x5c86a8), person(gx + 10.5, 5.3, 0x3f8a5a, 1.65, 0x3f8a5a));
-  if (o.hook) {                                                                               // taman sudut: rumput, pagar tanaman rendah, semak bunga, pohon besar
-    g.add(bxm(5.6, .12, 13.5, m.lawn, gx - 2.95, .08, -.6)); for (let i = 0; i < 11; i++) shrub(g, gx - 5.3 + i * .52, 5.6, .42, 0x4f8034, 0, 130); for (let i = 0; i < 18; i++) shrub(g, gx - 5.4, 5.1 - i * .62, .42, 0x4f8034, 0, 130); [[-1.0, 1.6, 0xc9487a], [-1.7, .6, 0xf1efe8], [-1.1, -.8, 0xd96aa0], [-1.2, -2.6, 0xe9a13a]].forEach(([x, z, c]) => shrub(g, gx + x, z, .6, 0x4c7a34, c, 170)); leafTree(g, gx - 4.6, -6.4, 6.4, 1.8, 0x6f9c3c, 800);
-  }
+  if (o.hook) { const t = new THREE.Group(); t.scale.x = -1; cornerGarden(t, -gx, -12); g.add(t); }          // taman sudut melengkung, sisi kiri (cermin dari Hook lain)
   leafTree(g, gx + total + 2.4, 3.4, 6.5, 1.8, 0x7aa83e, 700); const back = new THREE.Group(); back.name = "latar"; g.add(back); for (let k = 0; k < 13; k++) leafTree(back, -42 + k * 7 + (k % 2) * 1.5, -20 - (k % 3) * 4, 13 + (k % 4) * 2, 5.8, k % 3 ? 0x456f2f : 0x54803a, 2200, .085);
   return g;
 }
