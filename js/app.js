@@ -403,7 +403,7 @@
     const pil = (x, y, t, off) => chip(L, "mp-blok" + (off ? " mp-blok--off" : ""), K(x), K(y), 12 + t.length * 13, 26, t, 19), off = ["E2", "E5", "E6", "E9", "E10", "E11"], done = new Set(), bawah = { B1: 1, B2: 1, F1: 1 };
     data.blocks.forEach((b) => { if (/^A-/.test(b.id) || b.id === "E3" || b.id === "E1" || done.has(b.id)) return; const q = { l: b.box.left * 14.14, t: b.box.top * 20, w: b.box.width * 14.14, h: b.box.height * 20 }; done.add(b.id); if (b.orientation === "col") pil(q.l + q.w / 2, bawah[b.id] ? q.t + q.h + 9 : q.t - 9, b.id); else pil(q.l + q.w + 15, q.t + q.h / 2, b.id); });
     pil(650, 597, "E3"); pil(780, 751, "E1"); pil(660, 462, "RUKO A"); (window.MASTERPLAN_LAHAN || []).forEach((b) => { if (!off.includes(b.id)) return; b.id === "E11" ? pil(724, 1107, b.id, 1) : b.v ? pil((b.x[0] + b.x[1]) / 2, b.y[0] - 9, b.id, 1) : pil(b.x[b.x.length - 1] + 16, (b.y[0] + b.y[1]) / 2, b.id, 1); });
-    [[890, 468, "GERBANG UTAMA"], [810, 771, "GATE SIERRA"], [818, 1474, "GATE MONTANA"], [768, 1124, "MASJID AN-NUR"], [946, 765, "GYM & BBQ"], [946, 1481, "PLAYGROUND"], [503, 1724, "LAPANGAN", -90]].forEach(([x, y, t, r]) => txt(L, "mp-fas", K(x), K(y), t, 14, r)); overlay.appendChild(L);
+    [[890, 468, "GERBANG UTAMA"], [810, 771, "GATE SIERRA"], [818, 1474, "GATE MONTANA"], [757, 1150, "MASJID AN-NUR"], [946, 765, "GYM & BBQ"], [946, 1481, "PLAYGROUND"], [503, 1724, "LAPANGAN", -90]].forEach(([x, y, t, r]) => txt(L, "mp-fas", K(x), K(y), t, 14, r)); overlay.appendChild(L);
   }
 
   // ---------- Cari kavling: pilih blok, lalu nomornya ----------
