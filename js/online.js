@@ -21,7 +21,7 @@ function saluran(ruang, terima, siap) {
 /** saya() -> { x, z, yaw, v, m } dengan m: 0 motor, 1 jalan kaki, 2 tidak terlihat (dari atas, di dalam rumah, atau sambutan). */
 export function pasangOnline({ el, scene, cam, env, saya, kabar }) {
   if (!ONLINE.url || !ONLINE.kunci || !window.WebSocket) return null;
-  const id = Math.random().toString(36).slice(2, 10), no = 10 + Math.floor(Math.random() * 90), rupa = Math.floor(Math.random() * 4), teman = new Map(), sentuh = matchMedia("(pointer: coarse)").matches, DEKAT = sentuh ? 5 : 8;
+  const id = Math.random().toString(36).slice(2, 10), no = 10 + Math.floor(Math.random() * 90), rupa = Math.floor(Math.random() * ORANG.length), teman = new Map(), sentuh = matchMedia("(pointer: coarse)").matches, DEKAT = sentuh ? 5 : 8;
   let ruang = 1, sal = null, tKirim = 0, lalu = null, tDiam = 0, tutup = false, tSembunyi = 0, tPeriksa = 0;
   const pil = document.createElement("button"); pil.type = "button"; pil.className = "kw-online"; pil.hidden = true; pil.innerHTML = "<i></i><span></span><b>Sapa</b>"; pil.setAttribute("aria-label", "Sapa pengunjung lain"); el.appendChild(pil);
   // ---------- rupa pengunjung lain ----------
@@ -40,7 +40,7 @@ export function pasangOnline({ el, scene, cam, env, saya, kabar }) {
     if (e === "keluar") { const t = teman.get(p.i); if (t) buang(t); return hitung(); }
     if (e === "sapa") { const t = teman.get(p.i); if (t) { if (t.sapa <= 0) kabar("Tamu " + t.n + " menyapa Anda"); t.sapa = 4; t.papan.tulis("Halo!", true); } return; }
     if (e !== "p" && e !== "masuk") return; const x = angka(p.x, -400, 400), z = angka(p.z, -400, 400), y = angka(p.y, -1e4, 1e4), v = angka(p.v, -3, 12), n = angka(p.n, 0, 999); if (x === null || z === null || y === null || v === null || n === null) return;
-    let t = teman.get(p.i); if (!t) { if (teman.size >= 30) return; t = buat(p.i); teman.set(p.i, t); } const m = p.m === 0 || p.m === 1 ? p.m : 2, j = (angka(p.j, 0, KENDARAAN.length - 1) || 0) | 0; if (t.j !== undefined && t.j !== j) lepasMotor(t); t.j = j; t.r = (angka(p.r, 0, 3) | 0); if (t.n !== (n | 0)) { t.n = n | 0; t.papan.tulis("Tamu " + t.n); }
+    let t = teman.get(p.i); if (!t) { if (teman.size >= 30) return; t = buat(p.i); teman.set(p.i, t); } const m = p.m === 0 || p.m === 1 ? p.m : 2, j = (angka(p.j, 0, KENDARAAN.length - 1) || 0) | 0; if (t.j !== undefined && t.j !== j) lepasMotor(t); t.j = j; t.r = (angka(p.r, 0, ORANG.length - 1) | 0); if (t.n !== (n | 0)) { t.n = n | 0; t.papan.tulis("Tamu " + t.n); }
     if (t.x === null || t.m !== m || Math.hypot(x - t.x, z - t.z) > 25) { t.x = x; t.z = z; t.y = y; } Object.assign(t, { m, tx: x, tz: z, ty: y, v, umur: 0 });
     if (e === "masuk") setTimeout(() => { if (!tutup) kirimPosisi(); }, Math.random() * 900); hitung();
   }
