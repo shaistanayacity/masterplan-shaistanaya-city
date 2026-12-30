@@ -8,6 +8,50 @@ const NAMA = { ps: ["✕", "○", "□", "△"], xbox: ["A", "B", "X", "Y"], nin
 const merek = (id) => /054c|sony|playstation|dualsense|dualshock/i.test(id) ? "ps" : /057e|nintendo|joy-con|pro controller/i.test(id) ? "nintendo" : /^wireless controller/i.test(id) ? "ps" : "xbox";
 export const tombol = () => NAMA[pad.merek || "xbox"];
 
+// ---------- Atur stik: untuk stik yang susunan tombolnya berbeda. Pengunjung menekan tombol sesuai petunjuk, susunannya diingat di peramban per jenis stik. ----------
+const kunci = (g) => "sc_stik_" + g.id; let peta = null, petaId = "";
+const muat = (g) => { if (petaId === g.id) return peta; petaId = g.id; try { peta = JSON.parse(localStorage.getItem(kunci(g))); } catch (e) { peta = null; } return peta; };
+const simpan = (g, m) => { petaId = g.id; peta = m; try { if (m) localStorage.setItem(kunci(g), JSON.stringify(m)); else localStorage.removeItem(kunci(g)); } catch (e) {} };
+const jepit = (v) => Math.max(-1, Math.min(1, v)), nilai = (g, b) => !b ? 0 : b.b != null ? (g.buttons[b.b] ? g.buttons[b.b].value || +g.buttons[b.b].pressed : 0) : b.h != null ? +(Math.abs(g.axes[b.h] - b.v) < .1) : Math.max(0, jepit((g.axes[b.a] - b.r) / (b.p - b.r)));
+/** Stik "bentuk standar" menurut susunan yang disimpan; tanpa susunan, stik aslinya. */
+function baku(g) {
+  const m = muat(g); if (!m) return g; const std = g.mapping === "standard";
+  const buttons = Array.from({ length: 17 }, (_, i) => { if (!m[i]) return std && g.buttons[i] ? g.buttons[i] : { pressed: false, value: 0 }; const v = nilai(g, m[i]); return { pressed: v > .5, value: v }; });
+  const axes = [0, 1, 2, 3].map((i) => { const b = m["s" + i]; return b ? jepit((g.axes[b.a] - b.r) / Math.abs(b.p - b.r)) : g.axes[i] || 0; });
+  return { id: g.id, index: g.index, mapping: g.mapping, buttons, axes };
+}
+const LANGKAH = () => { const [A, B, X, Y] = tombol(); return [[7, "Tekan tombol GAS (R2)"], [6, "Tekan tombol REM (L2)"], [0, `Tekan tombol MASUK (${A})`], [1, `Tekan tombol KEMBALI (${B})`], [2, `Tekan tombol ganti motor / jalan (${X})`], [3, `Tekan tombol siang / malam (${Y})`], ["s0", "Dorong stik KIRI ke KANAN"], ["s1", "Dorong stik KIRI ke BAWAH"], ["s2", "Dorong stik KANAN ke KANAN"], ["s3", "Dorong stik KANAN ke BAWAH"], [12, "D-pad ATAS"], [13, "D-pad BAWAH"], [14, "D-pad KIRI"], [15, "D-pad KANAN"], [4, "Tekan L1"], [5, "Tekan R1"], [9, "Tekan START"]]; };
+let atur = null;
+const foto = (g) => ({ a: [...g.axes], b: g.buttons.map((b) => b.pressed) });
+export function aturStik() {
+  const g = baca(); if (!g || atur) return;
+  const el = document.createElement("div"); el.className = "stik-atur"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Atur stik");
+  el.innerHTML = '<div><h3>Atur stik</h3><p class="stik-atur__t" role="status"></p><p class="stik-atur__s"></p><div class="stik-atur__b"><button type="button" data-x="lewati">Lewati</button><button type="button" data-x="ulang">Pakai bawaan</button><button type="button" data-x="batal">Batal</button></div></div>'; body.appendChild(el);
+  atur = { el, L: LANGKAH(), i: -1, m: {}, pakai: new Set(), dasar: foto(g), lalu: foto(g), diam: 0, t0: 0, kosong: 0 };
+  el.addEventListener("click", (e) => { const x = e.target.dataset && e.target.dataset.x; if (x === "lewati") lanjut(); else if (x === "ulang") { const q = baca(); if (q) simpan(q, null); tutupAtur("Susunan bawaan dipakai"); } else if (x === "batal") tutupAtur(); });
+  lanjut();
+}
+function tutupAtur(t) { if (!atur) return; atur.el.remove(); atur = null; dulu = Array(20).fill(true); if (t) kabar(t); }
+function lanjut() {
+  const a = atur; a.i++; a.lepas = true; a.diam = 0; a.t0 = 0;
+  if (a.i >= a.L.length) { const g = baca(), n = Object.keys(a.m).length; if (g && n) simpan(g, a.m); return tutupAtur(n ? "Susunan stik disimpan" : ""); }
+  $(".stik-atur__t", a.el).textContent = a.L[a.i][1];
+}
+function langkahAtur(g, t) {
+  const a = atur, kini = foto(g), gerak = kini.a.some((v, i) => Math.abs(v - a.lalu.a[i]) > .03) || kini.b.some((v, i) => v !== a.lalu.b[i]); a.lalu = kini;
+  if (a.lepas) {                                                          // tunggu semua dilepas dan diam, baru dengarkan langkah berikutnya
+    if (gerak || kini.b.some(Boolean) || !a.diam) a.diam = t; $(".stik-atur__s", a.el).textContent = "Lepaskan semua tombol";
+    if (t - a.diam > 350) { a.lepas = false; a.dasar = kini; a.t0 = t; if (a.baru && a.baru.a != null) a.baru.r = kini.a[a.baru.a]; a.baru = null; } return;
+  }
+  const sisa = Math.ceil((9000 - (t - a.t0)) / 1000); $(".stik-atur__s", a.el).textContent = `Langkah ${a.i + 1} dari ${a.L.length} · dilewati dalam ${sisa} detik`;
+  if (sisa <= 0) { if (!Object.keys(a.m).length && ++a.kosong >= 2) return tutupAtur(); return lanjut(); }
+  const k = a.L[a.i][0], sumbuStik = typeof k === "string"; let b = null, ky = "";
+  if (!sumbuStik) { const i = kini.b.findIndex((v, i) => v && !a.dasar.b[i]); if (i >= 0) { b = { b: i }; ky = "b" + i; } }
+  if (!b) for (let i = 0; i < kini.a.length; i++) { const r = a.dasar.a[i], v = kini.a[i]; if (Math.abs(r) > 1.05) { if (!sumbuStik && Math.abs(v) <= 1.01) { b = { h: i, v }; ky = "h" + i + ":" + v.toFixed(1); break; } } else if (Math.abs(v - r) > .6 && Math.abs(v) <= 1.01) { b = { a: i, r, p: v }; ky = "a" + i + (v > r ? "+" : "-"); break; } }
+  if (!b || a.pakai.has(ky) || (sumbuStik && b.a == null)) return;
+  a.pakai.add(ky); a.m[k] = b; a.baru = b; lanjut();
+}
+
 // ---------- layar yang sedang aktif ----------
 function layar() {
   const lead = $("#lead"); if (tampak(lead)) return { k: "menu", r: lead, utama: $("input", lead), tutup: () => klik($(".lead__later", lead)) || klik($(".lead__x", lead)) };
@@ -29,7 +73,7 @@ function geser(L, dx, dy) {
   C.forEach((e) => { if (e === fokus) return; const r = e.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, maju = x * dx + y * dy, samping = Math.abs(x * dy) + Math.abs(y * dx); if (maju < 4) return; const d = maju + samping * 2.2; if (d < bd) { bd = d; b = e; } }); if (b) sorot(b);
 }
 // ---------- pesan singkat saat stik tersambung / terputus ----------
-let pesan = null; const kabar = (t) => { if (!pesan) { pesan = document.createElement("div"); pesan.className = "stik-pesan"; pesan.setAttribute("role", "status"); body.appendChild(pesan); } pesan.textContent = t; pesan.classList.add("is-on"); clearTimeout(kabar.t); kabar.t = setTimeout(() => pesan.classList.remove("is-on"), 2400); };
+let pesan = null; const kabar = (t, tawar) => { if (!pesan) { pesan = document.createElement("div"); pesan.className = "stik-pesan"; pesan.setAttribute("role", "status"); body.appendChild(pesan); } pesan.textContent = t; if (tawar) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Atur stik"; b.addEventListener("click", () => { pesan.classList.remove("is-on"); aturStik(); }); pesan.appendChild(b); } pesan.classList.add("is-on"); clearTimeout(kabar.t); kabar.t = setTimeout(() => pesan.classList.remove("is-on"), tawar ? 7000 : 2400); };
 const pakai = (v) => { if (body.classList.contains("stik") === v) return; body.classList.toggle("stik", v); if (!v) lepas(); window.dispatchEvent(new CustomEvent("sc:stik")); };
 ["pointerdown", "keydown"].forEach((n) => addEventListener(n, (e) => { if (e.isTrusted) pakai(false); }, true));
 
@@ -38,7 +82,7 @@ let dulu = [], raf = 0, ulang = 0, arah = "", tahan = false, lk = "", idx = -1;
 function baca() { const G = navigator.getGamepads ? [...navigator.getGamepads()].filter((g) => g && g.connected && g.buttons.length >= 4) : []; return G.find((g) => g.buttons.some((b) => b.pressed)) || G.find((g) => g.index === idx) || G.find((g) => g.mapping === "standard") || G[0] || null; }
 function lepasLempar() { if (tahan) { tahan = false; spasi("keyup"); } }
 function langkah(t) {
-  raf = requestAnimationFrame(langkah); const g = baca(); if (!g) { putus(); return; } if (g.index !== idx || !pad.merek) { idx = g.index; pad.merek = merek(g.id); const n = NAMA[pad.merek]; body.style.setProperty("--stik-a", `"${n[0]}"`); body.style.setProperty("--stik-b", `"${n[1]}"`); }
+  raf = requestAnimationFrame(langkah); const asli = baca(); if (!asli) { putus(); return; } if (atur) { nol(); langkahAtur(asli, t); return; } const g = baku(asli); if (g.index !== idx || !pad.merek) { idx = g.index; pad.merek = merek(g.id); const n = NAMA[pad.merek]; body.style.setProperty("--stik-a", `"${n[0]}"`); body.style.setProperty("--stik-b", `"${n[1]}"`); }
   const p = g.buttons.map((b) => b.pressed || b.value > .5), tekan = (i) => p[i] && !dulu[i], ax = g.axes, dx = (p[15] ? 1 : 0) - (p[14] ? 1 : 0), dy = (p[12] ? 1 : 0) - (p[13] ? 1 : 0), lx = sumbu(ax[0]), ly = -sumbu(ax[1]), rx = sumbu(ax[2]), ry = sumbu(ax[3]), gas = g.buttons[7] ? g.buttons[7].value : 0, rem = g.buttons[6] ? g.buttons[6].value : 0;
   if (p.some((v, i) => v && !dulu[i]) || Math.hypot(lx, ly) > .2 || Math.hypot(rx, ry) > .2) pakai(true);
   const L = layar(), baru = L.k + (L.r.id || L.r.className) !== lk; lk = L.k + (L.r.id || L.r.className); if (baru) { lepas(); if (L.k !== "main") lepasLempar(); } nol();
@@ -64,6 +108,6 @@ function langkah(t) {
   }
   dulu = p;
 }
-function putus() { cancelAnimationFrame(raf); raf = 0; if (!pad.ada) return; pad.ada = false; pad.merek = ""; idx = -1; nol(); lepasLempar(); dulu = []; pakai(false); kabar("Stik terputus"); }
-function sambung() { if (raf || !baca()) return; pad.ada = true; dulu = []; kabar("Stik terhubung"); raf = requestAnimationFrame(langkah); }
+function putus() { tutupAtur(); cancelAnimationFrame(raf); raf = 0; if (!pad.ada) return; pad.ada = false; pad.merek = ""; idx = -1; nol(); lepasLempar(); dulu = []; pakai(false); kabar("Stik terputus"); }
+function sambung() { const g = !raf && baca(); if (!g) return; pad.ada = true; pad.merek = ""; dulu = []; kabar("Stik terhubung", true); raf = requestAnimationFrame(langkah); if (g.mapping !== "standard" && !muat(g)) { pad.merek = merek(g.id); aturStik(); pad.merek = ""; } }
 addEventListener("gamepadconnected", sambung); addEventListener("gamepaddisconnected", () => { if (!baca()) putus(); }); setInterval(() => { if (!raf) sambung(); }, 1500); sambung();
