@@ -4,11 +4,11 @@ import { pad } from "./stik.js";
 import * as THREE from "./vendor/three.module.js";
 import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { EXTRA_MODELS, addCornerWing, environment, motor } from "./house3d-more.js";
+import { EXTRA_MODELS, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./fasum.js";
-import { arnicaUnit, arnicaRecess, arnicaBack, leafTree, shrub } from "./arnica-facade.js";
+import { arnicaUnit, arnicaRecess, arnicaBack, arnicaCorner, leafTree, shrub } from "./arnica-facade.js";
 import { buildBianca } from "./bianca.js";
-import { buildNewGwen } from "./newgwen.js";
+import { buildNewGwen, cornerGarden } from "./newgwen.js";
 import { MONTANA_MODELS } from "./montana.js";
 import { T1_MODELS } from "./tahap1.js";
 import { buildRuko } from "./ruko.js";
@@ -68,20 +68,20 @@ export function buildArnica(opts = {}) {
     return u;
   }
 const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5, h1, zG: ZG, zK: -5.2, zB: -8.4, zE: -11.8, mirror, kind }); y.position.x = x; return y; };
-  if (opts.house) { g.add(unit(0, false, !!opts.hook), yard(0, false, opts.kind || "garden")); if (opts.hook) addCornerWing(g, { x: W, W, gh, h1, D: 11, sideMat, roofMat, upper: true }); return g; }      // satu rumah saja, untuk js/kawasan.js
+  if (opts.house) { g.add(unit(0, false, !!opts.hook), yard(0, false, opts.kind || "garden")); if (opts.hook) g.add(arnicaCorner({ W, gh, h1, D, zG: ZG })); return g; }      // satu rumah saja, untuk js/kawasan.js
   function pair(x0, kind) { const p = new THREE.Group(); p.position.x = x0; p.add(unit(0, false), unit(W, true), yard(0, false, kind), yard(W, true, kind)); return p; }
   const spacer = (x0, end) => { const q = arnicaRecess({ pw: .12 * W, rw: end ? 0 : .3 * W, gh, h: gh + h1 + .2, zG: ZG, zU: 0, D }); q.position.x = x0; return q; };   // pilaster putih + dinding ceruk berjendela sempit
   const spW = .42 * W, blockW = spW + 2 * W;
   const hook = !!opts.hook;
-  let total = (hook ? blockW + spW + W : 2 * blockW) + .12 * W;
+  let total = hook ? blockW + spW + W : 2 * blockW + .12 * W;
   const row = new THREE.Group();
   for (let k = 0; k < (hook ? 1 : 2); k++) {
     row.add(spacer(k * blockW));
     row.add(pair(k * blockW + spW, k ? "garden" : "pool"));                            // pasangan kiri: kolam renang, pasangan kanan: taman
   }
   if (hook) { row.add(spacer(blockW)); row.add(unit(blockW + spW, false, true), yard(blockW + spW, false, "garden")); }
-  row.add(spacer(hook ? blockW + spW + W : 2 * blockW, true));                        // pilaster penutup kanan
-  if (hook) { addCornerWing(row, { x: total, W, gh, h1, D: 11, sideMat, roofMat, upper: true }); total += 5; }
+  if (!hook) row.add(spacer(2 * blockW, true));                        // pilaster penutup kanan
+  if (hook) { const c = arnicaCorner({ W, gh, h1, D, zG: ZG }); c.position.x = blockW + spW; row.add(c); }                  // unit sudut: jendela samping menghadap taman
   row.position.x = -total / 2;
   g.add(row);
 
@@ -116,7 +116,7 @@ const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5
   g.add(person(gx + 17.4, 2.7, 0x8c93a8), person(gx + 18.2, 2.5, 0x9a9aa6, 1.65, 0x4a5568),
         person(gx + 8.5, 2.5, 0xf1f1f1), person(gx + 9.7, 2.7, 0xd96b8c, 1.2, 0x555b6e));
 
-  leafTree(g, gx + total + (hook ? 5 : 2.2), hook ? 5.2 : 3.4, 6.5, 1.8, 0x7aa83e, 700);
+  if (hook) cornerGarden(g, gx + total, -11.8); else leafTree(g, gx + total + 2.2, 3.4, 6.5, 1.8, 0x7aa83e, 700);
   const back = new THREE.Group(); back.name = "latar"; g.add(back);
   for (let k = 0; k < 13; k++) leafTree(back, -42 + k * 7 + (k % 2) * 1.5, -22 - (k % 3) * 4, 13 + (k % 4) * 2, 5.8, k % 3 ? 0x456f2f : 0x54803a, 2400, .085);      // pepohonan latar
   return g;

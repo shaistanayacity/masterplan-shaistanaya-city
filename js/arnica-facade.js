@@ -141,3 +141,16 @@ export function arnicaBack(o) {
   pot(W - .45, -D - .55, .42); pot(W - .5, zB + .15, .34); if (kind === "pool") pot(.4, zB - .22, .3);
   B.flush(g); return g;
 }
+
+/** Dinding samping unit Hook yang menghadap taman sudut (render resmi): papan kayu di bawah, jendela berpelana ramping di atas. Tidak ada bangunan tambahan. */
+export function arnicaCorner({ W, gh, h1, D, zG }) {
+  const g = new THREE.Group(), M = mats(), B = new Bag(), s = new THREE.Group(); s.rotation.y = Math.PI / 2; s.position.x = W; g.add(s);   // lokal: x = ke belakang rumah, z = keluar ke taman
+  const bx = (m, a, b, y0, y1, z0, z1, u) => B.box(m, a, b, y0, y1, z0, z1, u);
+  const pane = (a, b, y0, y1, z, n, mid) => { bx(M.glass, a, b, y0, y1, z, z + .02, (x, y) => [(x - a) / (b - a), (y - y0) / (y1 - y0)]); const k = .06; bx(M.black, a - k, b + k, y1, y1 + k, z, z + .07); bx(M.black, a - k, b + k, y0 - k, y0, z, z + .07); for (let i = 0; i <= n; i++) { const c = a + (b - a) * i / n; bx(M.black, c - k / 2, c + k / 2, y0, y1, z, z + .07); } if (mid) bx(M.black, a, b, mid, mid + .05, z, z + .07); };
+  bx(M.plank, -zG, D, 0, gh, 0, .06); pane(2.35, 3.65, .5, 2.6, .06, 2);
+  const a = 1.75, b = 4.25, c = (a + b) / 2, d = .45, e = gh + h1 - .9, ap = e + 1.25, t = .16, k = t * Math.hypot(ap - e, c - a) / (c - a), roofY = (x) => ap - Math.abs(x - c) * (ap - e) / (c - a);
+  B.poly(M.white, [[a, gh], [b, gh], [b, e], [c, ap], [a, e]], -.6, d); bx(M.slat, a + t, b - t, gh + 3.0, e - .1, d, d + .03, (x, y) => [x * .9, y * .5]); B.poly(M.slat, [[a + t, e - .1], [b - t, e - .1], [b - t, roofY(b - t) - .1], [c, ap - .2], [a + t, roofY(a + t) - .1]], d, d + .03, (x, y) => [x * .9, y * .5]);
+  bx(M.grey, a, a + t, gh, roofY(a + t), d, d + .2); bx(M.grey, b - t, b, gh, roofY(b - t), d, d + .2); bx(M.grey, a, b, gh - .02, gh + .2, d, d + .2); bx(M.grey, a, b, gh + 2.85, gh + 3.0, d, d + .32);
+  B.poly(M.grey, [[a, e - k], [c, ap - k], [c, ap], [a, e]], d, d + .22); B.poly(M.grey, [[c, ap - k], [b, e - k], [b, e], [c, ap]], d, d + .22); pane(a + .3, b - .3, gh + .35, gh + 2.75, d, 2, gh + 1.5); B.flush(s);
+  const l = Math.hypot(c - a, ap - e) + .1; [-1, 1].forEach((q) => { const r = new THREE.Mesh(new THREE.BoxGeometry(l, .1, 1.7), cache.roofS || (cache.roofS = std({ color: 0x313a4b, roughness: .55 }))); r.position.set(c + q * (c - a) / 2, (e + ap) / 2 + .05, -.13); r.rotation.z = -q * Math.atan2(ap - e, c - a); r.castShadow = true; s.add(r); }); return g;
+}
