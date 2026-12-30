@@ -2,37 +2,13 @@
 // Semua proporsi diukur dari foto render di assets/renders/. Satuan tekstur: 1 = lebar satu rumah.
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex, drawMirrored, litMat, box } from "./house3d.js";
+import { mobilDi } from "./mobil.js";
+import { motorDi } from "./kendaraan.js";
 
 export const mk = (c, r = 1, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
 
 // ---------- lingkungan bersama ----------
-export function car(x, z, col, len = 4.6, hh = 1.35, rotY = 0) {
-  const c = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color: col, metalness: .55, roughness: .28 });
-  const sp = new THREE.Shape();
-  [[0, .32], [0, .72], [.35, .8], [.95, .88], [1.55, hh], [len - 1.5, hh], [len - .75, .88], [len - .2, .82], [len, .72], [len, .32]].forEach(([a2, b2], i) => i ? sp.lineTo(a2, b2) : sp.moveTo(a2, b2));
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sp, { depth: 1.7, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 2 }), paint);
-  body.position.set(-len / 2, 0, -.85); c.add(body);
-  const gs = new THREE.Shape();
-  [[1.6, .92], [1.68, hh - .05], [len - 1.68, hh - .05], [len - 1.05, .92]].forEach(([a2, b2], i) => i ? gs.lineTo(a2, b2) : gs.moveTo(a2, b2));
-  const glass = new THREE.MeshStandardMaterial({ color: 0x131a24, metalness: .7, roughness: .12 });
-  const gl = new THREE.Mesh(new THREE.ExtrudeGeometry(gs, { depth: 1.76, bevelEnabled: false }), glass); gl.position.set(-len / 2, 0, -.88); c.add(gl);
-  const pillar = new THREE.Mesh(new THREE.BoxGeometry(.1, hh - .95, 1.8), paint); pillar.position.set(0, (hh + .92) / 2 - .02, 0); c.add(pillar);
-  const tire = new THREE.MeshStandardMaterial({ color: 0x0e0e0f, roughness: .9 }), rimM = new THREE.MeshStandardMaterial({ color: 0xc7cbd2, metalness: .8, roughness: .3 });
-  [[.95, .86], [len - .95, .86], [.95, -.86], [len - .95, -.86]].forEach(([a2, b2]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .26, 20), tire); w.rotation.x = Math.PI / 2; w.position.set(a2 - len / 2, .34, b2); c.add(w);
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .28, 12), rimM); r.rotation.x = Math.PI / 2; r.position.set(a2 - len / 2, .34, b2); c.add(r);
-  });
-  const lampW = new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff0c0, emissiveIntensity: .8 }), lampR = new THREE.MeshStandardMaterial({ color: 0xc0202a, emissive: 0xc01820, emissiveIntensity: .7 });
-  [-.6, .6].forEach((zz) => { const hl = new THREE.Mesh(new THREE.BoxGeometry(.1, .14, .4), lampW); hl.position.set(-len / 2 - .06, .66, zz); c.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(.1, .14, .4), lampR); tl.position.set(len / 2 + .06, .68, zz); c.add(tl); });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: .6 });
-  const gr = new THREE.Mesh(new THREE.BoxGeometry(.06, .16, .9), trim); gr.position.set(-len / 2 - .08, .55, 0); c.add(gr);
-  const bump = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, 1.7), trim); bump.position.set(len / 2 + .08, .4, 0); c.add(bump);
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(.04, .14, .4), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 })); plate.position.set(-len / 2 - .09, .38, 0); c.add(plate);
-  [-.95, .95].forEach((zz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.2, .12, .1), paint); m.position.set(-len / 2 + 1.55, 1.0, zz); c.add(m); });
-  c.traverse((o) => { o.castShadow = true; });
-  c.position.set(x, 0, z); c.rotation.y = rotY; return c;
-}
+export function car(x, z, col, len = 4.6, hh = 1.35, rotY = 0) { return mobilDi(x, z, col, len, rotY); }                 // bentuk mobil: js/mobil.js
 export function person(x, z, shirt, h = 1.75, pants = 0x2a2d3a, o = {}) {
   const p = new THREE.Group(), skin = o.skin || 0xd9a98a, k = h / 1.75;
   const M2 = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .85 });
@@ -79,14 +55,7 @@ export function tree(g, x, z, h = 7, sc = 1) {
   t.position.set(x, 0, z); t.scale.setScalar(sc); g.add(t);
 }
 // ---------- parkiran: paving blok, petak parkir bergaris, mobil nose-in, kerb granit, taman depan pintu, PJU ----------
-export function motor(x, z, col = 0xc0262d, rotY = 0) {
-  const m = new THREE.Group(), dark = mk(0x17181b, .6), paint = mk(col, .35, { metalness: .4 });
-  [-.5, .5].forEach((a) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .12, 16), dark); w.rotation.x = Math.PI / 2; w.position.set(a, .27, 0); m.add(w); });
-  m.add(box(.9, .22, .3, paint, 0, .55, 0, false)); m.add(box(.5, .08, .26, dark, -.05, .76, 0, false));
-  m.add(box(.35, .5, .32, paint, .46, .7, 0, false)); m.add(box(.06, .06, .6, dark, .52, 1.0, 0, false));
-  m.add(box(.5, .2, .28, paint, -.55, .62, 0, false));
-  m.traverse((o) => { o.castShadow = true; }); m.position.set(x, 0, z); m.rotation.y = rotY; return m;
-}
+export function motor(x, z, col = 0xc0262d, rotY = 0) { return motorDi(x, z, col, rotY); }                                 // bentuk motor: js/kendaraan.js
 export function parking(g, o) {
   const { x0, x1, bays = [], doors = [], roadZ = 9.5, driveEnd = 6.3 } = o;
   const w = x1 - x0, cx = (x0 + x1) / 2;
