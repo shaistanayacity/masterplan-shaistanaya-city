@@ -3,7 +3,7 @@
 // kolam renang di belakang yang TANPA ATAP (terbuka ke langit). Lantai 2 tidak dimodelkan; tangga naik menembus plafon.
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
-import { car } from "./house3d-more.js";
+import { car, motor } from "./house3d-more.js";
 import { buildArnica } from "./house3d.js";
 import { mountWith, M, emi, rnd, rep, box, cyl, sph, plane, curtain, windowDaylight, doorFrame, wallWithOpenings, downlight, plant, orchid, framedArt, ac, marbleTex, duvetTex } from "./interior-newgwen.js";
 
@@ -126,8 +126,7 @@ function kitchen(g) {                                                           
 }
 function carportGarden(g) {
   const cf = plane(4.3, -ZF, matTex(tileTex("#b9bbbe", "#a8aaad", "#8e9094", 5, 6), .8), .15 + 2.15, .01, ZF / 2); cf.rotation.x = -Math.PI / 2; g.add(cf);
-  const mt = new THREE.Group(); const tire = M(0x151515, .9); [[-.55, 0], [.55, 0]].forEach(([a]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .12, 18), tire); w.rotation.z = Math.PI / 2; w.position.set(0, .32, a); mt.add(w); });
-  mt.add(box(.18, .35, .9, M(0xf2f2f2, .3), 0, .6, 0)); mt.add(box(.16, .22, .6, M(0x1a1a1e, .5), 0, .9, .0)); mt.add(box(.5, .05, .05, M(0x111), 0, 1.05, -.45)); mt.add(box(.16, .3, .3, M(0xc23a3a, .4), 0, .75, .55));
+  const mt = motor(0, 0, 0x9fd3b8, Math.PI / 2);
   mt.position.set(3.1, 0, -2.6); g.add(mt); const c = car(1.35, -2.4, 0xf4f0e0, 4.3, 1.5, Math.PI / 2); g.add(c);
   const gp = plane(1.55, -ZF - 1.2, matTex(grassTex(2, 3), 1), 5.2, .012, ZF + (-ZF - 1.2) / 2 + 1.2 - 1.2); gp.rotation.x = -Math.PI / 2; gp.position.z = -2.6; g.add(gp);
   const path = plane(1.3, 1.3, matTex(tileTex("#a6a8ac", "#999b9f", "#85878b", 4, 4), .8), 5.2, .013, ZF + .65 - .02); path.rotation.x = -Math.PI / 2; g.add(path);
