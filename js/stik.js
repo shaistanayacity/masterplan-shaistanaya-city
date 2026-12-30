@@ -102,7 +102,7 @@ function langkah(t) {
       } else if (L.k === "main") {
         const T = p[0] || gas > .5; if (T && !tahan) { tahan = true; spasi("keydown"); } else if (!T) lepasLempar(); pad.gas = pad.rem = 0; if (tekan(1)) { lepasLempar(); klik([...L.b.querySelectorAll(".bk-keluar")].find(tampak)); }
         const A = [...L.b.querySelectorAll(".al-pilih button")].filter(tampak), i = A.findIndex((e) => e.classList.contains("is-on")); if (A.length && (tekan(4) || tekan(5))) A[(i + (tekan(5) ? 1 : -1) + A.length) % A.length].click();
-      } else if (L.k === "dalam") { if (tekan(0)) klik($(".hv-stairs", L.r)); if (tekan(5)) klik($(".hv-tv", L.r)); if (tekan(1)) L.tutup(); if (tekan(2)) bar(1); if (tekan(9)) bar(3); }
+      } else if (L.k === "dalam") { if (tekan(0)) klik($(".hv-selam", L.r)) || klik($(".hv-stairs", L.r)); if (tekan(5)) klik($(".hv-renang", L.r)) || klik($(".hv-tv", L.r)); if (tekan(1)) L.tutup(); if (tekan(2)) bar(1); if (tekan(9)) bar(3); }
       else { if (tekan(0)) { if (fokus && tampak(fokus)) fokus.click(); else if (!bar(2)) klik($('#hv-tabs [data-mode="dalam"]')); } if (tekan(1)) L.tutup(); if (tekan(9)) bar(3); }
     }
   }

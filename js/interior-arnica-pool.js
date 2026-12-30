@@ -7,6 +7,7 @@ import { car, motor } from "./house3d-more.js";
 import { buildArnica } from "./house3d.js";
 import { mountWith, M, emi, rnd, rep, box, cyl, sph, plane, curtain, windowDaylight, doorFrame, wallWithOpenings, downlight, plant, orchid, framedArt, ac, marbleTex, duvetTex } from "./interior-newgwen.js";
 
+import { flamingo, air } from "./flamingo.js";
 import * as K from "./interior-kit.js";
 import { arnicaUnit, leafTree, shrub } from "./arnica-facade.js";
 
@@ -140,11 +141,10 @@ function pool(g) {
   const tl = poolTile();
   g.add(box(px1 - px0, .1, pz0 - pz1, matTex(tl, .3), (px0 + px1) / 2, -d, (pz0 + pz1) / 2)); [[px0, "x"], [px1, "x"]].forEach(([x]) => g.add(box(.1, d, pz0 - pz1, matTex(tl, .3), x, -d / 2, (pz0 + pz1) / 2))); [pz0, pz1].forEach((z) => g.add(box(px1 - px0, d, .1, matTex(tl, .3), (px0 + px1) / 2, -d / 2, z)));
   const ledge = box(.6, .15, pz0 - pz1 - .2, matTex(tl, .3), px0 + .35, -.55, (pz0 + pz1) / 2); g.add(ledge);                                    // bangku di kiri kolam
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(px1 - px0, pz0 - pz1), new THREE.MeshStandardMaterial({ color: 0x79bbdc, roughness: .08, metalness: .15, transparent: true, opacity: .82 })); water.rotation.x = -Math.PI / 2; water.position.set((px0 + px1) / 2, -.12, (pz0 + pz1) / 2); g.add(water);
+  const w = air(px1 - px0, pz0 - pz1, d - .18); w.position.set((px0 + px1) / 2, -.12, (pz0 + pz1) / 2); g.add(w); const fl = flamingo(); fl.position.set(3.15, -.12, -13.15); fl.rotation.y = .55; g.add(fl);                       // air beriak + pelampung flamingo
   const rim = [[(px0 + px1) / 2, pz0 + .03, px1 - px0 + .2, .12], [(px0 + px1) / 2, pz1 - .03, px1 - px0 + .2, .12]]; rim.forEach(([x, z, w, h]) => g.add(box(w, .06, h, M(0x7e8185, .6), x, .02, z))); [px0 - .03, px1 + .03].forEach((x) => g.add(box(.12, .06, pz0 - pz1, M(0x7e8185, .6), x, .02, (pz0 + pz1) / 2)));
   [4.5, 5.0].forEach((x) => { const lad = new THREE.Mesh(new THREE.TorusGeometry(.2, .018, 8, 16, Math.PI), M(0xd3d6da, .15, { metalness: .95 })); lad.position.set(x, .22, pz0 + .05); g.add(lad); g.add(cyl(.018, .018, .4, M(0xd3d6da, .15, { metalness: .95 }), x - .2, .2 - .2 + .2, pz0 + .05, 8)); });
-  // dua kursi berjemur + pot tanaman
-  [0, 1].forEach((i) => { const l = new THREE.Group(); l.add(box(.6, .08, 1.7, M(0xf4f0e6, 1), 0, .3, 0)); const bk = box(.6, .08, .6, M(0xf4f0e6, 1), 0, .5, -.7); bk.rotation.x = .6; l.add(bk); [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]].forEach(([a, b]) => l.add(box(.04, .26, .04, M(0x555), a, .13, b))); l.position.set(1.0 + i * .8, 0, -11.95 - .0); l.rotation.y = Math.PI / 2 * 0; g.add(l); });
+  // pot tanaman
   [[5.6, -11.75], [.45, -12.0]].forEach(([x, z]) => { K.vase(g, x, 0, z, .36, 0x2a2624); K.leaves(g, x, .32, z, 1.1, 0x3f5a34, 16); });
 }
 
@@ -280,7 +280,7 @@ export const ROOMS = [
   { key: "balkon", mark: [4.4, -3.75],  label: "Balkon",        floor: 2, pos: [4.4, Y2 + 1.55, -3.95], look: [4.4, Y2 + .1, .5], fov: 85, photos: [] },
   { walk: false, key: "atas2",   label: "Denah Lt. 2",   floor: 2, pos: [3.0, 17.5, -7.5], look: [3.0, 0, -7.51],   fov: 50, hide: ["ceil2"], photos: [] },
 ];
-const WALK = { speed: 1.7, maket: { x: [-.12, W + .12], z: [-15.12, 0], target: [3, 3.1, -7.5], radius: 9.2, split: Y2 - .02, cut: Y2 + HU + .02 }, stairs: { path: [[2.3, -5.4], [.95, -5.4], [.56, -5.75], [.55, -7.84], [.58, -8.25], [1.0, -8.5]], up: "santai", down: "makan", upView: { pos: [1.12, Y2 + 1.55, -8.4], look: [3.0, Y2 + .85, -6.35], fov: 78 } }, floors: { 1: { eye: 1.55, x: [.25, WX - .25], z: [-11.7, ZF - .25], pass: [[1.14, 1.74, -8.25, -7.35]],
+const WALK = { speed: 1.7, renang: { x: [.36, 5.65], z: [-14.65, -11.8], air: -.12, dasar: -1.35, bangku: 1.3, hadap: -1.72, tepi: [5.15, -12.65], luar: [4.5, -10.95] }, maket: { x: [-.12, W + .12], z: [-15.12, 0], target: [3, 3.1, -7.5], radius: 9.2, split: Y2 - .02, cut: Y2 + HU + .02 }, stairs: { path: [[2.3, -5.4], [.95, -5.4], [.56, -5.75], [.55, -7.84], [.58, -8.25], [1.0, -8.5]], up: "santai", down: "makan", upView: { pos: [1.12, Y2 + 1.55, -8.4], look: [3.0, Y2 + .85, -6.35], fov: 78 } }, floors: { 1: { eye: 1.55, x: [.25, WX - .25], z: [-11.7, ZF - .25], pass: [[1.14, 1.74, -8.25, -7.35]],
   zones: [["kolam", [0, 6, -15, ZB]], ["tidur", [0, 3, ZB, ZM]], ["dapur", [3, 6, ZB, ZM]], ["mandi", [0, 1.8, ZM, -7.78]], ["tamu", [1.8, 6, ZM, -7.78]], ["tamu", [3.2, 6, -7.78, 0]], ["makan", [0, 3.2, -7.78, 0]]] }, 2: { eye: Y2 + 1.55, x: [.25, WX - .25], z: [-10.25, -3.45], pass: [[3.5, 5.4, -5.0, -3.6]], holes: [[0, 1.06, STZ1, -5.0]],
   zones: [["balkon", [0, 6, -4.3, 0]], ["tidur1", [2.95, 6, -11, -7.74]], ["tidur2", [2.95, 6, -7.74, -4.3]], ["mandi2", [1, 2.95, -5.8, -4.3]], ["santai", [0, 2.95, -11, -4.3]]] } } };
 export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS, { bg: 0xcfe2f0, walk: WALK, rich: true }); }

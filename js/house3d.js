@@ -7,6 +7,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EXTRA_MODELS, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./fasum.js";
 import { arnicaUnit, arnicaRecess, arnicaBack, arnicaCorner, leafTree, shrub } from "./arnica-facade.js";
+import { gerakan } from "./flamingo.js";
 import { buildBianca } from "./bianca.js";
 import { buildNewGwen, cornerGarden } from "./newgwen.js";
 import { MONTANA_MODELS } from "./montana.js";
@@ -174,7 +175,7 @@ export function mount(el, name) {
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   let raf = 0; const latar = scene.getObjectByName("latar");
   const sf = new THREE.Spherical(), of = new THREE.Vector3();
-  const loop = () => { raf = requestAnimationFrame(loop); if (pad.rx || pad.ry || pad.gas || pad.rem) { sf.setFromVector3(of.copy(camera.position).sub(controls.target)); sf.theta -= pad.rx * .03; sf.phi = Math.max(.15, Math.min(controls.maxPolarAngle, sf.phi - pad.ry * .02)); sf.radius = Math.max(controls.minDistance, Math.min(controls.maxDistance, sf.radius * Math.exp((pad.rem - pad.gas) * .02))); camera.position.setFromSpherical(sf).add(controls.target); } controls.update(); if (latar) latar.visible = camera.position.z > -9;   // pohon latar disembunyikan saat dilihat dari belakang
+  const gerak = gerakan(scene), loop = () => { raf = requestAnimationFrame(loop); gerak(performance.now() / 1000); if (pad.rx || pad.ry || pad.gas || pad.rem) { sf.setFromVector3(of.copy(camera.position).sub(controls.target)); sf.theta -= pad.rx * .03; sf.phi = Math.max(.15, Math.min(controls.maxPolarAngle, sf.phi - pad.ry * .02)); sf.radius = Math.max(controls.minDistance, Math.min(controls.maxDistance, sf.radius * Math.exp((pad.rem - pad.gas) * .02))); camera.position.setFromSpherical(sf).add(controls.target); } controls.update(); if (latar) latar.visible = camera.position.z > -9;   // pohon latar disembunyikan saat dilihat dari belakang
     renderer.render(scene, camera); };
   loop();
 

@@ -178,3 +178,10 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .kw-film button { flex: none; height: 42px; padding: 0 20px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: rgba(20,20,24,.35); cursor: pointer; }
 .is-film > :not(canvas):not(.kw-film) { visibility: hidden; }
 @keyframes filmT { from { opacity: 0; transform: translateY(10px); } }
+/* Berenang di kolam (js/renang.js) */
+.hv-renang, .hv-selam { position: absolute; right: 12px; padding: 12px 20px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: #17181a; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
+.hv-renang { bottom: 142px; } .hv-selam { bottom: 90px; }
+.hv-dalamair { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 0%, rgba(120,214,238,.18), rgba(16,104,150,.42) 60%, rgba(6,56,96,.68)); }
+.hv-dalamair[hidden] { display: none; }
+.stik .hv-selam::before, .stik .hv-renang::before { display: inline-grid; place-items: center; height: 1.6em; padding: 0 .5em; margin-right: .6em; border: 1.5px solid currentColor; border-radius: 1em; font-size: .82em; line-height: 1; vertical-align: middle; }
+.stik .hv-selam::before { content: var(--stik-a); } .stik .hv-renang::before { content: "R1"; }
