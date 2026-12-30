@@ -66,7 +66,7 @@ export const ROOMS = [
   { key: "mandi2", mark: [.8, -11], label: "Kamar Mandi (Lt.2)", floor: 2, pos: [.8, y(1.55), -10.3], look: [.6, y(.7), -11.8], fov: 90, photos: [] },
   { walk: false, key: "atas2", label: "Denah Lt. 2", floor: 2, pos: [2.5, 20, -6], look: [2.5, 0, -6.01], fov: 50, hide: ["ceil2"], photos: [] },
 ];
-const WALK = { speed: 1.8, maket: { x: [-.15, 5.15], z: [-12.1, .45], target: [2.5, 4.2, -5.8], radius: 8.6, split: Y2 - .02, cut: YC }, stairs: { up: "kantor", down: "tangga", upView: { pos: [1.0, y(1.6), -8.6], look: [2.9, y(1.2), -3.5], fov: 82 } }, floors: {
+const WALK = { speed: 1.8, maket: { x: [-.15, 5.15], z: [-12.1, .45], target: [2.5, 4.2, -5.8], radius: 8.6, split: Y2 - .02, cut: YC }, stairs: { path: [[X0 - .5, (ZB + ZI) / 2], [XT, (ZB + ZI) / 2], [4.4, -9.28], [4.4, -8.8], [XT, ZI + .47], [1.15, ZI + .47]], up: "kantor", down: "tangga", upView: { pos: [1.0, y(1.6), -8.6], look: [2.9, y(1.2), -3.5], fov: 82 } }, floors: {
   1: { eye: 1.6, x: [.3, 4.7], z: [-11.7, -1.25], pass: [[1.7, 2.4, -10.45, -9.5], [1.15, 1.95, -10.8, -10.3]], zones: [["mandi", [0, 1.5, -13, ZB]], ["taman", [1.5, 6, -13, ZB]], ["tangga", [0, 6, ZB, -7.6]], ["toko", [0, 6, -7.6, 1]]] },
   2: { eye: Y2 + 1.6, x: [.3, 4.7], z: [-11.7, -.45], pass: [[.4, 1.0, -10.5, -9.5]], holes: [[1.52, 6, -13, -8.06]], zones: [["mandi2", [0, 1.5, -13, ZB]], ["santai", [0, 6, -3.2, 1]], ["kantor", [0, 6, ZB, -3.2]]] } } };
 export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, ROOMS, { bg: 0xcfe2f0, walk: WALK, rich: true }); }
