@@ -108,7 +108,7 @@ button { font-family: inherit; }
 .gerbang__logo { display: block; height: 58px; width: auto; margin: 0 auto 14px; }
 .gerbang h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-size: clamp(28px, 8.4vw, 40px); font-weight: 400; line-height: 1.1; letter-spacing: .01em; }
 .gerbang p { margin: 7px 0 0; font-size: 15px; color: #33424f; }
-.gerbang__pilih { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: grid; gap: 9px; }
+.gerbang__pilih { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: grid; gap: 12px; }
 .gerbang__pilih button { height: 54px; border: 0; border-radius: 2px; font-size: 16px; font-weight: 500; cursor: pointer; transition: background .15s; }
 #pilih-tur { color: #fff; background: var(--ink); } #pilih-tur:hover { background: #3a3a3a; }
 #pilih-peta { color: var(--ink); background: #fff; } #pilih-peta:hover { background: #efefec; }
@@ -118,17 +118,13 @@ button { font-family: inherit; }
   .gerbang__foto { position: static; grid-column: 2; grid-row: 1 / -1; width: 100%; height: 100vh; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: none; mask-image: none; }
   .gerbang__kop { position: static; grid-column: 1; grid-row: 2; text-align: left; }
   .gerbang__logo { height: 84px; margin: 0 0 26px; } .gerbang h2 { font-size: clamp(30px, 3.9vw, 66px); } .gerbang p { margin-top: 12px; font-size: 18px; color: var(--soft); }
-  .gerbang__pilih { position: static; grid-column: 1; grid-row: 3; grid-template-columns: 190px 190px; margin-top: 40px; }
-  #pilih-peta { box-shadow: inset 0 0 0 1px var(--ink); }
+  .gerbang__pilih { position: static; grid-column: 1; grid-row: 3; grid-template-columns: 210px 210px; gap: 18px; margin-top: 40px; }
 }
 button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .house-view button:focus-visible { outline-color: #fff; }
 
 /* tampilan 3D: gelap netral, gambar penuh sampai tepi */
 .house-view { background: #131313; backdrop-filter: none; }
 .house-view__body { margin: 0; border-radius: 0; }
-.kw-help__in, .kawasan .kw-card, .kw-tap, .kw-near, .kw-near b, .kw-toast, .kawasan .hv-bar, .hv-bar, .hv-sheet, .kw-back, .kw-sun, .house-view__tabs, .hv-tab, .kw-run, .hv-roomlabel, .hv-stairs { border-radius: 3px; }
-.hv-bar button, .kw-help button, .kw-tap button, .kw-card__row button { border-radius: 2px; }
-.hv-sheet__row, .hv-sheet__row b { border-radius: 2px; }
 .kw-load { background: #131313; } .kw-prog i { background: #fff; }
 
 @media (max-width: 860px) {
@@ -145,3 +141,18 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 }
 @media (min-width: 700px) { .cari { align-items: center; } }
 @media (prefers-reduced-motion: reduce) { .gerbang__pilih button, .tipe__warna button { transition: none; } }
+
+/* Tombol utama: lonjong, permukaan lembut, bibir tipis, bayangan halus */
+.gerbang__pilih button, .mp-aksi button, .unit-popup__view3d, .kw-help button, .kw-tap button, .kw-card__row button { border: 0; border-radius: 999px; font-weight: 600; letter-spacing: .01em; transition: transform .16s, box-shadow .16s, filter .16s; }
+.gerbang__pilih button { height: 58px; font-size: 16.5px; }
+#pilih-tur, .mp-aksi #kw-open, .unit-popup__view3d, .kw-help button, .kw-tap button, .kw-card__row button.is-main { color: #fff; background: #27282c; box-shadow: inset 0 0 0 2px #34343f, inset -9px -9px 16px -7px rgba(126,124,150,.5), 5px 9px 20px rgba(38,40,66,.24); }
+#pilih-peta, .mp-aksi #cari-buka, .kw-card__row button:not(.is-main) { color: #27282c; background: linear-gradient(100deg, #eeeff6, #fdfdfe 78%); box-shadow: inset 0 0 0 2px #2c2d34, 5px 9px 20px rgba(38,40,66,.17); }
+#pilih-tur:hover, .mp-aksi #kw-open:hover, .unit-popup__view3d:hover, .kw-help button:hover, .kw-tap button:hover, .kw-card__row button.is-main:hover { background: #303137; }
+#pilih-peta:hover, .mp-aksi #cari-buka:hover, .kw-card__row button:not(.is-main):hover { background: #fff; }
+.gerbang__pilih button:active, .mp-aksi button:active, .unit-popup__view3d:active, .kw-help button:active, .kw-tap button:active, .kw-card__row button:active { transform: translateY(1px) scale(.985); }
+@media (max-width: 860px) { .mp-aksi { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .gerbang__pilih button, .mp-aksi button, .unit-popup__view3d { transition: none; } }
+.unit-popup { border-radius: 24px; } .unit-popup__render { border-radius: 24px 24px 0 0; } .unit-popup__close { border-radius: 50%; }
+.zoom-controls { overflow: hidden; border: 0; border-radius: 999px; background: linear-gradient(160deg, #fdfdfe, #eeeff6); box-shadow: inset 0 0 0 2px #fff, 5px 9px 20px rgba(38,40,66,.2); } .zoom-controls button { background: none; } .zoom-controls button + button { border-top-color: rgba(39,40,44,.1); }
+.cari__in { border-radius: 24px 24px 0 0; } @media (min-width: 700px) { .cari__in { border-radius: 24px; } }
+.cari__blok { gap: 8px; border: 0; } .cari__blok button { border: 0; border-radius: 999px; background: #f1f2f6; } .cari__blok .is-on { background: #27282c; }
