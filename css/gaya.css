@@ -93,7 +93,8 @@ button { font-family: inherit; }
 
 /* halaman pilihan */
 .ada-pilihan { overflow: hidden; } .ada-pilihan .mp-aksi, .ada-pilihan .wa { visibility: hidden; }
-.gerbang { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: linear-gradient(#1f9df5, #5cc0fc 52%); }
+.gerbang { position: fixed; inset: 0; z-index: 70; overflow: hidden; background-color: #6d6666; }
+.gerbang::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1f9df5, #5cc0fc 52%); }                          /* langit; latar .gerbang sendiri = warna jalan, supaya bilah bawah Safari tidak biru */
 .gerbang[hidden] { display: none; }
 .gerbang__judul { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .gerbang__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
@@ -185,3 +186,5 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .hv-dalamair[hidden] { display: none; }
 .stik .hv-selam::before, .stik .hv-renang::before { display: inline-grid; place-items: center; height: 1.6em; padding: 0 .5em; margin-right: .6em; border: 1.5px solid currentColor; border-radius: 1em; font-size: .82em; line-height: 1; vertical-align: middle; }
 .stik .hv-selam::before { content: var(--stik-a); } .stik .hv-renang::before { content: "R1"; }
+/* Garis tipis di tepi atas dan bawah layar HP: sumber warna bilah Safari (js/app.js, warnaTepi) */
+.tepi { display: none; } @media (max-width: 900px) and (pointer: coarse) { .tepi { position: fixed; left: 0; right: 0; z-index: 999; display: block; height: 4px; pointer-events: none; } } .tepi--atas { top: 0; } .tepi--bawah { bottom: 0; }
