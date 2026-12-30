@@ -151,3 +151,10 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .al-pilih { position: absolute; left: 18px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .al-pilih button { height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font: 600 14px "Hanken Grotesk", Helvetica, Arial, sans-serif; color: #27282c; background: rgba(253,253,254,.94); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .al-pilih .is-on { color: #fff; background: #27282c; }
+
+/* Stik game (js/stik.js): sorotan menu, petunjuk tombol, dan joystick layar yang disembunyikan selama stik dipakai */
+.stik-fokus, .house-view .stik-fokus { outline: 3px solid #d8a441 !important; outline-offset: 3px; }
+.stik-pesan { position: fixed; left: 50%; bottom: 28px; z-index: 200; padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff; background: #17181a; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .25s, transform .25s; }
+.stik-pesan.is-on { opacity: 1; transform: translateX(-50%); }
+.stik .hv-joy, .stik .kw-run, .stik .kw-pedal button { visibility: hidden; }
+.stik .kw-near b::before, .stik .kw-tap button::before, .stik .bk-tombol::before, .stik .kw-card__row .is-main::before, .stik .hv-stairs::before { content: var(--stik-a); display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; margin-right: .5em; border: 1.5px solid currentColor; border-radius: 50%; font-size: .82em; line-height: 1; vertical-align: middle; }

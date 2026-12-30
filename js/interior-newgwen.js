@@ -1,6 +1,7 @@
 // Interior 3D New Gwen (denah & perabot dari foto unit contoh F5-08). Satuan meter, lantai y=0, bagian depan z=0, ke belakang z negatif.
 // Lebar 5,4 m, panjang 8,4 m (~45 m2). Ruang tamu+makan di depan dengan plafon dobel tinggi; di belakang: kamar anak, lorong, kamar utama,
 // kamar mandi (ujung lorong), dapur, dan area servis.
+import { pad } from "./stik.js";
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
@@ -393,7 +394,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     if (!garis()) return false; const c = cam.position, l = Math.hypot(dx, dz) || 1, L = tg[tg.length - 1].s, d = curFloor === 1 ? 1 : -1, p = titik(d > 0 ? 0 : L), a = arahTg(d > 0 ? 0 : L, d); if (Math.hypot(p[0] - c.x, p[2] - c.z) > .6 || (dx * Math.sin(a) - dz * Math.cos(a)) / l < .45) return false; return mulaiTangga(d);
   }
   function stepWalk(dt) {
-    let ix = mv.x, iy = mv.y; if (keys.has("KeyW") || keys.has("ArrowUp")) iy += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) iy -= 1; if (keys.has("KeyD")) ix += 1; if (keys.has("KeyA")) ix -= 1;
+    let ix = mv.x + pad.lx, iy = mv.y + pad.ly; if (keys.has("KeyW") || keys.has("ArrowUp")) iy += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) iy -= 1; if (keys.has("KeyD")) ix += 1; if (keys.has("KeyA")) ix -= 1;
     if (naik) return stepTangga(dt, iy); const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
     const sp = (walk.speed || 1.6) * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = Math.sin(yaw);
     const dx = (fx * iy + rx * ix) * sp, dz = (fz * iy + rz * ix) * sp;
@@ -429,6 +430,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
+    if (pad.rx || pad.ry || pad.gas || pad.rem) { if (mk && mk.on) { if (pad.rx || pad.ry) { mk.az -= pad.rx * dt * 1.8; mk.el = Math.max(.12, Math.min(1.45, mk.el + pad.ry * dt)); mk.spin = false; mk.elGoal = null; } mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp((pad.rem - pad.gas) * dt))); } else { tw = null; yaw += pad.rx * dt * 2.1; pitch = Math.max(-1.2, Math.min(1.2, pitch - pad.ry * dt * 1.4)); fov = Math.max(40, Math.min(105, fov + (pad.rem - pad.gas) * dt * 40)); tahan = .9; apply(); if (walk) syncUi(); } } else if (tw && !tw.usai && walkOn && (pad.lx || pad.ly)) tw = null;
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw) stepWalk(dt);
     renderer.render(scene, cam); };
