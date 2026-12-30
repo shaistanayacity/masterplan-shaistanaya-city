@@ -30,16 +30,6 @@
   </header>
 
   <main class="stage" id="stage">
-    <section class="tipe" id="tipe" aria-label="Keterangan warna dan status">
-      <h2>Tipe rumah</h2>
-      <div class="tipe__warna" id="tipe-warna"></div>
-      <p class="tipe__info" id="tipe-info" role="status"></p>
-      <dl class="tipe__status" id="tipe-status"></dl>
-      <div class="mp-aksi">
-        <button id="cari-buka" type="button">Cari kavling</button>
-        <button id="kw-open" type="button">Mulai tur 3D</button>
-      </div>
-    </section>
     <div class="stage__scroll">
       <div class="stage__inner" id="stage-inner">
         <div class="zoom-target" id="zoom-target">
@@ -53,6 +43,15 @@
         </div>
       </div>
     </div>
+    <div class="mp-aksi">
+      <button id="cari-buka" type="button">Cari kavling</button>
+      <button id="kw-open" type="button">Mulai tur 3D</button>
+    </div>
+    <section class="tipe" id="tipe" aria-label="Keterangan warna dan status">
+      <div class="tipe__warna" id="tipe-warna"></div>
+      <p class="tipe__info" id="tipe-info" role="status"></p>
+      <dl class="tipe__status" id="tipe-status"></dl>
+    </section>
   </main>
 
   <div class="cari" id="cari" hidden role="dialog" aria-modal="true" aria-labelledby="cari-judul">
