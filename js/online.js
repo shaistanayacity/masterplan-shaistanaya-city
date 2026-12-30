@@ -57,11 +57,12 @@ export function pasangOnline({ el, scene, cam, env, saya, kabar }) {
   }, 100);
   pil.addEventListener("click", () => { if (pil.dataset.jeda) return; if (sal && sal.siar("sapa", { i: id })) kabar(teman.size > 1 ? "Anda menyapa semua pengunjung" : "Anda menyapa pengunjung lain"); pil.dataset.jeda = 1; pil.classList.add("is-jeda"); setTimeout(() => { delete pil.dataset.jeda; pil.classList.remove("is-jeda"); }, 6000); });
   // ---------- gambar ----------
+  const sumbu = new THREE.Vector3();
   function step(dt) {
     if (!teman.size) return; const h = saya(), atas = cam.position.y > 20, L = [...teman.values()].filter((t) => t.x !== null).map((t) => [Math.hypot(t.x - h.x, t.z - h.z), t]).sort((a, b) => a[0] - b[0]);
     L.forEach(([d, t], i) => {
       if (t.umur < 2.6 && Math.abs(t.v) > .1) { t.tx += Math.sin(t.ty) * t.v * dt; t.tz -= Math.cos(t.ty) * t.v * dt; } const k = 1 - Math.exp(-dt * 5), px = t.x, pz = t.z; t.x += (t.tx - t.x) * k; t.z += (t.tz - t.z) * k; t.y += beda(t.y, t.ty) * k; const maju = Math.hypot(t.x - px, t.z - pz) / Math.max(dt, .001);
-      const ada = t.m !== 2 && (atas || d < 130); t.g.visible = ada; if (!ada) return; t.g.position.set(t.x, 0, t.z); const jarak = cam.position.distanceTo(t.g.position), rinci = i < DEKAT && jarak < 110, tabrak = !atas && h.m !== 2 && d < .8;
+      const ada = t.m !== 2 && (atas || d < 130); t.g.visible = ada; if (!ada) return; let gx = 0, gz = 0; if (t.oleng) { t.to += dt; const q = t.dor * Math.sin(Math.min(1, t.to / .9) * Math.PI); gx = t.ax * q; gz = t.az * q; t.g.quaternion.setFromAxisAngle(sumbu.set(t.az, 0, -t.ax), t.oleng * Math.exp(-t.to * 2.6) * Math.cos(t.to * 7)); if (t.to > 1.8) { t.oleng = 0; t.g.quaternion.identity(); } } t.g.position.set(t.x + gx, 0, t.z + gz); const jarak = cam.position.distanceTo(t.g.position), rinci = i < DEKAT && jarak < 110, tabrak = !atas && h.m !== 2 && d < .8;
       const s = Math.max(1.5, jarak * .085); t.papan.s.scale.set(s, s * 72 / 256, 1); t.papan.s.visible = !tabrak;
       if (t.m === 0) { if (rinci && !t.motor) { t.motor = motorBaru(t.j); t.g.add(t.motor.root); } if (t.motor) { t.motor.root.visible = rinci && !tabrak; t.motor.root.position.y = .04; t.motor.root.rotation.y = -t.y; t.motor.lean.rotation.z = jepit(beda(t.y, t.ty) * -.5, -.3, .3); t.motor.wheels.forEach((w) => { w.rotation.x -= maju * dt / .233; }); } if (t.orang) t.orang.visible = false; }
       else { lepasMotor(t); if (!t.orang) { t.orang = new THREE.Mesh(undefined, bahanOrang(ORANG[t.r])); t.orang.castShadow = true; t.g.add(t.orang); } t.fase = maju > .4 ? (t.fase + dt * jepit(maju, 1.5, 7) * 2.6) % 8 : 2; const g = bentukOrang(ORANG[t.r], LANGKAH[Math.floor(t.fase)]); if (g && t.orang.geometry !== g) t.orang.geometry = g; t.orang.visible = !!g && !tabrak && jarak < 130; t.orang.rotation.y = Math.PI - t.y; }
@@ -71,12 +72,13 @@ export function pasangOnline({ el, scene, cam, env, saya, kabar }) {
   /** Dorongan akibat bersentuhan dengan pengunjung lain: { x, z, nx, nz, t } atau null. Menempel lebih dari 1,4 detik = boleh tembus sampai berjauhan, supaya tidak ada yang bisa menghalangi jalan. */
   function sentuhan(dt, h) {
     let hasil = null; teman.forEach((t) => {
-      if (t.x === null || t.m === 2) { t.tempel = 0; t.tembus = false; return; } const R = t.m === 0 && h.m === 0 ? 1.45 : t.m === 0 || h.m === 0 ? 1.1 : .75, dx = h.x - t.x, dz = h.z - t.z, d = Math.hypot(dx, dz);
+      if (t.x === null || t.m === 2) { t.tempel = 0; t.tembus = false; return; } const R = t.m === 0 && h.m === 0 ? 1.15 : t.m === 0 || h.m === 0 ? .95 : .7, dx = h.x - t.x, dz = h.z - t.z, d = Math.hypot(dx, dz);
       if (d > R + .5) { t.tempel = 0; t.tembus = false; t.kena = false; return; } if (d >= R || t.tembus) return; t.tempel = (t.tempel || 0) + dt; if (t.tempel > 1.4 || d < .25) { t.tembus = true; return; }
       const nx = dx / d, nz = dz / d, k = Math.min(R - d, 3.2 * dt); if (!hasil) hasil = { x: 0, z: 0, nx, nz, t }; hasil.x += nx * k; hasil.z += nz * k;
     }); return hasil;
   }
-  const aduh = (t) => { if (t.kena) return false; t.kena = true; t.sapa = 1.6; t.papan.tulis("Aduh!", true); return true; };
+  /** Pengunjung lain tersenggol: di layar kita langsung bergeser dan oleng; di layarnya sendiri ia terdorong oleh sentuhan() miliknya. */
+  const senggol = (t, ax, az, laju) => { if (t.kena) return false; t.kena = true; t.sapa = 1.4; t.papan.tulis("Eh!", true); t.ax = ax; t.az = az; t.oleng = Math.min(.34, .13 + laju * .03); t.to = 0; t.dor = .12 + laju * .06; return true; };
   masukRuang(1);
-  return { step, sentuhan, aduh, teman, id, ruang: () => ruang, dispose() { tutup = true; pergi(); clearInterval(jam); clearTimeout(tSembunyi); document.removeEventListener("visibilitychange", latar); removeEventListener("pagehide", pergi); [...teman.values()].forEach(buang); if (sal) sal.tutup(); pil.remove(); } };
+  return { step, sentuhan, senggol, teman, id, ruang: () => ruang, dispose() { tutup = true; pergi(); clearInterval(jam); clearTimeout(tSembunyi); document.removeEventListener("visibilitychange", latar); removeEventListener("pagehide", pergi); [...teman.values()].forEach(buang); if (sal) sal.tutup(); pil.remove(); } };
 }
