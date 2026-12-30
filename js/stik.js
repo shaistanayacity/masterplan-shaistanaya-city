@@ -62,7 +62,7 @@ function layar() {
     const h = $(".kw-help", tur); if (h) return { k: "menu", r: h, utama: $("button", h) }; const fl = $(".kw-film:not([hidden])", tur); if (fl) return { k: "menu", r: fl, utama: $("button", fl) }; if ($(".kw-load", tur)) return { k: "tunggu", r: tur, tutup: () => klik($("#kw-close")) }; const sh = $(".hv-sheet.is-open", tur); if (sh) return { k: "menu", r: tur, utama: $(".hv-sheet__row", sh), saring: (e) => sh.contains(e) || !!e.closest(".house-view__bar"), tutup: () => klik($("[data-x]", sh)) };
     const b = $("#kw-body"); return { k: b.classList.contains("main-basket") ? "main" : "tur", r: tur, b };
   }
-  const cari = $("#cari"); if (!cari.hidden) return { k: "menu", r: cari, utama: $("#cari-blok button"), tutup: () => klik($("#cari-tutup")) }; const pu = $("#unit-popup"); if (!pu.hidden) return { k: "menu", r: pu, utama: tampak($("#up-view3d")) ? $("#up-view3d") : null, tutup: () => klik($("#unit-popup-close")) };
+  const cari = $("#cari"); if (!cari.hidden) return { k: "menu", r: cari, utama: $("#cari-blok button"), tutup: () => klik($("#cari-tutup")) }; const pu = $("#unit-popup"); if (!pu.hidden) return { k: "menu", r: pu, utama: tampak($("#up-datangi")) || tampak($("#up-view3d")) ? $("#up-view3d") : null, tutup: () => klik($("#unit-popup-close")) };
   const pl = $("#pilihan"); if (!pl.hidden) return { k: "menu", r: pl, utama: $("#pilih-tur") }; return { k: "menu", r: body, utama: $("#cari-buka"), peta: true };
 }
 // ---------- sorotan menu ----------
