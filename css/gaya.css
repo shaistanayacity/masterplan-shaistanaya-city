@@ -168,3 +168,13 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 /* TV di dalam rumah (js/tv.js) */
 .hv-tv { position: absolute; left: 50%; top: 12px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: #17181a; box-shadow: 0 8px 24px rgba(0,0,0,.25); transform: translateX(-50%); cursor: pointer; }
 .stik .hv-tv::before { content: "R1"; display: inline-grid; place-items: center; height: 1.6em; padding: 0 .45em; margin-right: .6em; border: 1.5px solid currentColor; border-radius: .5em; font-size: .82em; line-height: 1; vertical-align: middle; }
+/* Pembuka tur (kedatangan) dan tombol musik */
+.kw-musik { padding: 0 11px; }
+.kw-film { position: absolute; inset: 0; z-index: 7; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 24px calc(28px + env(safe-area-inset-bottom)); color: #fff; background: linear-gradient(transparent 68%, rgba(10,10,14,.42)); transition: background-color .6s; }
+.kw-film[hidden] { display: none; }
+.kw-film.is-gelap { background-color: #0c0c0f; } .kw-film.is-gelap > * { opacity: 0; }
+.kw-film__t { font-size: clamp(20px, 3.2vw, 34px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.4); animation: filmT 2.4s .5s both; }
+.kw-film > * { transition: opacity .3s; }
+.kw-film button { flex: none; height: 42px; padding: 0 20px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: rgba(20,20,24,.35); cursor: pointer; }
+.is-film > :not(canvas):not(.kw-film) { visibility: hidden; }
+@keyframes filmT { from { opacity: 0; transform: translateY(10px); } }
