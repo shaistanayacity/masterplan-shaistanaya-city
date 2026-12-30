@@ -2,6 +2,7 @@
 // Lebar 5,4 m, panjang 8,4 m (~45 m2). Ruang tamu+makan di depan dengan plafon dobel tinggi; di belakang: kamar anak, lorong, kamar utama,
 // kamar mandi (ujung lorong), dapur, dan area servis.
 import { pad } from "./stik.js";
+import { pasangTV, layarTV } from "./tv.js";
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
@@ -97,7 +98,7 @@ function livingDining(g, mats) {
   for (let i = 0; i < 4; i++) tv.add(box(.02, .72, .6, M(0x23242a, .4), .46, .43, -.3 - i * .66));
   tv.add(box(.6, .06, 2.74, white, .3, .88, -1.35)); tv.add(box(.12, 2.2, 2.74, white, .06, 2.0, -1.35)); tv.add(box(.22, .1, 2.74, white, .12, 3.2, -1.35));
   tv.add(box(.04, 2.0, 2.4, M(0xededf0, .5), .13, 2.05, -1.35)); tv.add(box(.05, .055, 2.2, emi(0xffc15a, 2.5), .45, .92, -1.35)); const tvl = new THREE.PointLight(0xffc880, .4, 3, 2); tvl.position.set(.7, 1.0, -1.35); tv.add(tvl);
-  const scr = box(.06, .72, 1.3, M(0x0b0c10, .15, { metalness: .5 }), .2, 1.65, -1.2); tv.add(scr);
+  const scr = box(.06, .72, 1.3, M(0x0b0c10, .15, { metalness: .5 }), .2, 1.65, -1.2); layarTV(scr, 1.3, .72, .03, "x"); tv.add(scr);
   tv.add(box(.12, .06, .12, M(0x333), .12, 1.65, -1.2));
   g.add(tv);
   // rak lengkung (niche) di samping TV
@@ -268,7 +269,7 @@ function optimize(root) {
   root.updateMatrixWorld(true); const solids = [], buckets = new Map(), gone = [];
   const sig = (m) => m.type + [m.color && m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.map && m.map.uuid, m.emissiveMap && m.emissiveMap.uuid].join();
   root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
-    const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent) return;
+    const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent || o.name === "layarTV") return;               // layar TV berdiri sendiri supaya bisa memutar video (js/tv.js)
     const k = [sig(o.material), up, named, !!o.userData.cast].join("|"); if (!buckets.has(k)) buckets.set(k, { m: o.material, up, named, cast: !!o.userData.cast, list: [] }); buckets.get(k).list.push(o); gone.push(o); });
   const U = new THREE.Group(); U.name = "upper";
   buckets.forEach((b) => { let n = 0; const gs = b.list.map((o) => { const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) { const p = g.attributes; ["position", "normal", "uv"].forEach((a) => { const t = p[a], s = t.itemSize; for (let i = 0; i < t.count; i += 3) for (let c = 0; c < s; c++) { const x = t.array[(i + 1) * s + c]; t.array[(i + 1) * s + c] = t.array[(i + 2) * s + c]; t.array[(i + 2) * s + c] = x; } }); } n += g.attributes.position.count; return g; });
@@ -278,7 +279,7 @@ function optimize(root) {
 }
 export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); const built = buildFn(); scene.add(built); el.__scene = scene;
-  const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
   const cam = new THREE.PerspectiveCamera(72, 1, .05, 220); let solids = null, casters = [];
   if (opts.rich) {                                                                         // tampilan hangat ala render: tone mapping, pantulan lingkungan, bayangan perabot
@@ -427,13 +428,14 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
   }
   if (walk) buildUi();
+  const tv = pasangTV({ el, scene, cam, renderer, aktif: () => !(mk && mk.on), benda: () => solids || scene.children }); let turun = null; renderer.domElement.addEventListener("pointerdown", (e) => { turun = [e.clientX, e.clientY, e.timeStamp]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (turun && Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) < 7 && e.timeStamp - turun[2] < 600) tv.ketuk(e.clientX, e.clientY); turun = null; });
   let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
     if (pad.rx || pad.ry || pad.gas || pad.rem) { if (mk && mk.on) { if (pad.rx || pad.ry) { mk.az -= pad.rx * dt * 1.8; mk.el = Math.max(.12, Math.min(1.45, mk.el + pad.ry * dt)); mk.spin = false; mk.elGoal = null; } mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp((pad.rem - pad.gas) * dt))); } else { tw = null; yaw += pad.rx * dt * 2.1; pitch = Math.max(-1.2, Math.min(1.2, pitch - pad.ry * dt * 1.4)); fov = Math.max(40, Math.min(105, fov + (pad.rem - pad.gas) * dt * 40)); tahan = .9; apply(); if (walk) syncUi(); } } else if (tw && !tw.usai && walkOn && (pad.lx || pad.ly)) tw = null;
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw) stepWalk(dt);
-    renderer.render(scene, cam); };
+    tv.step(); renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
-  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { tv.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
