@@ -27,8 +27,6 @@ button { font-family: inherit; }
 .tipe__warna i { width: 9px; height: 9px; border-radius: 50%; } .tipe__warna small { display: none; }
 .tipe__warna.ada button:not(.is-on) { opacity: .34; }
 .tipe__info { margin: 10px 0 0; font-size: 13.5px; text-align: center; color: var(--soft); } .tipe__info:empty { display: none; }
-.tipe__status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin: 14px 0 0; font-size: 13px; color: var(--soft); }
-.tipe__status div { display: flex; gap: 7px; } .tipe__status dt { display: none; } .tipe__status dd { margin: 0; } .tipe__status dd + dd { font-variant-numeric: tabular-nums; color: var(--ink); }
 .mp-aksi { position: fixed; left: 50%; bottom: 26px; z-index: 30; display: flex; gap: 14px; transform: translateX(-50%); }
 .mp-aksi button, .unit-popup__view3d { height: 52px; padding: 0 30px; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 
@@ -125,7 +123,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 @media (max-width: 860px) {
   .topbar { padding: 12px 18px 0; gap: 4px; } .topbar__logo { height: 32px; } .topbar__title h1 { font-size: 19px; } .topbar__actions { justify-content: flex-start; }
   .stage { padding: 0 0 104px; } .stage__inner { scroll-margin-top: 92px; }
-  .tipe { margin-top: 24px; padding: 0 64px; box-sizing: border-box; } .tipe__warna, .tipe__status { gap: 0 20px; } .tipe__warna button { font-size: 13.5px; } .tipe__status { gap: 4px 20px; margin-top: 10px; }
+  .tipe { margin-top: 24px; padding: 0 64px; box-sizing: border-box; } .tipe__warna { gap: 0 20px; } .tipe__warna button { font-size: 13.5px; }
   .mp-aksi { left: 18px; right: 86px; bottom: 19px; gap: 10px; transform: none; } .mp-aksi button { flex: 1; padding: 0 8px; }
   .zoom-controls { right: 18px; bottom: 88px; }
 }
@@ -150,10 +148,15 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 /* main basket di tur 3D */
 .main-basket .hv-bar, .main-basket .kw-pins, .main-basket .kw-near, .main-basket .kw-run, .main-basket .kw-card, .main-basket .hv-hint { display: none !important; }
 .bk { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: "Hanken Grotesk", Helvetica, Arial, sans-serif; } .bk[hidden] { display: none; } .bk button { pointer-events: auto; cursor: pointer; }
-.bk-skor { position: absolute; left: 50%; top: 14px; display: flex; gap: 20px; padding: 10px 22px; border-radius: 999px; font-size: 14px; white-space: nowrap; color: #fff; background: rgba(24,25,28,.86); transform: translateX(-50%); } .bk-skor b { margin-left: 4px; font-variant-numeric: tabular-nums; }
-.bk-keluar { position: absolute; left: 50%; top: 64px; height: 38px; padding: 0 18px; border: 0; border-radius: 999px; font: 600 14px "Hanken Grotesk", Helvetica, Arial, sans-serif; color: #27282c; background: #fdfdfe; box-shadow: 0 4px 14px rgba(0,0,0,.2); transform: translateX(-50%); }
-.bk-pesan { position: absolute; left: 50%; top: 116px; width: max-content; max-width: calc(100% - 40px); padding: 8px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; text-align: center; color: #fff; background: rgba(24,25,28,.72); opacity: 0; transform: translateX(-50%); transition: opacity .2s; } .bk-pesan.is-on { opacity: 1; } .bk-pesan.is-ya { font-size: 19px; background: #1f8a4c; }
+.bk-skor { position: absolute; left: 50%; top: 16px; font-size: 34px; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.45); transform: translateX(-50%); } .bk-skor b { font-variant-numeric: tabular-nums; }
+.bk .bk-keluar { position: absolute; right: 16px; top: 14px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; font: 400 24px/1 "Hanken Grotesk", Helvetica, Arial, sans-serif; color: #27282c; background: rgba(253,253,254,.92); box-shadow: 0 3px 12px rgba(0,0,0,.2); }
+.bk-pesan { position: absolute; left: 50%; top: 66px; width: max-content; max-width: calc(100% - 40px); padding: 8px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; text-align: center; color: #fff; background: rgba(24,25,28,.72); opacity: 0; transform: translateX(-50%); transition: opacity .2s; } .bk-pesan.is-on { opacity: 1; } .bk-pesan.is-ya { padding: 0; font-size: 40px; font-weight: 700; background: none; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
 .bk-lempar { position: absolute; right: 22px; bottom: 28px; display: flex; align-items: flex-end; gap: 16px; }
 .bk-daya { position: relative; width: 16px; height: 170px; overflow: hidden; border-radius: 999px; background: rgba(24,25,28,.72); box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); } .bk-daya i { position: absolute; left: 0; right: 0; height: 18%; background: #35c06e; } .bk-daya u { position: absolute; left: 0; right: 0; height: 4px; margin-bottom: -2px; background: #fff; }
 .bk-tombol { width: 104px; height: 104px; border: 0; border-radius: 50%; font: 600 17px "Hanken Grotesk", Helvetica, Arial, sans-serif; color: #fff; background: #27282c; box-shadow: inset 0 0 0 2px #34343f, inset -9px -9px 18px -7px rgba(126,124,150,.5), 0 8px 22px rgba(0,0,0,.3); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .bk-tombol.is-on { background: #b4551d; transform: scale(.96); }
-@media (max-width: 420px) { .bk-skor { gap: 14px; padding: 9px 16px; font-size: 13px; } }
+
+/* alat di playground dan gym */
+.main-alat .kw-joy { display: none !important; }
+.al-pilih { position: absolute; left: 18px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.al-pilih button { height: 44px; padding: 0 18px; border: 0; border-radius: 999px; font: 600 14px "Hanken Grotesk", Helvetica, Arial, sans-serif; color: #27282c; background: rgba(253,253,254,.94); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.al-pilih .is-on { color: #fff; background: #27282c; }

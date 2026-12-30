@@ -11,9 +11,9 @@ export function titikInfo(data) {
     { id: "sierra", t: "Cluster Sierra", s: "Gerbang cluster", d: "Pintu masuk ke blok E: tipe Arnica dan Bianca.", p: [832, 778], h: 3.4, r: 13, fac: "Sierra" },
     { id: "montana", t: "Cluster Montana", s: "Gerbang cluster", d: "Pintu masuk ke blok F: tipe Darlene, Angeline, Gwen, dan New Gwen.", p: [832, 1478], h: 3.4, r: 13, fac: "Montana" },
     { id: "masjid", t: "Masjid An-Nur", s: "Fasilitas umum", d: "Masjid di tengah kawasan. Luas area masjid 298,74 m² sesuai masterplan.", p: [748, 1186], h: 3.2, r: 10, fac: "Masjid" },
-    { id: "basket", t: "Lapangan basket", s: "Fasilitas umum", d: "Lapangan olahraga di ujung blok F11 dan F12. Coba lemparan Anda di sini.", main: "basket", p: [504.5, 1742], h: 2.4, r: 15, fac: "Basketball" },
-    { id: "gym", t: "Outdoor gym dan barbeque pit", s: "Fasilitas umum", d: "Alat olahraga luar ruang dan area barbeque untuk warga, di tepi boulevard.", p: [919, 765], h: 2.6, r: 8, fac: "Outdoor Gym" },
-    { id: "main", t: "Kids playground", s: "Fasilitas umum", d: "Taman bermain anak di tepi jalan utama.", p: [919, 1481], h: 2.6, r: 8, fac: "Kids Playground" },
+    { id: "basket", t: "Lapangan basket", s: "Fasilitas umum", d: "Lapangan olahraga di ujung blok F11 dan F12.", main: "basket", p: [504.5, 1742], h: 2.4, r: 15, fac: "Basketball" },
+    { id: "gym", t: "Outdoor gym & BBQ", s: "Fasilitas umum", d: "Alat olahraga luar ruang dan area barbeque untuk warga, di tepi boulevard.", main: "gym", p: [919, 765], h: 2.6, r: 12, fac: "Outdoor Gym" },
+    { id: "main", t: "Playground", s: "Fasilitas umum", d: "Taman bermain anak di tepi jalan utama.", main: "play", p: [919, 1481], h: 2.6, r: 12, fac: "Kids Playground" },
     { id: "hijau", t: "Jalur hijau", s: "Lingkungan", d: "Boulevard dengan deretan palem di median dan pohon peneduh di sepanjang trotoar.", p: [893.5, 590], h: 2.2, r: 6 },
   ];
   return L.map((q) => ({ ...q, facility: q.fac ? (data.facilities || []).find((f) => f.name.includes(q.fac)) : null }));
