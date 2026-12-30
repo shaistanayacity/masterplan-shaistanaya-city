@@ -2,7 +2,7 @@
 // url "builtin:<nama>" di js/models.js. Setiap model = fungsi yang mengembalikan THREE.Group.
 import { pad } from "./stik.js";
 import * as THREE from "./vendor/three.module.js";
-import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
+import { onSuasana, lampuAdegan, nightSky, senjaSky } from "./suasana.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { EXTRA_MODELS, environment, motor } from "./house3d-more.js";
 import { FASUM_MODELS } from "./fasum.js";
@@ -147,8 +147,8 @@ export function mount(el, name) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   if (def.rich) { const bl = new THREE.DirectionalLight(0xfff3e2, 2.1); bl.position.set(-12, 22, -30); scene.add(bl); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; sun.shadow.bias = -.0005; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -16 }); }
   // malam: cahaya bulan + tiga lampu teras hangat di depan bangunan
-  const dayBg = scene.background, expo = renderer.toneMappingExposure, lampu = lampuAdegan(scene, { hemi: [.3, 0x9fb2e0], sun: [.16, 0x9db4ff], point: [1.6, 0xffcf8c] }), teras = [-8, 0, 8].map((x) => { const l = new THREE.PointLight(0xffcf8c, 26, 15, 2); l.position.set(x, 3.4, 4.6); l.visible = false; scene.add(l); return l; }); let nightBg = null;
-  const offSuasana = onSuasana((n) => { lampu(n); teras.forEach((l) => { l.visible = n; }); if (n && !nightBg) nightBg = nightSky(false); scene.background = n ? nightBg : dayBg; renderer.toneMappingExposure = n ? 1.25 : expo; });
+  const dayBg = scene.background, expo = renderer.toneMappingExposure, lampu = lampuAdegan(scene, { hemi: [.3, 0x9fb2e0], sun: [.16, 0x9db4ff], point: [1.6, 0xffcf8c] }), teras = [-8, 0, 8].map((x) => { const l = new THREE.PointLight(0xffcf8c, 26, 15, 2); l.position.set(x, 3.4, 4.6); l.visible = false; scene.add(l); return l; }); let nightBg = null, senjaBg = null;
+  const offSuasana = onSuasana((n, m) => { const s = m === "senja"; lampu(n, m); teras.forEach((l) => { l.visible = n || s; if (s) l.intensity = 13; }); sun.position.set(...(s ? [-34, 17, 34] : [22, 30, 36])); renderer.shadowMap.needsUpdate = true; if (n && !nightBg) nightBg = nightSky(false); if (s && !senjaBg) senjaBg = senjaSky(); scene.background = n ? nightBg : s ? senjaBg : dayBg; renderer.toneMappingExposure = n ? 1.25 : expo; });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   el.appendChild(renderer.domElement);
