@@ -48,11 +48,12 @@ window.HOUSE_VIEWS = {
 // Interior 3D per tipe (tab "Interior" di overlay). `photos` = folder foto asli unit contoh untuk galeri per ruangan.
 // js/interior-newgwen.js = mesin penampil (maket, mode jalan) yang dipakai semua interior; ruang New Gwen ada di js/interior-gwen.js.
 window.HOUSE_INTERIORS = {
-  // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap). Berlaku untuk semua unit ARNICA non-Hook;
-  // varian Hook (sudut) belum ada denahnya, jadi tidak menampilkan tab Interior.
+  // ARNICA: denah lantai 1 opsi POOL dari pemilik data (kolam di belakang tanpa atap).
   // BIANCA GARDEN (55/72): denah pemilik data 6 x 12 m. BIANCA DELUXE (65/72): ruang sesuai PDF Studio LBA; letak kamar lantai 1 masih perkiraan (denah resmi Deluxe belum ada).
   // NEW GWEN (42/72, 1 lantai): denah pemilik data; gaya ruang mengikuti dokumen desain Studio LBA. Hook = jendela & taman samping, dapur di dalam.
   // RUKO (5 x 12 m, 2 lantai): denah pemilik data; isi toko & kantor hanya contoh penataan.
+  // MASJID AN-NUR: mengikuti video kondisi asli dari pemilik; ukuran ruang perkiraan (denah belum ada).
+  "MASJID AN-NUR": { module: "masjid", enterLabel: "Masuk ke masjid" },
   "RUKO": { module: "ruko", enterLabel: "Masuk ke ruko", plans: { 1: "assets/interior/ruko/denah.jpg", 2: "assets/interior/ruko/denah-lt2.jpg" } },
   // GWEN (38/72), ANGELINE (45/90 + mezzanine), DARLENE (45/91 + mezzanine): denah pemilik data, gaya ruang dari foto unit contoh Gwen (js/interior-montana.js).
   "GWEN": { module: "mt-gwen", plans: { 1: "assets/interior/gwen/denah.jpg" } },
@@ -68,10 +69,11 @@ window.HOUSE_INTERIORS = {
   "NEW GWEN": { module: "gwen", plans: { 1: "assets/interior/new-gwen/denah.jpg" } },
   "NEW GWEN (HOOK)": { module: "gwen-hook", plans: { 1: "assets/interior/new-gwen/denah-hook.jpg" } },
   "BIANCA DELUXE": { module: "bianca-deluxe" },
-  "BIANCA DELUXE (HOOK)": null,
+  // Unit sudut (Hook) dan ARNICA E8 belum ada denahnya: memakai ruang tipe standarnya, diberi keterangan "contoh ruang".
+  "BIANCA DELUXE (HOOK)": { module: "bianca-deluxe", contoh: "Bianca Deluxe" },
   "BIANCA GARDEN": { module: "bianca", plans: { 1: "assets/interior/bianca/denah.jpg", 2: "assets/interior/bianca/denah-lt2.jpg" } },
   "ARNICA": { module: "arnica-pool", photos: "assets/interior/arnica-pool/", plans: { 1: "assets/interior/arnica-pool/denah.jpg", 2: "assets/interior/arnica-pool/denah-lt2.jpg" }, source: "Foto unit contoh Arnica Pool" },
-  "ARNICA GARDEN (HOOK)": null,
-  "ARNICA POOL (HOOK)": null,
-  "ARNICA (E8)": null,
+  "ARNICA GARDEN (HOOK)": { module: "arnica-pool", contoh: "Arnica" },
+  "ARNICA POOL (HOOK)": { module: "arnica-pool", contoh: "Arnica" },
+  "ARNICA (E8)": { module: "arnica-pool", contoh: "Arnica" },
 };

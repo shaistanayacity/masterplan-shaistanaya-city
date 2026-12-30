@@ -159,6 +159,7 @@
     atas: hvIcon('<path d="M4 7l5-2.500 6 2.500 5-2.500V17l-5 2.500-6-2.500-5 2.500Z"/><path d="M9 4.500V17M15 7v12.500"/>'),
     tutup: hvIcon('<path d="M6 6l12 12M18 6 6 18"/>'),
   };
+  let hvLangsung = false;                                                            // masuk lewat tanda pintu di tur: langsung berdiri di dalam, tanpa maket dulu
   let hvSeq = 0;                                                                     // cegah viewer lama ikut termuat kalau tab diketuk cepat
   function showInterior(cfg) {
     const seq = ++hvSeq;
@@ -211,7 +212,7 @@
       };
       buildSheet("maket");
       sheet.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { sheet.classList.remove("is-open"); markBar(); return; } const b = e.target.closest(".hv-sheet__row"); if (!b) return; viewer.goTo(b.dataset.key); sheet.classList.remove("is-open"); markBar(); });
-      refreshSheet = buildSheet;
+      refreshSheet = buildSheet; if (hvLangsung) { hvLangsung = false; viewer.goTo(walkable[0].key, true); }
       disposeHouse = viewer.dispose;
     }).catch(() => { hvBody.textContent = "Interior 3D gagal dimuat."; });
   }
@@ -226,14 +227,14 @@
     const seq = ++hvSeq;
     const { code, unit } = currentUnitView;
     if (keepTabs !== true) {
-      const ic = unit.facility ? null : findInterior(unit.type);
+      const ic = findInterior(unit.type);
       hvTabs.hidden = !ic; hvTabs.querySelectorAll(".hv-tab").forEach((x) => x.classList.toggle("is-on", x.dataset.mode === "luar"));
     }
     if (disposeHouse) { disposeHouse(); disposeHouse = null; }
     const cfg = findHouseView(unit.type);
     const url = cfg && cfg.url;
     hvCode.textContent = code;
-    hvType.textContent = unit.facility ? "Fasilitas umum" : unit.type;
+    { const ic = findInterior(unit.type); hvType.textContent = unit.facility ? "Fasilitas umum" : unit.type + (ic && ic.contoh ? " · contoh ruang " + ic.contoh : ""); }
     hvBody.innerHTML = "";
     if (url && url.indexOf("builtin:") === 0) {
       const showPhoto = () => {
@@ -314,17 +315,18 @@
       const u = hu.unit, b = hu.block, belum = statusOf(u) === "belum", view = { code: `SC-${b.id}-${u.no}`, unit: u }, rk = hu.kind === "ruko";
       const btn = isi(u.title ? `${u.title} - ${b.id}-${u.no}` : view.code, [u.title ? "" : u.type, u.lb && u.lt ? `LB ${fmtLT(u.lb)}/LT ${fmtLT(u.lt)} m²` : u.lt ? `LT ${fmtLT(u.lt)} m²` : "", STATUS[statusOf(u)][0].replace(" (SOLD)", "")].filter(Boolean).join(" · "));
       if (kawasan.mode() === "atas") btn("Ke sini", false, () => { if (kawasan.goUnit(hu.code)) card.hidden = true; });
-      if (!belum) { btn("Lihat luar", false, () => lihat3d(view)); if (findInterior(u.type)) btn(rk ? "Masuk ke ruko" : "Masuk ke rumah", true, () => lihat3d(view, true)); }
+      if (!belum) btn("Lihat luar", false, () => lihat3d(view)); if (findInterior(u.type)) btn(rk ? "Masuk ke ruko" : "Masuk ke rumah", true, () => { hvLangsung = true; lihat3d(view, true); });
       if (!u.title && !belum) window.dispatchEvent(new CustomEvent("sc:unit", { detail: { code: view.code, type: u.type, cluster: CLUSTER_LABEL[b.cluster] || b.cluster } }));   // dicatat js/whatsapp.js, sama seperti popup unit
     };
     const showFac = (f) => { const btn = isi(f.name.replace(" Shaistanaya City", ""), "Fasilitas kawasan"); btn("Lihat Tampilan 3D", true, () => lihat3d({ code: f.name, unit: { type: f.name, render: f.render, facility: true } })); };
     const onPick = (hit) => { if (!hit) return tutup(); if (hit.unit) showUnit(hit.unit); else { const q = kawasan.info.find((z) => z.facility === hit.facility); if (q) onInfo(q); else showFac(hit.facility); } };
-    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.main === "basket" && kawasan.mode() !== "atas") btn("Main basket", true, () => { if (kawasan.mainBasket()) card.hidden = true; }); if (q.facility) btn("Lihat Tampilan 3D", !q.main, () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
+    const masuk = (p) => { card.hidden = true; hvLangsung = true; if (p.masjid) { const f = data.facilities.find((x) => /Masjid/.test(x.name)); return lihat3d({ code: f.name.replace(" Shaistanaya City", ""), unit: { type: f.name, render: f.render, facility: true } }, true); } lihat3d({ code: p.u.code, unit: p.u.unit }, true); };
+    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.main === "basket" && kawasan.mode() !== "atas") btn("Main basket", true, () => { if (kawasan.mainBasket()) card.hidden = true; }); if (q.id === "masjid" && kawasan.mode() !== "atas") btn("Masuk masjid", true, () => masuk({ masjid: true })); if (q.facility) btn("Lihat Tampilan 3D", !q.main && q.id !== "masjid", () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
     const say = (t) => { toast.textContent = t; toast.classList.add("is-on"); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove("is-on"), 3600); };
     const sheet = el("div", "hv-sheet", kwBody); let bar = null;
     const mark = () => { if (!bar || !kawasan) return; const open = sheet.classList.contains("is-open"), m = kawasan.mode(); ["motor", "jalan", "atas"].forEach((k, i) => bar.children[i].classList.toggle("is-on", !open && m === k)); bar.children[3].classList.toggle("is-on", open); };
-    const bantuan = () => { const h = el("div", "kw-help", kwBody), c = el("div", "kw-help__in", h); el("h3", "", c, "Cara berkeliling"); const l = el("dl", "", c); (sentuh ? [["Joystick kiri", "Belok kiri dan kanan"], ["Gas / Rem", "Maju, berhenti, lalu mundur"], ["Geser layar", "Melihat sekeliling"], ["Titik putih", "Ketuk untuk info fasilitas"]] : [["W A S D / panah", "Gas, rem, dan belok"], ["Spasi", "Berhenti"], ["Geser mouse", "Melihat sekeliling"], ["E", "Tap kartu dan buka info"]]).forEach(([a, b]) => { el("dt", "", l, a); el("dd", "", l, b); }); el("p", "", c, "Jalan pelan ke portal, lalu tap kartu akses untuk masuk."); const go = el("button", "", c, "Mulai jalan"); go.addEventListener("click", () => { h.remove(); kawasan.resume(); }); if (!sentuh) go.focus(); };
-    import("./kawasan-view.js").then((m) => seq === kwSeq && m.mountKawasan(kwBody, data, { onAbort: (f) => { kwAbort = f; }, onPick, onInfo, onPlace: (t) => { kwPlace.textContent = t; }, onLock: (t) => say(t || "Tap kartu akses di gerbang dulu, ya. Setelah portal terbuka, semua tempat bisa dikunjungi."), onMode: () => { card.hidden = true; mark(); } })).then((v) => {
+    const bantuan = () => { const h = el("div", "kw-help", kwBody), c = el("div", "kw-help__in", h); el("h3", "", c, "Cara berkeliling"); const l = el("dl", "", c); (sentuh ? [["Joystick kiri", "Belok kiri dan kanan"], ["Gas / Rem", "Maju, berhenti, lalu mundur"], ["Geser layar", "Melihat sekeliling"], ["Tanda pintu", "Ketuk untuk masuk ke rumah"], ["Titik putih", "Ketuk untuk info fasilitas"]] : [["W A S D / panah", "Gas, rem, dan belok"], ["Spasi", "Berhenti"], ["Geser mouse", "Melihat sekeliling"], ["Tanda pintu", "Klik atau tekan E untuk masuk rumah"], ["E", "Tap kartu, masuk, dan buka info"]]).forEach(([a, b]) => { el("dt", "", l, a); el("dd", "", l, b); }); el("p", "", c, "Jalan pelan ke portal, lalu tap kartu akses untuk masuk."); const go = el("button", "", c, "Mulai jalan"); go.addEventListener("click", () => { h.remove(); kawasan.resume(); }); if (!sentuh) go.focus(); };
+    import("./kawasan-view.js").then((m) => seq === kwSeq && m.mountKawasan(kwBody, data, { onAbort: (f) => { kwAbort = f; }, onPick, onInfo, onMasuk: masuk, onPlace: (t) => { kwPlace.textContent = t; }, onLock: (t) => say(t || "Tap kartu akses di gerbang dulu, ya. Setelah portal terbuka, semua tempat bisa dikunjungi."), onMode: () => { card.hidden = true; mark(); } })).then((v) => {
       if (!v) return; if (seq !== kwSeq) { v.dispose(); return; } kawasan = v; kwAbort = null;
       bar = el("div", "hv-bar", kwBody); const add = (t, icon, fn) => { const b = el("button", "", bar); b.innerHTML = HV_ICONS[icon] + "<span></span>"; b.lastChild.textContent = t; b.addEventListener("click", () => { fn(); mark(); b.blur(); }); }, ke = (m) => () => { sheet.classList.remove("is-open"); v.setMode(m); };
       add("Motor", "motor", ke("motor")); add("Jalan kaki", "jalan", ke("jalan")); add("Dari atas", "atas", ke("atas")); add("Tempat", "daftar", () => { card.hidden = true; sheet.classList.toggle("is-open"); });
@@ -420,7 +422,7 @@
   function renderTipe() {
     const m = new Map(), c = { tersedia: 0, sold: 0, show: 0, belum: 0 }, wadah = document.getElementById("tipe-warna"); kavling.forEach(({ block, unit, st }) => { const k = tipeOf(unit); if (!m.has(k)) m.set(k, { n: 0, b: new Set() }); const q = m.get(k); c[st]++; if (st === "tersedia") q.n++; q.b.add(/^A-/.test(block.id) ? "A" : block.id); });
     Object.keys(WARNA).filter((k) => m.has(k)).forEach((k) => { const q = m.get(k), blok = [...q.b].sort((x, y) => x.localeCompare(y, "id", { numeric: true })).join(", "), b = document.createElement("button"); b.type = "button"; b.innerHTML = "<i></i><span></span><small></small>"; b.children[0].style.background = WARNA[k]; b.children[1].textContent = namaTipe(k); b.children[2].textContent = blok; b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", () => { sorotTipe = sorotTipe === k ? "" : k; wadah.classList.toggle("ada", !!sorotTipe); [...wadah.children].forEach((e) => { const on = e === b && !!sorotTipe; e.classList.toggle("is-on", on); e.setAttribute("aria-pressed", on); }); tipeInfo.textContent = sorotTipe ? `${namaTipe(k)} ada di blok ${blok}. ${q.n ? q.n + " unit masih tersedia." : "Semua unit yang dijual sudah terjual."}` : ""; overlay.querySelectorAll(".mp-unit").forEach((g) => g.classList.toggle("is-redup", !!sorotTipe && g.dataset.t !== sorotTipe)); }); wadah.appendChild(b); });
+      b.addEventListener("click", () => { sorotTipe = sorotTipe === k ? "" : k; wadah.classList.toggle("ada", !!sorotTipe); [...wadah.children].forEach((e) => { const on = e === b && !!sorotTipe; e.classList.toggle("is-on", on); e.setAttribute("aria-pressed", on); }); tipeInfo.textContent = sorotTipe ? `${namaTipe(k)} ada di blok ${blok}. ${q.n ? q.n + " unit masih tersedia." : "Semua unit yang dijual sudah terjual."}` : ""; overlay.querySelectorAll(".mp-unit").forEach((g) => g.classList.toggle("is-redup", !!sorotTipe && g.dataset.t !== sorotTipe)); if (sorotTipe) stageInner.scrollIntoView({ behavior: "smooth", block: "start" }); }); wadah.appendChild(b); });
     document.getElementById("tipe-status").innerHTML = [["01", "Tersedia", c.tersedia], ["SOLD", "Terjual", c.sold], ["SHOW", "Unit contoh", c.show], ["BELUM", "Belum dijual", c.belum]].map(([a, b, n]) => `<div><dt>${a}</dt><dd>${b}</dd><dd>${n}</dd></div>`).join("");
   }
   const mpImg = document.getElementById("mp-image"), modeEl = document.getElementById("mp-mode");

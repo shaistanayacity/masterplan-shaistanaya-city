@@ -35,6 +35,8 @@ const KIND = {
   bianca: bi(false), biancaD: bi(true), biancaH: { ...bi(true), e: 2.9, neg: true, make: () => grp(biancaFront({ mirror: true, pil: [0, 0] }), biancaBody({ mirror: true, deluxe: true }), biancaCorner()) }, arnica: ar(false), arnicaH: ar(true),
   ruko: { W: 5, zf: -1, zE: -12, gw: 0, e: 0, make: () => grp(rukoFront({ tur: true }), rukoBody("tur")) }, kanaya: t1("kanaya"), jenaya: t1("jenaya"), tanaka: t1("tanaka"), nayaka: t1("nayaka"),
 };
+/** Letak pintu utama per tipe: [x, z muka pintu] pada koordinat rumah (sebelum dicermin). */
+const PINTU = { gwen: [5.23, -5], gwenH: [5.23, -5], angeline: [5.23, -5], angelineH: [5.23, -5], darlene: [5.73, -5], newgwen: [5.23, -4.75], newgwenH: [5.23, -4.75], bianca: [5.11, -5], biancaD: [5.11, -5], biancaH: [.89, -5], arnica: [4.73, -3.95], arnicaH: [4.73, -3.95], ruko: [2.5, -1], kanaya: [5.23, -5], jenaya: [5.23, -5], tanaka: [T1.tanaka.door[0] + .4, -5], nayaka: [T1.nayaka.door[0] + .41, -5] };
 const kindOf = (t) => { const s = t.toUpperCase(), h = /HOOK|E8\)/.test(s); if (s.startsWith("NEW GWEN")) return h ? "newgwenH" : "newgwen"; if (s.startsWith("BIANCA")) return h ? "biancaH" : s.includes("DELUXE") ? "biancaD" : "bianca"; const k = s.split(" ")[0].toLowerCase(); return KIND[k + "H"] && h ? k + "H" : KIND[k] ? k : "gwen"; };
 
 /** Letak semua unit: titik tengah muka kavling (x, z), putaran, skala lebar, cermin. */
@@ -195,5 +197,8 @@ export async function buildKawasan(data, step) {
   // ---- sasaran ketuk: unit dan fasum ----
   units.forEach((u) => { const hz = -u.zE / 2, [x, z] = loc(u, 0, -hz); pick.push({ x, z, hw: u.W * u.s / 2, hd: hz, r: u.rot, h: u.kind === "ruko" ? 9 : 7.5, u }); }); (data.facilities || []).forEach((f) => { const b = f.box, [x0, z0] = P(b.left * 14.14, b.top * 20), [x1, z1] = P((b.left + b.width) * 14.14, (b.top + b.height) * 20), main = /Utama/.test(f.name), [mx, mz] = P(890, 468); pick.push({ x: main ? mx : (x0 + x1) / 2, z: main ? mz : (z0 + z1) / 2, hw: main ? 10 : (x1 - x0) / 2, hd: main ? 4 : (z1 - z0) / 2, r: 0, h: /Masjid/.test(f.name) ? 9 : 5, f }); });
   const limit = [[482, 396], [968, 336], [968, 1938], [502, 1938], [484, 640]].map(([a, b]) => P(a, b));
-  return { world, units, solids, pick, limit, gate, fx, night, spots, lod, carM, pohon: { trees, palms, lamps } };
+  // ---- tanda pintu: lencana putih bergambar pintu di setiap rumah, ruko, dan masjid ----
+  const pintu = units.map((u) => { const K = KIND[u.kind], [dx, dz] = PINTU[u.kind], [x, z] = loc(u, (u.flip ? -1 : 1) * (dx - K.W / 2) * u.s, dz + 1.35); return { u, x, y: 2.62, z }; }); { const [x, z] = P(763, 1132); pintu.push({ masjid: true, x: x - 3.85, y: 2.4, z: z + 9.5 }); }
+  { const t = F.cnv(128, 128, (c) => { c.fillStyle = "#17181a"; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(64, 64, 55, 0, 7); c.fill(); c.strokeStyle = "#17181a"; c.lineWidth = 6; c.lineJoin = "round"; c.strokeRect(43, 31, 42, 62); c.beginPath(); c.moveTo(31, 94); c.lineTo(97, 94); c.stroke(); c.fillStyle = "#17181a"; c.beginPath(); c.arc(74, 64, 4.6, 0, 7); c.fill(); }), g = new THREE.BufferGeometry().setFromPoints(pintu.map((p) => new THREE.Vector3(p.x, p.y, p.z))), m = new THREE.Points(g, new THREE.PointsMaterial({ map: t, size: .8, alphaTest: .5, toneMapped: false })); m.frustumCulled = false; m.name = "tandaPintu"; world.add(m); }
+  return { world, units, pintu, solids, pick, limit, gate, fx, night, spots, lod, carM, pohon: { trees, palms, lamps } };
 }
