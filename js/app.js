@@ -309,7 +309,11 @@
   // ---------- Tur 3D: naik motor, jalan kaki, lihat dari atas (js/kawasan-view.js) ----------
   const kwView = document.getElementById("kawasan"), kwBody = document.getElementById("kw-body"), kwPlace = document.getElementById("kw-place"), pilihan = document.getElementById("pilihan");
   let kawasan = null, kwAbort = null, kwSeq = 0;
-  const bilah = document.getElementById("warna-bilah"), bukaPilihan = () => { bilah.content = "#2aa9f8"; pilihan.hidden = false; document.body.classList.add("ada-pilihan"); }, tutupPilihan = () => { bilah.content = "#ffffff"; pilihan.hidden = true; document.body.classList.remove("ada-pilihan"); };
+  const bukaPilihan = () => { pilihan.hidden = false; document.body.classList.add("ada-pilihan"); }, tutupPilihan = () => { pilihan.hidden = true; document.body.classList.remove("ada-pilihan"); };
+  // Bilah peramban HP mengikuti layar yang terbuka: [atas, bawah]. Safari iPhone mengambil warna dari elemen tetap di tepi layar (.tepi) dan latar halaman; peramban lain dari theme-color.
+  const bilah = document.getElementById("warna-bilah"), tepi = ["atas", "bawah"].map((k) => { const d = document.createElement("div"); d.className = "tepi tepi--" + k; d.setAttribute("aria-hidden", "true"); document.body.appendChild(d); return d; });
+  const warnaTepi = () => { const [a, b] = !houseView.hidden || !kwView.hidden ? ["#131313", "#131313"] : !pilihan.hidden ? ["#1f9df5", "#6d6666"] : ["#ffffff", "#ffffff"]; bilah.content = a; tepi[0].style.backgroundColor = a; tepi[1].style.backgroundColor = b; document.documentElement.style.backgroundColor = document.body.style.backgroundColor = b; };
+  { const m = new MutationObserver(warnaTepi); [pilihan, kwView, houseView].forEach((e) => m.observe(e, { attributes: true, attributeFilter: ["hidden"] })); warnaTepi(); }
   function closeKawasan() { kwSeq++; if (kwAbort) kwAbort(); kwAbort = null; if (kawasan) kawasan.dispose(); kawasan = null; kwBody.innerHTML = ""; kwView.hidden = true; if (musik) musik.henti(); }
   function openKawasan() {
     if (!kwView.hidden) return; closePopup(); tutupPilihan(); if (musik) musik.mulai(); const seq = ++kwSeq, sentuh = matchMedia("(pointer: coarse)").matches; kwView.hidden = false; kwBody.innerHTML = ""; kwPlace.textContent = "Shaistanaya City";
