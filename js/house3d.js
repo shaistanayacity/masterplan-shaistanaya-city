@@ -4,7 +4,7 @@ import { pad } from "./stik.js";
 import * as THREE from "./vendor/three.module.js";
 import { onSuasana, lampuAdegan, nightSky, senjaSky } from "./suasana.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { EXTRA_MODELS, environment, motor } from "./house3d-more.js";
+import { EXTRA_MODELS, environment, motor, person } from "./house3d-more.js";
 import { FASUM_MODELS } from "./fasum.js";
 import { arnicaUnit, arnicaRecess, arnicaBack, arnicaCorner, leafTree, shrub } from "./arnica-facade.js";
 import { gerakan } from "./flamingo.js";
@@ -107,13 +107,6 @@ const yard = (x, mirror, kind) => { const y = arnicaBack({ W, D, gh, fl: gh + .5
   environment(g, { x0: gx, x1: gx + total, doors: doorXs, bays: bayXs.map((bx, i) => ({ x: bx, car: arPal[i % arPal.length] })), flowers: false, bg: null });
   g.add(motor(bayXs[1] - 1.3, 2.1, 0xc0262d, .35));
   // orang
-  const person = (x, z, shirt, h = 1.75, pants = 0x2a2d3a) => {
-    const p = new THREE.Group();
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.13, .11, h * .5, 8), mk(pants)); leg.position.y = h * .25; p.add(leg);
-    const tor = new THREE.Mesh(new THREE.CylinderGeometry(.19, .16, h * .32, 10), mk(shirt)); tor.position.y = h * .66; p.add(tor);
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), mk(0xd9a98a)); hd.position.y = h * .9; p.add(hd);
-    p.traverse((o) => { o.castShadow = true; }); p.position.set(x, 0, z); return p;
-  };
   g.add(person(gx + 17.4, 2.7, 0x8c93a8), person(gx + 18.2, 2.5, 0x9a9aa6, 1.65, 0x4a5568),
         person(gx + 8.5, 2.5, 0xf1f1f1), person(gx + 9.7, 2.7, 0xd96b8c, 1.2, 0x555b6e));
 
