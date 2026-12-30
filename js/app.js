@@ -231,7 +231,7 @@
     const { code, unit } = currentUnitView;
     if (keepTabs !== true) {
       const ic = findInterior(unit.type);
-      hvTabs.hidden = !ic; hvTabs.querySelectorAll(".hv-tab").forEach((x) => x.classList.toggle("is-on", x.dataset.mode === "luar"));
+      hvTabs.hidden = !ic || !!unit.facility; hvTabs.querySelectorAll(".hv-tab").forEach((x) => x.classList.toggle("is-on", x.dataset.mode === "luar"));
     }
     if (disposeHouse) { disposeHouse(); disposeHouse = null; }
     const cfg = findHouseView(unit.type);
@@ -319,7 +319,9 @@
   const namaUnit = (k) => `${k.block.id}-${k.unit.no}`, unitDariTautan = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/^SC-/, ""); } catch (e) { return null; } return h ? kavling.find((k) => namaUnit(k).toUpperCase() === h) || null : null; }, alamat = (h) => { try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) { /* tidak apa-apa */ } };
   let tujuan = null;
   function datangi(k, sorot) { tujuan = k; if (sorot) { overlay.querySelectorAll(".mp-unit.is-pilih").forEach((q) => q.classList.remove("is-pilih")); k.cell.parentNode.classList.add("is-pilih"); peta.ke(k.cell); } alamat("#" + namaUnit(k)); openKawasan("SC-" + namaUnit(k)); }
-  upDatangi.addEventListener("click", () => { const k = currentUnitView && kavling.find((q) => q.unit === currentUnitView.unit); if (k) datangi(k); });
+  const namaFasum = (f) => f.id.toLowerCase().replace(/_/g, "-"), fotoFasum = (f) => "assets/fasum/" + namaFasum(f) + ".webp", fasumDariTautan = () => { const h = location.hash.slice(1).toLowerCase(); return (data.facilities || []).find((f) => namaFasum(f) === h) || null; };
+  function datangiFasum(f) { tujuan = { fasum: f }; alamat("#" + namaFasum(f)); openKawasan(f.id); }
+  upDatangi.addEventListener("click", () => { const v = currentUnitView; if (!v) return; if (v.unit.facility) { const f = data.facilities.find((q) => q.name === v.code); if (f) datangiFasum(f); return; } const k = kavling.find((q) => q.unit === v.unit); if (k) datangi(k); });
   function openKawasan(ke) {
     const tuju = typeof ke === "string" ? ke : "";
     if (!kwView.hidden) return; closePopup(); tutupPilihan(); if (musik) musik.mulai(); const seq = ++kwSeq, sentuh = matchMedia("(pointer: coarse)").matches; kwView.hidden = false; kwBody.innerHTML = ""; kwPlace.textContent = "Shaistanaya City";
@@ -335,10 +337,10 @@
       if (!belum) btn("Lihat luar", false, () => lihat3d(view)); if (findInterior(u.type)) btn(rk ? "Masuk ke ruko" : "Masuk ke rumah", true, () => { hvLangsung = true; lihat3d(view, true); });
       if (!u.title && !belum) window.dispatchEvent(new CustomEvent("sc:unit", { detail: { code: view.code, type: u.type, cluster: CLUSTER_LABEL[b.cluster] || b.cluster } }));   // dicatat js/whatsapp.js, sama seperti popup unit
     };
-    const showFac = (f) => { const btn = isi(f.name.replace(" Shaistanaya City", ""), "Fasilitas kawasan"); btn("Lihat Tampilan 3D", true, () => lihat3d({ code: f.name, unit: { type: f.name, render: f.render, facility: true } })); };
+    const showFac = (f) => { const btn = isi(f.name.replace(" Shaistanaya City", ""), "Fasilitas kawasan"); if (kawasan.mode() === "atas") btn("Datangi tempat ini", true, () => { if (kawasan.locked() && f.id !== "GERBANG_UTAMA") return say("Tap kartu akses di gerbang dulu, ya. Setelah portal terbuka, semua tempat bisa dikunjungi."); kawasan.langsungFasum(f.id); card.hidden = true; }); };
     const onPick = (hit) => { if (!hit) return tutup(); if (hit.unit) showUnit(hit.unit); else { const q = kawasan.info.find((z) => z.facility === hit.facility); if (q) onInfo(q); else showFac(hit.facility); } };
     const masuk = (p) => { card.hidden = true; hvLangsung = true; if (p.masjid) { const f = data.facilities.find((x) => /Masjid/.test(x.name)); return lihat3d({ code: f.name.replace(" Shaistanaya City", ""), unit: { type: f.name, render: f.render, facility: true } }, true); } lihat3d({ code: p.u.code, unit: p.u.unit }, true); };
-    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.main && kawasan.mode() !== "atas") btn("Main", true, () => { if (q.main === "basket" ? kawasan.mainBasket() : kawasan.mainAlat(q.main)) card.hidden = true; }); if (q.id === "masjid" && kawasan.mode() !== "atas") btn("Masuk masjid", true, () => masuk({ masjid: true })); if (q.facility) btn("Lihat Tampilan 3D", !q.main && q.id !== "masjid", () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
+    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.main && kawasan.mode() !== "atas") btn("Main", true, () => { if (q.main === "basket" ? kawasan.mainBasket() : kawasan.mainAlat(q.main)) card.hidden = true; }); if (q.id === "masjid" && kawasan.mode() !== "atas") btn("Masuk masjid", true, () => masuk({ masjid: true })); if (q.facility && kawasan.mode() === "atas") btn("Datangi tempat ini", true, () => { if (kawasan.locked() && q.facility.id !== "GERBANG_UTAMA") return say("Tap kartu akses di gerbang dulu, ya. Setelah portal terbuka, semua tempat bisa dikunjungi."); kawasan.langsungFasum(q.facility.id); card.hidden = true; }); };
     const say = (t) => { toast.textContent = t; toast.classList.add("is-on"); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove("is-on"), 3600); };
     const sheet = el("div", "hv-sheet", kwBody); let bar = null;
     const mark = () => { if (!bar || !kawasan) return; const open = sheet.classList.contains("is-open"), m = kawasan.mode(); ["motor", "jalan", "atas"].forEach((k, i) => bar.children[i].classList.toggle("is-on", !open && m === k)); bar.children[3].classList.toggle("is-on", open); };
@@ -350,13 +352,13 @@
       sheet.innerHTML = '<div class="hv-sheet__head"><span>Mau ke mana?</span><button type="button" data-x="1" aria-label="Tutup">' + HV_ICONS.tutup + "</button></div>"; let grp = "";
       v.places.forEach((p, i) => { if (p.group !== grp) { grp = p.group; el("div", "hv-sheet__grp", sheet, grp); } const b = el("button", "hv-sheet__row", sheet); b.dataset.i = i; b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = p.group === "BLOK RUMAH" ? p.label.replace("Blok ", "").replace("Ruko", "A") : i + 1; b.lastChild.textContent = p.label + (p.sub ? " · " + p.sub : ""); });
       sheet.addEventListener("click", (e) => { const b = e.target.closest(".hv-sheet__row"); if (!b && !e.target.closest("[data-x]")) return; sheet.classList.remove("is-open"); if (b) v.goPlace(+b.dataset.i); mark(); });
-      if (tuju) { mark(); const k = tujuan; if (k) say(namaUnit(k) + " ada di depan Anda." + (statusOf(k.unit) === "belum" ? " Unit ini belum dijual." : "") + " Tekan Masuk untuk melihat ke dalam."); return; }
+      if (tuju) { mark(); const k = tujuan; if (k && k.fasum) { if (k.fasum.id === "GERBANG_UTAMA") { v.pause(); bantuan(); } else say("Anda di " + k.fasum.name.replace(" Shaistanaya City", "") + "."); } else if (k) say(namaUnit(k) + " ada di depan Anda." + (statusOf(k.unit) === "belum" ? " Unit ini belum dijual." : "") + " Tekan Masuk untuk melihat ke dalam."); return; }
       mark(); v.kedatangan(() => { if (kawasan !== v) return; v.pause(); bantuan(); });
     }).catch((e) => { if (seq !== kwSeq) return; console.error(e); kwBody.innerHTML = '<div class="kw-load"><p>Tur 3D gagal dimuat. Coba muat ulang halaman.</p></div>'; });
   }
   document.getElementById("kw-open").addEventListener("click", openKawasan); document.getElementById("pilih-tur").addEventListener("click", openKawasan); document.getElementById("pilih-peta").addEventListener("click", tutupPilihan); document.body.classList.add("ada-pilihan");
-  if (location.hash === "#masterplan") tutupPilihan(); else if (location.hash === "#tur") setTimeout(openKawasan); else if (/^#(sc-)?[a-f](\d|-)/i.test(location.hash)) { tutupPilihan(); setTimeout(() => { const k = unitDariTautan(); if (k) datangi(k, true); else bukaPilihan(); }); }
-  addEventListener("hashchange", () => { const k = unitDariTautan(); if (!k) return; if (!houseView.hidden) closeHouseView(); if (!kwView.hidden) { if (kawasan && kawasan.langsung("SC-" + namaUnit(k))) { tujuan = k; return; } closeKawasan(); } datangi(k, true); });                      // tautan langsung tanpa halaman pilihan
+  if (location.hash === "#masterplan") tutupPilihan(); else if (location.hash === "#tur") setTimeout(openKawasan); else if (/^#(sc-)?[a-f](\d|-)/i.test(location.hash)) { tutupPilihan(); setTimeout(() => { const k = unitDariTautan(); if (k) datangi(k, true); else bukaPilihan(); }); } else if (location.hash.length > 1) { tutupPilihan(); setTimeout(() => { const f = fasumDariTautan(); if (f) datangiFasum(f); else bukaPilihan(); }); }
+  addEventListener("hashchange", () => { const k = unitDariTautan(), f = !k && fasumDariTautan(); if (!k && !f) return; if (f) { if (!houseView.hidden) closeHouseView(); if (!kwView.hidden) closeKawasan(); return datangiFasum(f); } if (!houseView.hidden) closeHouseView(); if (!kwView.hidden) { if (kawasan && kawasan.langsung("SC-" + namaUnit(k))) { tujuan = k; return; } closeKawasan(); } datangi(k, true); });                      // tautan langsung tanpa halaman pilihan
   document.getElementById("kw-back").addEventListener("click", closeKawasan); document.getElementById("kw-close").addEventListener("click", () => { closeKawasan(); bukaPilihan(); });
   document.getElementById("hv-close").addEventListener("click", closeHouseView);
 
@@ -672,13 +674,13 @@
 
   function openFacilityPopup(fac) {
     currentUnitView = { code: fac.name, unit: { type: fac.name, render: fac.render, facility: true } };
-    upView3d.hidden = !(findHouseView(fac.name) || {}).url; upDatangi.hidden = true;
+    upView3d.hidden = true; upDatangi.hidden = false; upDatangi.textContent = "Datangi tempat ini";
     upCode.textContent = fac.name;
     upCluster.hidden = true;
     upStatus.hidden = true;
 
     if (fac.render) {
-      upRender.src = fac.render;
+      upRender.src = fotoFasum(fac);                                                    // tangkapan dari tur 3D (scripts/fasum-foto.js), supaya sama dengan yang didatangi
       upRender.alt = fac.name;
       upRender.hidden = false;
       upRender.classList.add("unit-popup__render--facility");
