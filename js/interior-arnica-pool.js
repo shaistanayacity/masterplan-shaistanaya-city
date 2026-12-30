@@ -71,7 +71,7 @@ function living(g) {
   K.bx(g, 1.62, H, .03, wal, .9, H / 2, ZF - .1); K.bx(g, 1.62, .01, .004, dk, .9, 2.3, ZF - .117); K.glassWin(g, 2.25, .3, ZF + .02, 1.3, 2.1, Math.PI, 2); K.sheer(g, 2.35, .02, ZF - .2, 1.45, H - .06, Math.PI); K.sheer(g, 1.82, .02, ZF - .17, .3, H - .06, Math.PI, { solid: 0xdccab0 }); K.sheer(g, 3.2, .02, ZF - .17, .32, H - .06, Math.PI, { solid: 0xdccab0 });
   K.wallTube(g, .1, 2.3, -5.62, Math.PI / 2);
   // ---- pintu utama, pintu kamar mandi & kamar, lukisan emas ----
-  K.doorLeaf(g, 5.15, 0, ZF, .82, 2.1, 0); K.doorLeaf(g, 1.44, 0, -7.78, .6, 2.06, 0);
+  K.doorLeaf(g, 5.15, 0, ZF, .82, 2.1, 0); K.pintuKeluar(g, 5.15, ZF - .03); K.doorLeaf(g, 1.44, 0, -7.78, .6, 2.06, 0);
   K.art(g, "gold", .85, 1.15, 1.885, 1.35, -8.42, Math.PI / 2); K.wash(g, 1.88, 2.85, -8.42, Math.PI / 2, 1.3, 1.6); K.wash(g, 4.1, 2.9, ZF - .09, Math.PI, 1.3, 1.8);
   // ---- pintu kaca ke dapur + voil ----
   K.glassWin(g, 4.44, 0, ZM, .98, H - .03, 0, 2, false); K.sheer(g, 4.5, .02, ZM + .16, .85, H - .05);

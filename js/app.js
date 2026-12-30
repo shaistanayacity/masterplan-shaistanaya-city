@@ -295,6 +295,8 @@
     if (kawasan) kawasan.resume();
   }
 
+  // keluar lewat pintu depan: kembali ke tur, berdiri di depan rumah itu (atau ke masterplan kalau dibuka dari sana)
+  hvBody.addEventListener("keluar", () => { const v = currentUnitView; closeHouseView(); if (kawasan && v && !v.unit.facility) kawasan.langsung(v.code, true); });
   upView3d.addEventListener("click", () => openHouseView());
 
   let stik = null; import("./stik.js").then((m) => { stik = m; }).catch(() => {});                                   // stik game: js/stik.js

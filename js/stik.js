@@ -62,7 +62,7 @@ function layar() {
     const h = $(".kw-help", tur); if (h) return { k: "menu", r: h, utama: $("button", h) }; const fl = $(".kw-film:not([hidden])", tur); if (fl) return { k: "menu", r: fl, utama: $("button", fl) }; if ($(".kw-load", tur)) return { k: "tunggu", r: tur, tutup: () => klik($("#kw-close")) }; const sh = $(".hv-sheet.is-open", tur); if (sh) return { k: "menu", r: tur, utama: $(".hv-sheet__row", sh), saring: (e) => sh.contains(e) || !!e.closest(".house-view__bar"), tutup: () => klik($("[data-x]", sh)) };
     const b = $("#kw-body"); return { k: b.classList.contains("main-basket") ? "main" : "tur", r: tur, b };
   }
-  const cari = $("#cari"); if (!cari.hidden) return { k: "menu", r: cari, utama: $("#cari-blok button"), tutup: () => klik($("#cari-tutup")) }; const pu = $("#unit-popup"); if (!pu.hidden) return { k: "menu", r: pu, utama: tampak($("#up-datangi")) || tampak($("#up-view3d")) ? $("#up-view3d") : null, tutup: () => klik($("#unit-popup-close")) };
+  const cari = $("#cari"); if (!cari.hidden) return { k: "menu", r: cari, utama: $("#cari-blok button"), tutup: () => klik($("#cari-tutup")) }; const pu = $("#unit-popup"); if (!pu.hidden) return { k: "menu", r: pu, utama: [$("#up-datangi"), $("#up-view3d")].find((e) => tampak(e)) || null, tutup: () => klik($("#unit-popup-close")) };
   const pl = $("#pilihan"); if (!pl.hidden) return { k: "menu", r: pl, utama: $("#pilih-tur") }; return { k: "menu", r: body, utama: $("#cari-buka"), peta: true };
 }
 // ---------- sorotan menu ----------
@@ -102,7 +102,7 @@ function langkah(t) {
       } else if (L.k === "main") {
         const T = p[0] || gas > .5; if (T && !tahan) { tahan = true; spasi("keydown"); } else if (!T) lepasLempar(); pad.gas = pad.rem = 0; if (tekan(1)) { lepasLempar(); klik([...L.b.querySelectorAll(".bk-keluar")].find(tampak)); }
         const A = [...L.b.querySelectorAll(".al-pilih button")].filter(tampak), i = A.findIndex((e) => e.classList.contains("is-on")); if (A.length && (tekan(4) || tekan(5))) A[(i + (tekan(5) ? 1 : -1) + A.length) % A.length].click();
-      } else if (L.k === "dalam") { if (tekan(0)) klik($(".hv-selam", L.r)) || klik($(".hv-stairs", L.r)); if (tekan(5)) klik($(".hv-renang", L.r)) || klik($(".hv-tv", L.r)); if (tekan(1)) L.tutup(); if (tekan(2)) bar(1); if (tekan(9)) bar(3); }
+      } else if (L.k === "dalam") { if (tekan(0)) klik($(".hv-keluar", L.r)) || klik($(".hv-selam", L.r)) || klik($(".hv-stairs", L.r)); if (tekan(5)) klik($(".hv-renang", L.r)) || klik($(".hv-tv", L.r)); if (tekan(1)) L.tutup(); if (tekan(2)) bar(1); if (tekan(9)) bar(3); }
       else { if (tekan(0)) { if (fokus && tampak(fokus)) fokus.click(); else if (!bar(2)) klik($('#hv-tabs [data-mode="dalam"]')); } if (tekan(1)) L.tutup(); if (tekan(9)) bar(3); }
     }
   }

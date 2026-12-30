@@ -74,6 +74,8 @@ export function glassWin(g, x, y0, z, w, h, ry, panes = 2, view = true) {       
   if (!view) pl(q, w, h, once("glass", () => new THREE.MeshStandardMaterial({ color: 0xcfd8d8, roughness: .05, metalness: .2, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })), 0, h / 2, 0); return q;
 }
 export const clearGlass = (g, x, y, z, w, h) => pl(g, w, h, once("clr", () => new THREE.MeshStandardMaterial({ color: 0xe6f0f2, roughness: .04, metalness: .1, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })), x, y, z);
+/** Letak lencana "keluar" di pintu depan (muka dalam, menghadap -z). Dipasang oleh mountWith di js/interior-newgwen.js. */
+export function pintuKeluar(g, x, z, y = 1.5) { const o = new THREE.Object3D(); o.name = "pintuKeluar"; o.position.set(x, y, z); g.add(o); }
 export function doorLeaf(g, x, y, z, w, h, ry) { const q = grp(g, x, y, z, ry); bx(q, w, h, .045, oak(), 0, h / 2, 0); const k = mat(0x17161a, .45); bx(q, .06, h + .06, .15, k, -w / 2 - .03, h / 2 + .03, 0); bx(q, .06, h + .06, .15, k, w / 2 + .03, h / 2 + .03, 0); bx(q, w + .12, .06, .15, k, 0, h + .03, 0); [1, -1].forEach((s) => { cy(q, .022, .022, .03, k, -w / 2 + .08, 1.0, s * .035, 12, { rx: Math.PI / 2 }); bx(q, .13, .018, .018, k, -w / 2 + .13, 1.0, s * .055); }); return q; }
 
 // ---------- lukisan ----------

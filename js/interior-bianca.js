@@ -36,7 +36,7 @@ function living(g, deluxe) {
   // ---- meja makan bundar oak + 4 kursi ----
   const dx = 2.3, dz = -6.1; K.dinTable(g, dx, 0, dz, .37); [.78, 2.36, 3.93, 5.5].forEach((a) => K.dinChair(g, dx + Math.sin(a) * .5, 0, dz + Math.cos(a) * .5, a + Math.PI).scale.set(.84, .96, .84));
   // ---- pintu utama, pintu kaca depan bertirai, jendela pita, lukisan ----
-  K.doorLeaf(g, 5.11, 0, ZF - .03, .84, 2.12, 0); K.sheer(g, 3.38, .02, ZF - .17, .5, H - .06, Math.PI); K.sheer(g, 4.3, .02, ZF - .17, .3, H - .06, Math.PI); K.sheer(g, 3.02, .02, ZF - .16, .2, H - .06, Math.PI, { solid: 0xdccab0 }); K.sheer(g, 4.52, .02, ZF - .16, .16, H - .06, Math.PI, { solid: 0xdccab0 });
+  K.doorLeaf(g, 5.11, 0, ZF - .03, .84, 2.12, 0); K.pintuKeluar(g, 5.11, ZF - .06); K.sheer(g, 3.38, .02, ZF - .17, .5, H - .06, Math.PI); K.sheer(g, 4.3, .02, ZF - .17, .3, H - .06, Math.PI); K.sheer(g, 3.02, .02, ZF - .16, .2, H - .06, Math.PI, { solid: 0xdccab0 }); K.sheer(g, 4.52, .02, ZF - .16, .16, H - .06, Math.PI, { solid: 0xdccab0 });
   K.glassWin(g, 1.65, 1.85, ZF, 1.0, .5, Math.PI, 1); K.clearGlass(g, 3.775, 1.25, ZF + .02, 1.35, 2.3); if (!deluxe) { K.art(g, "land", .7, .95, 2.45, 1.55, ZB + .1, 0); K.wash(g, 2.45, 2.85, ZB + .09, 0, 1.2, 1.6); } else K.art(g, "land", .62, .85, 2.62, 1.5, ZF - .13, Math.PI);
   // ---- pintu kaca ke dapur + jendela belakang ----
   K.glassWin(g, 3.525, 0, ZB, .84, 2.34, 0, 1, false); K.sheer(g, 3.98, .02, ZB + .14, .3, H - .06); K.sheer(g, 3.12, .02, ZB + .14, .12, H - .06, 0, { solid: 0xdccab0 });

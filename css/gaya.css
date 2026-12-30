@@ -206,3 +206,6 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .unit-popup__datangi:not([hidden]) + .unit-popup__view3d { color: #27282c; background: linear-gradient(100deg, #eeeff6, #fdfdfe 78%); box-shadow: inset 0 0 0 2px #2c2d34, 5px 9px 20px rgba(38,40,66,.17); }
 .unit-popup__datangi:not([hidden]) + .unit-popup__view3d:hover { color: #27282c; background: #fff; }
 [data-mode="jalan"] > .kw-online { bottom: calc(144px + env(safe-area-inset-bottom)); }
+/* Keluar lewat pintu depan di dalam rumah */
+.dekat-pintu .hv-tv { top: 66px; }
+.hv-keluar i { background: #17181a; } @media (max-width: 600px) { .hv-keluar { padding: 0 8px; } .hv-keluar i, .hv-keluar span { display: none; } }
