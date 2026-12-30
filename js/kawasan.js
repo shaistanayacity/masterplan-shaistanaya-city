@@ -11,6 +11,7 @@ import { buildArnica } from "./house3d.js";
 import { car } from "./house3d-more.js";
 import { human, buildCctv, motorDi } from "./kendaraan.js";
 import { mobil } from "./mobil.js";
+import { fotoSiap } from "./mobil-foto.js";
 import { buildGerbang, buildPalang, buildTulisan, papan, rambu, paveDepan, GERBANG } from "./depan.js";
 import { CCTV } from "./kawasan-info.js";
 import { buildLapangan, HALANG } from "./lapangan.js";
@@ -116,6 +117,7 @@ export async function buildKawasan(data, step) {
   rr(709, 1078, 815, 1224, 8, F.starM(), .0, 1.5, .05); [[752, 1076, 814, 1081], [810, 1081, 815, 1224], [753, 1221, 814, 1226], [853, 479, 864, 512], [918, 479, 929, 497], [764, 742, 858, 755], [768, 787, 868, 802], [768, 1444, 862, 1456], [768, 1487, 872, 1502], [819, 1887, 880, 1942], [921, 1918, 972, 1942], [889, 545, 898, 735], [887, 482, 899, 504]].forEach(([a, b, c, d]) => (hijau(a + 1.4, b + 1.4, c - 1.4, d - 1.4), 1) && rr(a, b, c, d, Math.min(4, (c - a) / 2.1, (d - b) / 2.1), F.coverM(), 0, 3, .18)); rr(886, 1908, 916, 1938, 14.9, mat(0xbdb9ae, .95), 0, 3, .04);
   await step("Membangun rumah", .08);
   // ---- rumah: satu kali bangun per tipe, lalu digandakan ----
+  await fotoSiap();
   const baked = {}, need = [...new Set(units.map((u) => u.kind))], carM = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .3, roughness: .3, side: THREE.DoubleSide }), carG = [["mpv", .88], ["sedan", .97], ["ev", .94], ["suv", .92]].map(([k, sk]) => [1, 2].map((r) => { const m = mobil(k, r); m.rotation.y = Q; m.scale.setScalar(sk); return bake(grp(m), null, { padam: true, mat: carM }); })), jarak = [];
   // kendaraan diam: versi rinci hanya di dekat pengunjung, sisanya siluet (atau tidak digambar bila jauh = null)
   const pilah = (dekat, jauh, list) => { const D = dekat.map(({ g, m }) => inst(g, m, list)), J = (jauh || []).map(({ g, m }) => inst(g, m, list)); [...D, ...J].forEach((q) => q && (q.frustumCulled = false)); J.forEach((q) => { q.count = 0; }); if (list.length) jarak.push((x, z, r) => { let d = 0, j = 0; list.forEach((a) => { const n = Math.hypot(a.elements[12] - x, a.elements[14] - z) < r; if (n) { D.forEach((q) => q.setMatrixAt(d, a)); d++; } else { J.forEach((q) => q.setMatrixAt(j, a)); j++; } }); D.forEach((q) => { q.count = d; q.instanceMatrix.needsUpdate = true; }); J.forEach((q) => { q.count = j; q.instanceMatrix.needsUpdate = true; }); }); };
@@ -130,7 +132,7 @@ export async function buildKawasan(data, step) {
   const tiang = (x, z, w) => solids.push({ x, z, hw: w, hd: w, r: 0, low: 1 });
   units.forEach((u, i) => {
     const K = KIND[u.kind], fx = (u.flip ? -1 : 1), hw = u.W * u.s / 2, [cx, cz] = loc(u, 0, (u.zf + u.zE) / 2), hd = (u.zf - u.zE) / 2; solids.push({ x: cx, z: cz, hw: hw + .02, hd, r: u.rot, u }); if (!K.gw) { const [a, b] = loc(u, 0, 3.4); if (i % 3 === 1 && !(a > 4 && a < 62)) { cars.push(at(a, b, u.rot)); solids.push({ x: a, z: b, hw: .95, hd: 2.2, r: u.rot, low: 1 }); } return; }
-    const lx = (x) => fx * (x - u.W / 2) * u.s; if ((i * 7) % 10 < 6) { const [a, b] = loc(u, lx((K.neg ? u.W - (u.W - K.gw) / 2 : (u.W - K.gw) / 2)), u.zf / 2 + (u.kind.startsWith("arnica") ? .1 : .2)); cars.push(at(a, b, u.rot + (i % 5 ? 0 : Math.PI))); solids.push({ x: a, z: b, hw: .95, hd: 2.2, r: u.rot, low: 1 }); }
+    const lx = (x) => fx * (x - u.W / 2) * u.s; if ((i * 7) % 10 < 6) { const [a, b] = loc(u, lx((K.neg ? u.W - (u.W - K.gw) / 2 : (u.W - K.gw) / 2)), u.zf / 2 + (u.kind.startsWith("arnica") ? .1 : .2)); cars.push(at(a, b, u.rot + (i % 5 ? 0 : Math.PI), 1, .065)); solids.push({ x: a, z: b, hw: .95, hd: 2.2, r: u.rot, low: 1 }); }
     if (u.i % 2 === 0) { const [a, b] = loc(u, lx(K.neg ? 0 : u.W), .72); trees.push(at(a, b, R() * 6, .95 + R() * .35)); tiang(a, b, .16); } if (u.i % 4 === 1) { const [a, b] = loc(u, lx(K.neg ? u.W : 0), .8); lamps.push(at(a, b, u.rot - Q)); tiang(a, b, .12); }
   });
   for (let i = 0; i < 9; i++) cars.push(new THREE.Matrix4().makeRotationY(A).setPosition(jx, 0, jz).multiply(at(-150 + i * 37, i % 2 ? 2.9 : -2.9, i % 2 ? Q : -Q))); carG.forEach(([a, b], k) => pilah(a, b, cars.filter((_, i) => (i * 3 + (i >> 2)) % 4 === k)));
