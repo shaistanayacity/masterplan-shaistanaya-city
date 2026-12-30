@@ -165,3 +165,6 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .stik-atur h3 { margin: 0 0 16px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #666; } .stik-atur__t { margin: 0; min-height: 2.6em; font-size: 20px; font-weight: 700; } .stik-atur__s { margin: 8px 0 18px; font-size: 13px; color: #666; }
 .stik-atur__b { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .stik-atur button, .kw-help .kw-help__atur { padding: 10px 16px; border: 1.5px solid #222; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600; color: #111; background: #fff; box-shadow: none; cursor: pointer; }
 .kw-help .kw-help__atur { margin-top: 10px; }
+/* TV di dalam rumah (js/tv.js) */
+.hv-tv { position: absolute; left: 50%; top: 12px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: #17181a; box-shadow: 0 8px 24px rgba(0,0,0,.25); transform: translateX(-50%); cursor: pointer; }
+.stik .hv-tv::before { content: "R1"; display: inline-grid; place-items: center; height: 1.6em; padding: 0 .45em; margin-right: .6em; border: 1.5px solid currentColor; border-radius: .5em; font-size: .82em; line-height: 1; vertical-align: middle; }

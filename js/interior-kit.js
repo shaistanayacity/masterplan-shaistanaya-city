@@ -1,5 +1,6 @@
 // Perlengkapan interior detail (dipakai interior Arnica): material kayu/kain/marmer, perabot membulat, tirai voil, lukisan, lampu, dekorasi.
 // Gaya mengikuti dokumen desain interior Arnica Pool dari Studio LBA. Satuan meter.
+import { layarTV } from "./tv.js";
 import * as THREE from "./vendor/three.module.js";
 import { redup, warna } from "./suasana.js";
 
@@ -145,7 +146,7 @@ export function litShelf(g, x, y, z, ry, w, h, d, ys) {                         
   ys.forEach((b, i) => { const gap = (ys[i + 1] || h + .6) - b; if (gap > .28) D[(i + 1) % 4](b + .013); }); return q;
 }
 export function slats(g, x, y0, z, ry, w, h, n, m, depth = .035, back = null, k = .55) { const q = grp(g, x, y0, z, ry); bx(q, w, h, .02, back || m, 0, h / 2, 0); for (let i = 0; i < n; i++) bx(q, w / n * k, h, depth, m, -w / 2 + (i + .5) * w / n, h / 2, .01 + depth / 2); return q; }
-export function tv(g, x, y, z, ry, w = 1.25) { const q = grp(g, x, y, z, ry), h = w * .575; bx(q, w + .02, h + .02, .035, mat(0x8a7a68, .35, { metalness: .7 }), 0, 0, 0); bx(q, w, h, .037, mat(0x0a0a0c, .12, { metalness: .5 }), 0, 0, .001); return q; }
+export function tv(g, x, y, z, ry, w = 1.25) { const q = grp(g, x, y, z, ry), h = w * .575; bx(q, w + .02, h + .02, .035, mat(0x8a7a68, .35, { metalness: .7 }), 0, 0, 0); layarTV(bx(q, w, h, .037, mat(0x0a0a0c, .12, { metalness: .5 }), 0, 0, .001), w, h, .0185); return q; }
 export function mirror(g, geo, x, y, z, ry) { const q = new THREE.Mesh(geo, once("mir", () => new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: .04, metalness: 1 }))); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); return q; }
 export function rug(g, x, y, z, w, d, kind = "plain") { const t = kind === "brick" ? () => tex(512, 512, (c, W, H) => { c.fillStyle = "#cdb692"; c.fillRect(0, 0, W, H); const s = W / 6; for (let r = 0; r < 12; r++) for (let i = -1; i < 7; i++) { const X = i * s + (r % 2) * s / 2, Y = r * H / 12; c.fillStyle = "#2a211b"; c.beginPath(); c.roundRect(X + s * .1, Y + H / 12 * .22, s * .72, H / 12 * .5, 9); c.fill(); c.fillStyle = "#efe6d4"; c.fillRect(X + s * .84, Y + H / 12 * .12, s * .12, H / 12 * .7); } }, false) : () => weave(0xb9ab95, 0x6a5c48, .3); const q = bx(g, w, .014, d, texMat("rug" + kind, t, 1), x, y + .008, z, { cast: false }); if (kind === "brick") { const u = q.geometry.attributes.uv; [[0, 1], [1, 1], [0, 0], [1, 0]].forEach(([a, b], i) => u.setXY(8 + i, a, b)); } else { const u = q.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 4, u.getY(i) * 4); } return q; }
 export function rings(g, x, y, z) {                                                                 // lampu gantung cincin LED seperti pita
