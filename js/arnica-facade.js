@@ -4,6 +4,7 @@
 import * as THREE from "./vendor/three.module.js";
 import { walnut, oak, marble, tile, wash } from "./interior-kit.js";
 import { nyala } from "./suasana.js";
+import { flamingo, air } from "./flamingo.js";
 
 const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 function tex(w, h, draw, wrap = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
@@ -105,7 +106,7 @@ export function shrub(g, x, z, r = .4, col = 0x4c7a34, flower = 0, n = 150) {
 }
 
 /** Bagian belakang satu rumah pada x 0..W, sama dengan maket interior: kamar bawah menjorok beratap slate, dapur terbuka di bawah lantai atas, dek kayu.
- *  kind "pool" = kolam + kursi santai, "garden" = bangunan sama, kolam diganti taman. zK = dinding kaca ruang tamu, D = muka belakang lantai atas, zB = belakang kamar, zE = ujung kavling. */
+ *  kind "pool" = kolam + pelampung flamingo, "garden" = bangunan sama, kolam diganti taman. zK = dinding kaca ruang tamu, D = muka belakang lantai atas, zB = belakang kamar, zE = ujung kavling. */
 export function arnicaBack(o) {
   const g = new THREE.Group(), M = mats(), B = new Bag(), { W, gh, fl, D, zK, zB, zE, h1, zG, mirror, kind } = o, cut = gh + 3.3, BX = 2.95;
   const X = mirror ? (x) => W - x : (x) => x, bx = (m, a, b, y0, y1, za, zb, u) => { const p = X(a), q = X(b); B.box(m, Math.min(p, q), Math.max(p, q), y0, y1, Math.min(za, zb), Math.max(za, zb), u); };
@@ -126,12 +127,10 @@ export function arnicaBack(o) {
   const h = 2.6, hb = 1.5; bx(wall, 0, .08, 0, h, zE, zB); bx(wall, W - .08, W, 0, h, zE, -D); bx(wall, 0, W, 0, hb, zE - .12, zE); bx(top, 0, .1, h, h + .07, zE - .12, zB); bx(top, W - .1, W, h, h + .07, zE - .12, -D); bx(top, 0, W, hb, hb + .07, zE - .15, zE + .02);
   const pot = (x, z, r) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r * .55, 16, 12), M.black); c.scale.y = .95; c.position.set(X(x), y + r * .45, z); c.castShadow = true; g.add(c); const t = new THREE.Group(); t.position.y = y + r * .75; g.add(t); shrub(t, X(x), z, r, 0x3f6b30, 0, 90); };
   if (kind === "pool") {
-    const water = cache.water || (cache.water = std({ roughness: .06, metalness: .05, map: tex(512, 512, (c, w2, hh) => { const q = c.createLinearGradient(0, 0, w2, hh); q.addColorStop(0, "#bfe3ee"); q.addColorStop(1, "#93cde2"); c.fillStyle = q; c.fillRect(0, 0, w2, hh); c.strokeStyle = "rgba(60,130,170,.16)"; c.lineWidth = 1; for (let i = 0; i < w2; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, hh); c.moveTo(0, i); c.lineTo(w2, i); c.stroke(); } c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; for (let i = 0; i < 45; i++) { let x = rnd() * w2, yy = rnd() * hh; c.beginPath(); c.moveTo(x, yy); for (let k = 0; k < 4; k++) { const a = rnd() * 6.28; c.quadraticCurveTo(x + Math.cos(a) * 18, yy + Math.sin(a) * 18, x += (rnd() - .5) * 60, yy += (rnd() - .5) * 60); } c.stroke(); } }) }));
     const p0 = zB - .38, p1 = zE + .3, a = .38, b = W - .38, blue = cache.blue || (cache.blue = std({ color: 0x24507f, roughness: .3 })); bx(M.greyL, .08, W - .08, 0, y, p0, zB - .1); bx(M.greyL, .08, a, 0, y, zE, p0); bx(M.greyL, b, W - .08, 0, y, zE, p0); bx(M.greyL, a, b, 0, y, zE, p1);
     bx(blue, a, b, 0, y - .01, p0 - .09, p0); bx(blue, a, a + .09, 0, y - .01, p1, p0); bx(blue, b - .09, b, 0, y - .01, p1, p0); bx(blue, a, b, 0, y - .01, p1, p1 + .09);
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(b - a - .18, p0 - p1 - .18), water); wm.rotation.x = -Math.PI / 2; wm.position.set(W / 2, y - .05, (p0 + p1) / 2); wm.receiveShadow = true; g.add(wm);
+    const dasar = cache.dasar || (cache.dasar = std({ color: 0x9fd6ea, roughness: .6 })), wm = new THREE.Mesh(new THREE.PlaneGeometry(b - a - .18, p0 - p1 - .18), dasar), am = air(b - a - .18, p0 - p1 - .18, 0, 0x74c6df, .5), fl = flamingo(); wm.rotation.x = -Math.PI / 2; wm.position.set(W / 2, y - .13, (p0 + p1) / 2); am.position.set(W / 2, y - .05, (p0 + p1) / 2); fl.position.set(X(3.2), y - .05, (p0 + p1) / 2); fl.rotation.y = mirror ? 2.5 : .6; g.add(wm, am, fl);
     const st = cache.steel || (cache.steel = std({ color: 0xd4d8dc, roughness: .2, metalness: .9 })); [3.75, 4.35].forEach((x) => { const t = new THREE.Mesh(new THREE.TorusGeometry(.24, .025, 8, 18, Math.PI), st); t.rotation.y = Math.PI / 2; t.position.set(X(x), y, p0); g.add(t); });
-    [.75, 1.6].forEach((x) => { const z = zB - .25; bx(top, x - .32, x + .32, y + .24, y + .32, z - 1.35, z); bx(top, x - .32, x + .32, y + .32, y + .68, z - .09, z); [[-.28, -1.28], [.22, -1.28], [-.28, -.1], [.22, -.1]].forEach(([d, q]) => bx(M.black, x + d, x + d + .05, 0, y + .24, z + q, z + q + .05)); });
   } else {
     const lawn = cache.lawn || (cache.lawn = std({ roughness: 1, map: tex(256, 256, (c, w2, hh) => { c.fillStyle = "#6f9f42"; c.fillRect(0, 0, w2, hh); for (let i = 0; i < 2600; i++) { c.fillStyle = ["#7fb04c", "#5f8d36", "#8aba58"][i % 3]; c.fillRect(rnd() * w2, rnd() * hh, 1.5, 4); } }) }));
     bx(lawn, .08, W - .08, 0, .1, zE, zB - .1, flat(.5)); for (let i = 0; i < 4; i++) bx(M.conc, 3.7 + (i % 2) * .25, 4.35 + (i % 2) * .25, .1, .135, zB - .6 - i * .66, zB - .2 - i * .66);

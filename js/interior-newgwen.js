@@ -3,6 +3,7 @@
 // kamar mandi (ujung lorong), dapur, dan area servis.
 import { pad } from "./stik.js";
 import { pasangTV, layarTV } from "./tv.js";
+import { gerakan } from "./flamingo.js";
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 import { onSuasana, lampuAdegan, nightSky, senjaSky } from "./suasana.js";
@@ -268,7 +269,7 @@ export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, 
 function optimize(root) {
   root.updateMatrixWorld(true); const solids = [], buckets = new Map(), gone = [];
   const sig = (m) => m.type + [m.color && m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.map && m.map.uuid, m.emissiveMap && m.emissiveMap.uuid].join();
-  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
+  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.userData.hidup) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
     const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent || o.name === "layarTV") return;               // layar TV berdiri sendiri supaya bisa memutar video (js/tv.js)
     const k = [sig(o.material), up, named, !!o.userData.cast].join("|"); if (!buckets.has(k)) buckets.set(k, { m: o.material, up, named, cast: !!o.userData.cast, list: [] }); buckets.get(k).list.push(o); gone.push(o); });
   const U = new THREE.Group(); U.name = "upper";
@@ -429,13 +430,13 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   if (walk) buildUi();
   const tv = pasangTV({ el, scene, cam, renderer, aktif: () => !(mk && mk.on), benda: () => solids || scene.children }); let turun = null; renderer.domElement.addEventListener("pointerdown", (e) => { turun = [e.clientX, e.clientY, e.timeStamp]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (turun && Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) < 7 && e.timeStamp - turun[2] < 600) tv.ketuk(e.clientX, e.clientY); turun = null; });
-  let raf = 0, last = performance.now();
+  const gerak = gerakan(scene); let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
     if (pad.rx || pad.ry || pad.gas || pad.rem) { if (mk && mk.on) { if (pad.rx || pad.ry) { mk.az -= pad.rx * dt * 1.8; mk.el = Math.max(.12, Math.min(1.45, mk.el + pad.ry * dt)); mk.spin = false; mk.elGoal = null; } mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp((pad.rem - pad.gas) * dt))); } else { tw = null; yaw += pad.rx * dt * 2.1; pitch = Math.max(-1.2, Math.min(1.2, pitch - pad.ry * dt * 1.4)); fov = Math.max(40, Math.min(105, fov + (pad.rem - pad.gas) * dt * 40)); tahan = .9; apply(); if (walk) syncUi(); } } else if (tw && !tw.usai && walkOn && (pad.lx || pad.ly)) tw = null;
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw) stepWalk(dt);
-    tv.step(); renderer.render(scene, cam); };
+    gerak(t / 1000); tv.step(); renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
   return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { tv.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
