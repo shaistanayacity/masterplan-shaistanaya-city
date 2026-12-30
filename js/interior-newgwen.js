@@ -270,7 +270,7 @@ export function mountInterior(el, onRoom) { return mountWith(el, onRoom, build, 
 function optimize(root) {
   root.updateMatrixWorld(true); const solids = [], buckets = new Map(), gone = [];
   const sig = (m) => m.type + [m.color && m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.side, m.map && m.map.uuid, m.emissiveMap && m.emissiveMap.uuid].join();
-  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.userData.hidup) return; let up = false; for (let q = o; q; q = q.parent) if (q.name === "upper") up = true;
+  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.userData.hidup) return; let up = false; for (let q = o; q; q = q.parent) { if (q.name === "upper") up = true; if (q.userData.tipis) o.userData.tipis = true; }
     const named = o.name === "ceil" || o.name === "ceil2" ? o.name : ""; if (!named && !o.material.transparent && o.matrixWorld.elements[12] < 100) solids.push(o); if (o.material.transparent || o.name === "layarTV") return;               // layar TV berdiri sendiri supaya bisa memutar video (js/tv.js)
     const k = [sig(o.material), up, named, !!o.userData.cast].join("|"); if (!buckets.has(k)) buckets.set(k, { m: o.material, up, named, cast: !!o.userData.cast, list: [] }); buckets.get(k).list.push(o); gone.push(o); });
   const U = new THREE.Group(); U.name = "upper";
@@ -281,7 +281,7 @@ function optimize(root) {
 }
 export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(opts.bg || 0xe9eaec); const built = buildFn(); scene.add(built); el.__scene = scene;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); let mutu = Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.6 : 2); renderer.setPixelRatio(mutu);
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
   const cam = new THREE.PerspectiveCamera(72, 1, .05, 220); let solids = null, casters = [];
   if (opts.rich) {                                                                         // tampilan hangat ala render: tone mapping, pantulan lingkungan, bayangan perabot
@@ -361,16 +361,41 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const ray = new THREE.Raycaster();
   const collect = () => { solids = []; scene.traverse((o) => { if (o.isMesh && o.name !== "ceil" && o.name !== "ceil2" && o.position.x < 100) solids.push(o); }); };
   // Halangan dicek hanya ke ARAH gerak, jadi titik awal yang mepet perabot tidak pernah membuat pengunjung terjebak.
-  const R = 0.22, vo = new THREE.Vector3(), vd = new THREE.Vector3();
+  const vo = new THREE.Vector3();
   const inBox = (b, x, z) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3];
-  const can = (x, z, dx, dz) => { if (!solids) collect(); const f = walk.floors[curFloor], nx = x + dx, nz = z + dz;
-    if ((nx < f.x[0] && dx < 0) || (nx > f.x[1] && dx > 0) || (nz < f.z[0] && dz < 0) || (nz > f.z[1] && dz > 0)) return false;
-    if ((f.holes || []).some((b) => inBox(b, nx, nz) && !inBox(b, x, z))) return false;                 // jangan melayang di atas lubang tangga
-    if ((f.pass || []).some((b) => inBox(b, x, z) && inBox(b, nx, nz))) return true;
-    const l = Math.hypot(dx, dz); if (!l) return true; vd.set(dx / l, 0, dz / l); ray.far = l + R;
-    for (const y of [f.eye - .75, f.eye - 1.2]) for (const o of [0, -.13, .13]) { ray.set(vo.set(x + vd.z * o, y, z - vd.x * o), vd); if (ray.intersectObjects(solids, false).length) return false; }
-    return true; };
-  const slide = (dx, dz) => { const c = cam.position; if (dx && can(c.x, c.z, dx, 0)) c.x += dx; if (dz && can(c.x, c.z, 0, dz)) c.z += dz; };
+  // ---------- peta jalan: garis dinding dan perabot di ketinggian badan dihitung sekali per lantai, lalu setiap langkah tinggal membaca jarak ke benda terdekat ----------
+  // (sebelumnya setiap langkah menembakkan sinar ke semua benda: berat di HP dan mudah tersangkut di kusen pintu)
+  const KOTAK = .04, JAUH = .32, BADAN = .15, peta = {};
+  function petaLantai(k) {
+    if (peta[k]) return peta[k]; if (!solids) collect(); const f = walk.floors[k], x0 = f.x[0] - .7, z0 = f.z[0] - .7, w = Math.ceil((f.x[1] - f.x[0] + 1.4) / KOTAK), h = Math.ceil((f.z[1] - f.z[0] + 1.4) / KOTAK), D = new Float32Array(w * h).fill(JAUH), tanda = new Uint8Array(w * h), T = [f.eye - 1.2, f.eye - .98, f.eye - .75], bx = new THREE.Box3(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], lewat = f.pass || [];
+    const titik = (x, z) => { const a = Math.floor((x - x0) / KOTAK), b = Math.floor((z - z0) / KOTAK); if (a >= 0 && b >= 0 && a < w && b < h && !lewat.some((q) => inBox(q, x, z))) tanda[b * w + a] = 1; };
+    solids.forEach((o) => {
+      const g = o.geometry, P = g.attributes.position; if (!P || o.userData.tipis) return; if (!g.boundingBox) g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.y < T[0] || bx.min.y > T[2] || bx.max.x < x0 || bx.min.x > x0 + w * KOTAK || bx.max.z < z0 || bx.min.z > z0 + h * KOTAK) return;
+      const I = g.index, n = I ? I.count : P.count; for (let i = 0; i < n; i += 3) {
+        for (let q = 0; q < 3; q++) v[q].fromBufferAttribute(P, I ? I.getX(i + q) : i + q).applyMatrix4(o.matrixWorld);
+        for (const y of T) { const e = []; for (let q = 0; q < 3; q++) { const a = v[q], b = v[(q + 1) % 3]; if ((a.y > y) !== (b.y > y)) { const t = (y - a.y) / (b.y - a.y); e.push(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t); } } if (e.length !== 4) continue; const m = Math.max(1, Math.ceil(Math.hypot(e[2] - e[0], e[3] - e[1]) / (KOTAK * .6))); if (m > 2000) continue; for (let t = 0; t <= m; t++) titik(e[0] + (e[2] - e[0]) * t / m, e[1] + (e[3] - e[1]) * t / m); }
+      } });
+    const r = Math.ceil(JAUH / KOTAK); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (tanda[b * w + a]) for (let q = Math.max(0, b - r); q <= Math.min(h - 1, b + r); q++) for (let c = Math.max(0, a - r); c <= Math.min(w - 1, a + r); c++) { const d = Math.hypot(c - a, q - b) * KOTAK, i = q * w + c; if (d < D[i]) D[i] = d; }
+    return (peta[k] = { x0, z0, w, h, D });
+  }
+  const jarakBenda = (x, z) => { const { x0, z0, w, h, D } = petaLantai(curFloor), u = Math.min(w - 1.001, Math.max(0, (x - x0) / KOTAK - .5)), t = Math.min(h - 1.001, Math.max(0, (z - z0) / KOTAK - .5)), a = u | 0, b = t | 0, p = u - a, q = t - b, i = b * w + a; return (D[i] * (1 - p) + D[i + 1] * p) * (1 - q) + (D[i + w] * (1 - p) + D[i + w + 1] * p) * q; };
+  const diBatas = (x, z, nx, nz) => { const f = walk.floors[curFloor]; if ((nx < f.x[0] && nx < x) || (nx > f.x[1] && nx > x) || (nz < f.z[0] && nz < z) || (nz > f.z[1] && nz > z)) return false; return !(f.holes || []).some((b) => inBox(b, nx, nz) && !inBox(b, x, z)); };      // tidak keluar rumah dan tidak melayang di atas lubang tangga
+  const can = (x, z, dx, dz) => { const nx = x + dx, nz = z + dz; if (!diBatas(x, z, nx, nz)) return false; const d = jarakBenda(nx, nz); return d >= BADAN - .005 || d > jarakBenda(x, z) + 1e-4; };                          // kalau terlanjur terhimpit, boleh bergerak menjauh
+  // mendekati pintu sempit: arah jalan ditarik ke tengah pintu, jadi tidak perlu membidik pas
+  const kePintu = (dx, dz) => {
+    const l = Math.hypot(dx, dz), c = cam.position; if (!l) return [dx, dz];
+    for (const b of walk.floors[curFloor].pass || []) {
+      const lx = b[1] - b[0], lz = b[3] - b[2], tegak = lx <= lz, lebar = tegak ? lx : lz, dalam = (tegak ? lz : lx) / 2; if (lebar > 1.05) continue; const mx = (b[0] + b[1]) / 2, mz = (b[2] + b[3]) / 2, n = tegak ? c.z - mz : c.x - mx, s = tegak ? c.x - mx : c.z - mz, v = tegak ? dz : dx, h = tegak ? dx : dz;
+      if (Math.abs(n) > dalam + .75 || Math.abs(s) > .95 || Math.abs(v) < l * .3 || (Math.abs(n) > dalam && Math.sign(v) === Math.sign(n))) continue; const k = Math.max(-l * .85, Math.min(l * .85, h * .15 - s * .16)), m = Math.sign(v) * Math.sqrt(Math.max(l * l - k * k, l * l * .2)); return tegak ? [k, m] : [m, k];
+    } return [dx, dz];
+  };
+  const slide = (dx, dz) => {
+    [dx, dz] = kePintu(dx, dz);
+    const c = cam.position, x = c.x, z = c.z, e = .03; let nx = x + dx, nz = z + dz;
+    for (let i = 0; i < 4; i++) { const d = jarakBenda(nx, nz); if (d >= BADAN) break; let gx = jarakBenda(nx + e, nz) - jarakBenda(nx - e, nz), gz = jarakBenda(nx, nz + e) - jarakBenda(nx, nz - e); const l = Math.hypot(gx, gz); if (l < 1e-5) break; gx /= l; gz /= l; nx += gx * (BADAN - d); nz += gz * (BADAN - d); }
+    const l = Math.hypot(nx - x, nz - z), mk = Math.hypot(dx, dz) * 1.6 + .004; if (l > mk) { nx = x + (nx - x) * mk / l; nz = z + (nz - z) * mk / l; }                                                              // tergeser mulus di sepanjang dinding dan kusen
+    const boleh = (a, b) => (a !== x || b !== z) && can(x, z, a - x, b - z); if (boleh(nx, nz)) { c.x = nx; c.z = nz; } else if (boleh(nx, z)) c.x = nx; else if (boleh(x, nz)) c.z = nz; else if (boleh(x + dx, z)) c.x = x + dx; else if (boleh(x, z + dz)) c.z = z + dz;
+  };
   // ---------- tangga: menaiki anak tangga sungguhan mengikuti garis walk.stairs.path [[x, z], ...] dari kaki sampai ujung atas ----------
   let tg = null, naik = null, tahan = 0;                                                    // tg = garis tangga, naik = {s, d arah, auto} saat berada di tangga
   function garis() {
@@ -398,7 +423,8 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   function stepWalk(dt) {
     let ix = mv.x + pad.lx, iy = mv.y + pad.ly; if (keys.has("KeyW") || keys.has("ArrowUp")) iy += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) iy -= 1; if (keys.has("KeyD")) ix += 1; if (keys.has("KeyA")) ix -= 1;
-    if (naik) return stepTangga(dt, iy); const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
+    if (naik) return stepTangga(dt, iy); if (Math.abs(mv.x) > .12 && !drag) { yaw += mv.x * dt * 1.35; ix -= mv.x * .6; apply(); }                // konsol ke samping = sambil menoleh, jadi cukup satu jempol
+    const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
     const sp = (walk.speed || 1.6) * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = Math.sin(yaw);
     const dx = (fx * iy + rx * ix) * sp, dz = (fz * iy + rz * ix) * sp;
     if (walk.stairs && walk.stairs.path && masukTangga(dx, dz)) return; slide(dx, dz);
@@ -433,13 +459,17 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const renang = pasangRenang({ el, scene, cam, K: walk && walk.renang, mata: () => walk.floors[1].eye, boleh: () => walkOn && curFloor === 1 && !tw && !(mk && mk.on), arah: () => [yaw, pitch], setArah: (y, p) => { yaw = y; pitch = p; apply(); }, masukan: kayuh, ubah: () => { moved = true; mv.x = mv.y = 0; syncUi(); } });
   if (walk) buildUi();
   const tv = pasangTV({ el, scene, cam, renderer, aktif: () => !(mk && mk.on) && !renang.on, benda: () => solids || scene.children }); let turun = null; renderer.domElement.addEventListener("pointerdown", (e) => { turun = [e.clientX, e.clientY, e.timeStamp]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (turun && Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) < 7 && e.timeStamp - turun[2] < 600) tv.ketuk(e.clientX, e.clientY); turun = null; });
+  // peta jalan dan garis tangga disiapkan sesudah gambar pertama, supaya langkah pertama tidak tersendat
+  const siapkan = walk ? [1, 2].filter((k) => walk.floors[k]).map((k, i) => setTimeout(() => petaLantai(k), 500 + i * 500)).concat(setTimeout(() => garis(), 1500)) : [];
+  // HP tersendat: ketajaman gambar diturunkan bertahap
+  let tMutu = 0, nMutu = 0, kali = 0; const jagaMutu = (raw) => { if (raw > 400) return; tMutu += raw; nMutu++; if (tMutu < 1600) return; const r = tMutu / nMutu; tMutu = nMutu = 0; if (r > 30 && kali < 4 && mutu > .8) { kali++; mutu = Math.max(.8, mutu * .82); renderer.setPixelRatio(mutu); resize(); } };
   const gerak = gerakan(scene); let raf = 0, last = performance.now();
-  const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
+  const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); jagaMutu(t - last); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
     if (pad.rx || pad.ry || pad.gas || pad.rem) { if (mk && mk.on) { if (pad.rx || pad.ry) { mk.az -= pad.rx * dt * 1.8; mk.el = Math.max(.12, Math.min(1.45, mk.el + pad.ry * dt)); mk.spin = false; mk.elGoal = null; } mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp((pad.rem - pad.gas) * dt))); } else { tw = null; yaw += pad.rx * dt * 2.1; pitch = Math.max(-1.2, Math.min(1.2, pitch - pad.ry * dt * 1.4)); fov = Math.max(40, Math.min(105, fov + (pad.rem - pad.gas) * dt * 40)); tahan = .9; apply(); if (walk) syncUi(); } } else if (tw && !tw.usai && walkOn && (pad.lx || pad.ly)) tw = null;
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw && !renang.step(dt)) stepWalk(dt);
     gerak(t / 1000); tv.step(); renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
-  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, renang, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { tv.dispose(); renang.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, renang, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { siapkan.forEach(clearTimeout); tv.dispose(); renang.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
