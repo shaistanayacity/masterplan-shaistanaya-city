@@ -12,7 +12,7 @@ export const mk = (c, r = 1, extra = {}) => new THREE.MeshStandardMaterial({ col
 export function car(x, z, col, len = 4.6, hh = 1.35, rotY = 0) { return mobilDi(x, z, col, len, rotY); }                 // bentuk mobil: js/mobil.js
 let giliran = 0;
 export function person(x, z, shirt, h = 1.75, pants = 0x2a2d3a, o = {}) {
-  if (!o.sit) return orang(h < 1.4 ? "muda" : ["putih", "hijau", "jas"][giliran++ % 3], x, z, o.rot || .7, { h: h < 1.4 ? h : h * .985, jalan: o.walk });   // berdiri/berjalan: karakter dari gambar referensi; duduk (pengendara): bentuk sederhana
+  if (!o.sit) return orang(h < 1.4 ? (h < 1.25 ? "dara" : "rocky") : ["maya", "reza", "eva", "dimas", "bela"][giliran++ % 5], x, z, o.rot || .7, { h: h < 1.4 ? h : h * .985, jalan: o.walk });   // berdiri/berjalan: karakter dari gambar referensi; duduk (pengendara): bentuk sederhana
   const p = new THREE.Group(), skin = o.skin || 0xd9a98a, k = h / 1.75;
   const M2 = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .85 });
   const legL = h * .48, sw = o.sit ? 0 : (o.walk ? .28 : .06);
