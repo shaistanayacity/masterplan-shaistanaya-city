@@ -13,7 +13,7 @@ export function bentukOrang(k, langkah = 0) {
   if (langkah) for (let i = 0; i < n; i++) {
     let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; const s = x > d.xk[Math.min(24, Math.max(0, Math.round(y / d.sel * 24)))] ? 1 : -1;
     if (d.lengan) { const w = halus(d.lengan * .8, d.lengan * 1.15, Math.abs(x)) * halus(d.bahu, d.bahu - .5, y), a = -s * langkah * .5 * w, r = d.bahu - y; if (w) { z += Math.sin(a) * r; y += (1 - Math.cos(a)) * r; } }
-    if (y < d.pinggul && !(d.lengan && Math.abs(x) > d.lengan && y > d.pinggul - .22)) { const w = halus(d.pinggul, d.pinggul - .16, y), a = s * langkah * w, r = d.pinggul - y, lt = d.pinggul * .54, b = s < 0 ? halus(lt + .06, lt - .06, y) * langkah * .55 : 0; z += Math.sin(a) * r - Math.sin(b) * Math.max(0, lt - y); y += (1 - Math.cos(a)) * r * (s > 0 ? 1 : 1.15); }
+    if (y < d.pinggul && !(d.lengan && Math.abs(x) > d.lengan && y > d.pinggul - .22)) { const w = halus(d.pinggul, d.pinggul - .16, y), a = s * langkah * w, r = d.pinggul - y, lt = d.pinggul * .54, blk = s * langkah < 0, b = blk ? halus(lt + .06, lt - .06, y) * Math.abs(langkah) * .55 : 0; z += Math.sin(a) * r - Math.sin(b) * Math.max(0, lt - y); y += (1 - Math.cos(a)) * r * (blk ? 1.15 : 1); }
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
   }
   if (langkah) { let lo = 9; for (let i = 0; i < n; i++) lo = Math.min(lo, P[i * 3 + 1]); for (let i = 0; i < n; i++) P[i * 3 + 1] -= lo; }

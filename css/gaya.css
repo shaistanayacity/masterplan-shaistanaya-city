@@ -195,3 +195,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .kw-pedal { right: 16px; bottom: 226px; width: 112px; height: 24px; pointer-events: none; } .kw-speed { right: 0; bottom: 0; width: 100%; }
 [data-mode="motor"] > .kw-joy::before { left: 14px; right: 14px; top: 14px; bottom: 14px; height: auto; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) center / 100% 2px no-repeat, linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) center / 2px 100% no-repeat; }
 @media (pointer: fine) { .kw-pedal { bottom: 96px; } } @media (max-height: 480px) { .kw-pedal { bottom: 212px; } }
+/* Pengunjung lain yang sedang online (js/online.js) */
+.kw-online { position: absolute; left: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 4; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(17,18,20,.86); cursor: pointer; }
+.kw-online[hidden], .main-basket .kw-online, .is-film .kw-online { display: none; }
+.kw-online i { width: 8px; height: 8px; border-radius: 50%; background: #c9a24e; }
+.kw-online b { padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #111; background: #fff; }
+.kw-online.is-jeda b { opacity: .45; }
