@@ -6,7 +6,7 @@ import { mat, once, glow } from "./interior-kit.js";
 export const Q = Math.PI / 2;
 let sd = 4242; export const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
 export const cnv = (w, h, draw, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-const tm = (k, w, h, draw, r = .9) => once(k, () => new THREE.MeshStandardMaterial({ map: cnv(w, h, draw, true), roughness: r }));
+export const tm = (k, w, h, draw, r = .9) => once(k, () => new THREE.MeshStandardMaterial({ map: cnv(w, h, draw, true), roughness: r }));
 export const white = () => mat(0xeceef1, .85), conc = () => mat(0xb9b8b4, .9), dark = () => mat(0x24262b, .5), greyD = () => mat(0x5b6068, .8);
 export const add = (g, m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
 export const bx = (g, w, h, d, m, x, y, z, ry = 0) => { const q = add(g, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z); q.rotation.y = ry; return q; };
