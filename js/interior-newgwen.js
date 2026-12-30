@@ -4,6 +4,7 @@
 import { pad } from "./stik.js";
 import { pasangTV, layarTV } from "./tv.js";
 import { gerakan } from "./flamingo.js";
+import { pasangRenang } from "./renang.js";
 import * as THREE from "./vendor/three.module.js";
 import { canvasTex } from "./house3d.js";
 import { onSuasana, lampuAdegan, nightSky, senjaSky } from "./suasana.js";
@@ -310,7 +311,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     const t = walk.maket.target; [yaw, pitch] = orient(t, cam.position.toArray()); fov = cam.fov;
   }
   function maket(mode) {
-    if (!mk) return; const first = !mk.on; mk.on = true; mk.mode = mode || (first ? "utuh" : mk.mode); tw = null; walkOn = false; keys.clear(); scene.background = mkBg;
+    if (!mk) return; renang.batal(); const first = !mk.on; mk.on = true; mk.mode = mode || (first ? "utuh" : mk.mode); tw = null; walkOn = false; keys.clear(); scene.background = mkBg;
     if (first) { mk.lift = 0; mk.top = 30; mk.low = -.3; mk.elGoal = .5; el.classList.add("hv-maket"); mk.zoom = 1; mk.spin = true; scene.traverse((o) => { if (o.name === "ceil" || o.name === "ceil2" || o.name === "upper") o.visible = true; }); }
     if (mode) { mk.elGoal = mk.mode === "utuh" ? .5 : .95; if (first) mk.el = .5; }
     castFor(mk.mode === "bawah" || walk.single ? 1 : 2);
@@ -334,7 +335,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function goTo(key, instant, view) {                                                      // view = sudut pandang khusus (mis. saat baru naik tangga)
-    naik = null; if (key === "maket") return maket(); leaveMaket();
+    naik = null; renang.batal(); if (key === "maket") return maket(); leaveMaket();
     const r0 = rooms.find((q) => q.key === key) || rooms[0], r = view ? { ...r0, ...view } : r0; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
@@ -382,7 +383,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const arahTg = (s, d) => { const L = tg[tg.length - 1].s, a = titik(Math.max(0, Math.min(L, s - .12 * d))), b = titik(Math.max(0, Math.min(L, s + .5 * d))); return Math.atan2(b[0] - a[0], -(b[2] - a[2])); };
   function mulaiTangga(d) { if (!garis()) return false; const L = tg[tg.length - 1].s; naik = { s: d > 0 ? 0 : L, d, auto: 0, lama: curFloor }; return true; }
   function tombolTangga() {                                                                 // tombol: berjalan ke tangga, lalu naik atau turun sendiri
-    if (naik) { naik.d *= -1; naik.auto = 1; return; } const d = curFloor === 1 ? 1 : -1; if (!garis()) return curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down);
+    if (renang.on) return; if (naik) { naik.d *= -1; naik.auto = 1; return; } const d = curFloor === 1 ? 1 : -1; if (!garis()) return curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down);
     const L = tg[tg.length - 1].s, p = titik(d > 0 ? 0 : L); tw = { from: { p: cam.position.clone(), y: yaw, pi: pitch }, to: { p: new THREE.Vector3(p[0], walk.floors[curFloor].eye, p[2]), y: yaw + angDiff(yaw, arahTg(d > 0 ? 0 : L, d)), pi: d > 0 ? .12 : -.3 }, t: 0, f0: fov, f1: Math.max(fov, 74), usai: () => { if (mulaiTangga(d)) naik.auto = 1; } };
   }
   function stepTangga(dt, iy) {
@@ -424,19 +425,21 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   }
   let lastRoom = "";
   function syncUi() {
-    if (!ui.label) return; const on = walkOn; ["label", "joy", "stairs"].forEach((k) => { ui[k].style.display = on ? "" : "none"; }); if (!on) return; if (walk.single) ui.stairs.style.display = "none";
+    if (!ui.label) return; const on = walkOn; ["label", "joy", "stairs"].forEach((k) => { ui[k].style.display = on && !(k === "stairs" && renang.on) ? "" : "none"; }); renang.tombol(); ui.joy.firstChild.textContent = renang.on ? "Renang" : "Jalan"; if (!on) return; if (walk.single) ui.stairs.style.display = "none";
     const nr = nearestRoom(); if (nr && nr.key !== lastRoom) { lastRoom = nr.key; window.dispatchEvent(new CustomEvent("sc:room", { detail: { label: nr.label } })); } ui.label.textContent = nr ? nr.label.replace(/\s*\(Lt\.\d\)/, "") : "";
     ui.stairs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;margin-right:7px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (curFloor === 1 ? "M12 19V5M6 11l6-6 6 6" : "M12 5v14M6 13l6 6 6-6") + '"/></svg>' + (curFloor === 1 ? "Lantai atas" : "Lantai bawah");
   }
+  const kayuh = () => { let x = mv.x + pad.lx, y = mv.y + pad.ly; if (keys.has("KeyW") || keys.has("ArrowUp")) y += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) y -= 1; if (keys.has("KeyD")) x += 1; if (keys.has("KeyA")) x -= 1; return [x, y]; };
+  const renang = pasangRenang({ el, scene, cam, K: walk && walk.renang, mata: () => walk.floors[1].eye, boleh: () => walkOn && curFloor === 1 && !tw && !(mk && mk.on), arah: () => [yaw, pitch], setArah: (y, p) => { yaw = y; pitch = p; apply(); }, masukan: kayuh, ubah: () => { moved = true; mv.x = mv.y = 0; syncUi(); } });
   if (walk) buildUi();
-  const tv = pasangTV({ el, scene, cam, renderer, aktif: () => !(mk && mk.on), benda: () => solids || scene.children }); let turun = null; renderer.domElement.addEventListener("pointerdown", (e) => { turun = [e.clientX, e.clientY, e.timeStamp]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (turun && Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) < 7 && e.timeStamp - turun[2] < 600) tv.ketuk(e.clientX, e.clientY); turun = null; });
+  const tv = pasangTV({ el, scene, cam, renderer, aktif: () => !(mk && mk.on) && !renang.on, benda: () => solids || scene.children }); let turun = null; renderer.domElement.addEventListener("pointerdown", (e) => { turun = [e.clientX, e.clientY, e.timeStamp]; }); renderer.domElement.addEventListener("pointerup", (e) => { if (turun && Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) < 7 && e.timeStamp - turun[2] < 600) tv.ketuk(e.clientX, e.clientY); turun = null; });
   const gerak = gerakan(scene); let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
     if (pad.rx || pad.ry || pad.gas || pad.rem) { if (mk && mk.on) { if (pad.rx || pad.ry) { mk.az -= pad.rx * dt * 1.8; mk.el = Math.max(.12, Math.min(1.45, mk.el + pad.ry * dt)); mk.spin = false; mk.elGoal = null; } mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp((pad.rem - pad.gas) * dt))); } else { tw = null; yaw += pad.rx * dt * 2.1; pitch = Math.max(-1.2, Math.min(1.2, pitch - pad.ry * dt * 1.4)); fov = Math.max(40, Math.min(105, fov + (pad.rem - pad.gas) * dt * 40)); tahan = .9; apply(); if (walk) syncUi(); } } else if (tw && !tw.usai && walkOn && (pad.lx || pad.ly)) tw = null;
     if (mk && mk.on) stepMaket(dt);
-    if (walk && walkOn && !tw) stepWalk(dt);
+    if (walk && walkOn && !tw && !renang.step(dt)) stepWalk(dt);
     gerak(t / 1000); tv.step(); renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
-  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { tv.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, tv, renang, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { tv.dispose(); renang.dispose(); offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
