@@ -1,5 +1,6 @@
 // Model 3D prosedural (Three.js, dimuat lokal dari js/vendor). Dipanggil dari app.js lewat
 // url "builtin:<nama>" di js/models.js. Setiap model = fungsi yang mengembalikan THREE.Group.
+import { pad } from "./stik.js";
 import * as THREE from "./vendor/three.module.js";
 import { onSuasana, lampuAdegan, nightSky } from "./suasana.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
@@ -172,7 +173,8 @@ export function mount(el, name) {
   };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
   let raf = 0; const latar = scene.getObjectByName("latar");
-  const loop = () => { raf = requestAnimationFrame(loop); controls.update(); if (latar) latar.visible = camera.position.z > -9;   // pohon latar disembunyikan saat dilihat dari belakang
+  const sf = new THREE.Spherical(), of = new THREE.Vector3();
+  const loop = () => { raf = requestAnimationFrame(loop); if (pad.rx || pad.ry || pad.gas || pad.rem) { sf.setFromVector3(of.copy(camera.position).sub(controls.target)); sf.theta -= pad.rx * .03; sf.phi = Math.max(.15, Math.min(controls.maxPolarAngle, sf.phi - pad.ry * .02)); sf.radius = Math.max(controls.minDistance, Math.min(controls.maxDistance, sf.radius * Math.exp((pad.rem - pad.gas) * .02))); camera.position.setFromSpherical(sf).add(controls.target); } controls.update(); if (latar) latar.visible = camera.position.z > -9;   // pohon latar disembunyikan saat dilihat dari belakang
     renderer.render(scene, camera); };
   loop();
 
