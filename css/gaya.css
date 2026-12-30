@@ -209,3 +209,8 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 /* Keluar lewat pintu depan di dalam rumah */
 .dekat-pintu .hv-tv { top: 66px; }
 .hv-keluar i { background: #17181a; } @media (max-width: 600px) { .hv-keluar { padding: 0 8px; } .hv-keluar i, .hv-keluar span { display: none; } }
+/* Naik kendaraan yang sedang parkir (js/kawasan-view.js) */
+.kw-naik { position: absolute; left: 12px; bottom: calc(144px + env(safe-area-inset-bottom)); z-index: 4; padding: 12px 20px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: #17181a; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
+.kw-naik[hidden], .main-basket .kw-naik { display: none; }
+[data-mode="jalan"] > .kw-naik:not([hidden]) ~ .kw-online, [data-mode="jalan"] > .kw-online { bottom: calc(144px + env(safe-area-inset-bottom)); }
+[data-mode="jalan"] > .kw-naik:not([hidden]) ~ .kw-online { bottom: calc(198px + env(safe-area-inset-bottom)); }

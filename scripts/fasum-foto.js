@@ -10,7 +10,7 @@ const SUDUT = {
 (async () => {
   const out = process.argv[2] || "."; const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 960, height: 570 } }); fs.mkdirSync(out, { recursive: true });
   await p.route("**/js/online-setelan.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'export const ONLINE = { url: "", kunci: "" };' }));
-  await p.route("**/js/kawasan-view.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/kawasan-view.js"), "utf8").replace("return { online, places", "return window.K = { langit: (x, z) => { film.on = true; film.x = x; film.z = z; dekatkan(x, z, 60); shadow(true); lod.forEach(([q]) => { q.visible = true; }); }, online, places") }));
+  await p.route("**/js/kawasan-view.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/kawasan-view.js"), "utf8").replace("return { online, ", "return window.K = { langit: (x, z) => { film.on = true; film.x = x; film.z = z; dekatkan(x, z, 60); shadow(true); lod.forEach(([q]) => { q.visible = true; }); }, online, ") }));
   await p.goto("http://localhost:8765/index.html#tur"); for (let i = 0; i < 300 && !(await p.evaluate(() => !!window.K)); i++) await new Promise((r) => setTimeout(r, 250));
   const hasil = await p.evaluate(async (S) => {
     K.pause(); const c = K.cam, R = K.renderer, o = {}; K.scene.traverse((q) => { if (q.name === "tandaPintu") q.visible = false; }); R.setPixelRatio(1); R.setSize(1920, 1140, false); c.aspect = 960 / 570;
