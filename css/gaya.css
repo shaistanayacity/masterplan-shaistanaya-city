@@ -93,8 +93,9 @@ button { font-family: inherit; }
 
 /* halaman pilihan */
 .ada-pilihan { overflow: hidden; } .ada-pilihan .mp-aksi, .ada-pilihan .wa { visibility: hidden; }
-.gerbang { position: fixed; inset: 0; z-index: 70; overflow: hidden; background-color: #6d6666; }
-.gerbang::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1f9df5, #5cc0fc 52%); }                          /* langit; latar .gerbang sendiri = warna jalan, supaya bilah bawah Safari tidak biru */
+.gerbang { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; z-index: 70; overflow: hidden; background-color: #131313; }          /* bukan fixed: Safari mewarnai bilahnya dari elemen fixed di tepi layar */
+.gerbang::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1f9df5, #5cc0fc 52%, #6d6666 80%); }
+html { background: #131313; } body.layar-gelap { background: #131313; }
 .gerbang[hidden] { display: none; }
 .gerbang__judul { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .gerbang__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
@@ -186,5 +187,9 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ho
 .hv-dalamair[hidden] { display: none; }
 .stik .hv-selam::before, .stik .hv-renang::before { display: inline-grid; place-items: center; height: 1.6em; padding: 0 .5em; margin-right: .6em; border: 1.5px solid currentColor; border-radius: 1em; font-size: .82em; line-height: 1; vertical-align: middle; }
 .stik .hv-selam::before { content: var(--stik-a); } .stik .hv-renang::before { content: "R1"; }
-/* Garis tipis di tepi atas dan bawah layar HP: sumber warna bilah Safari (js/app.js, warnaTepi) */
-.tepi { display: none; } @media (max-width: 900px) and (pointer: coarse) { .tepi { position: fixed; left: 0; right: 0; z-index: 999; display: block; height: 4px; pointer-events: none; } } .tepi--atas { top: 0; } .tepi--bawah { bottom: 0; }
+/* Konsol di kanan, tombol lain di kiri (HP): tur dan interior. Main basket tetap di kiri karena tombol lempar ada di kanan. */
+.hv-joy { left: auto; right: 16px; } .hv-stairs, .hv-renang, .hv-selam, .kw-run { left: 12px; right: auto; }
+.main-basket .kw-joy { left: 16px; right: auto; }
+.kw-pedal { right: 16px; bottom: 226px; width: 112px; height: 24px; pointer-events: none; } .kw-speed { right: 0; bottom: 0; width: 100%; }
+[data-mode="motor"] > .kw-joy::before { left: 14px; right: 14px; top: 14px; bottom: 14px; height: auto; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) center / 100% 2px no-repeat, linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) center / 2px 100% no-repeat; }
+@media (pointer: fine) { .kw-pedal { bottom: 96px; } } @media (max-height: 480px) { .kw-pedal { bottom: 212px; } }
