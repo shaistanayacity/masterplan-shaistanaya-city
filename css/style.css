@@ -551,7 +551,7 @@ transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s cubic-b
 .kw-back { height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: none; cursor: pointer; }
 .kw-judul { flex: 1; min-width: 0; }
 .kw-judul div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kw-load { flex-direction: column; gap: 14px; z-index: 8; background: #0d110e; }
+.kw-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; z-index: 8; background: #0d110e; }
 .kw-load p, .kw-load small { margin: 0; }
 .kw-load small { color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
 .kw-prog { width: min(260px, 70%); height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.16); }
