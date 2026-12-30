@@ -319,7 +319,7 @@
     };
     const showFac = (f) => { const btn = isi(f.name.replace(" Shaistanaya City", ""), "Fasilitas kawasan"); btn("Lihat Tampilan 3D", true, () => lihat3d({ code: f.name, unit: { type: f.name, render: f.render, facility: true } })); };
     const onPick = (hit) => { if (!hit) return tutup(); if (hit.unit) showUnit(hit.unit); else { const q = kawasan.info.find((z) => z.facility === hit.facility); if (q) onInfo(q); else showFac(hit.facility); } };
-    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.facility) btn("Lihat Tampilan 3D", true, () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
+    const onInfo = (q) => { if (!q) { card.hidden = true; return; } if (q.tipe) return showUnit(q.tipe); const btn = isi(q.t, q.s, q.d); if (q.main === "basket" && kawasan.mode() !== "atas") btn("Main basket", true, () => { if (kawasan.mainBasket()) card.hidden = true; }); if (q.facility) btn("Lihat Tampilan 3D", !q.main, () => lihat3d({ code: q.facility.name, unit: { type: q.facility.name, render: q.facility.render, facility: true } })); };
     const say = (t) => { toast.textContent = t; toast.classList.add("is-on"); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove("is-on"), 3600); };
     const sheet = el("div", "hv-sheet", kwBody); let bar = null;
     const mark = () => { if (!bar || !kawasan) return; const open = sheet.classList.contains("is-open"), m = kawasan.mode(); ["motor", "jalan", "atas"].forEach((k, i) => bar.children[i].classList.toggle("is-on", !open && m === k)); bar.children[3].classList.toggle("is-on", open); };

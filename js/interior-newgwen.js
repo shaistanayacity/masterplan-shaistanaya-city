@@ -331,7 +331,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const apply = () => { cam.rotation.order = "YXZ"; cam.rotation.set(pitch, -yaw, 0); cam.fov = fov; cam.updateProjectionMatrix(); };
   const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function goTo(key, instant, view) {                                                      // view = sudut pandang khusus (mis. saat baru naik tangga)
-    if (key === "maket") return maket(); leaveMaket();
+    naik = null; if (key === "maket") return maket(); leaveMaket();
     const r0 = rooms.find((q) => q.key === key) || rooms[0], r = view ? { ...r0, ...view } : r0; const hide = r.hide || (r.top ? ['ceil'] : []); scene.traverse((o) => { if (o.name === 'ceil' || o.name === 'ceil2' || o.name === 'upper') o.visible = !hide.includes(o.name); }); const [ty, tp] = orient(r.look, r.pos);
     const from = { p: cam.position.clone(), y: yaw, pi: pitch }, to = { p: new THREE.Vector3(...r.pos), y: yaw + angDiff(yaw, ty), pi: tp };
     const f1 = r.fov || 72; if (instant) { cam.position.copy(to.p); yaw = ty; pitch = tp; fov = f1; apply(); } else tw = { from, to, t: 0, f0: fov, f1 };
@@ -342,7 +342,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   const pd = (e) => { drag = { x: e.clientX, y: e.clientY }; renderer.domElement.style.cursor = "grabbing"; renderer.domElement.setPointerCapture(e.pointerId); };
   const pm = (e) => { if (!drag) return;
     if (mk && mk.on) { mk.az -= (e.clientX - drag.x) * .007; mk.el = Math.max(.12, Math.min(1.45, mk.el + (e.clientY - drag.y) * .006)); mk.spin = false; mk.elGoal = null; drag = { x: e.clientX, y: e.clientY }; return; }
-    const k = fov / 80 * .0045; yaw += (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * k)); drag = { x: e.clientX, y: e.clientY }; tw = null; apply(); if (walk) syncUi(); };
+    const k = fov / 80 * .0045; yaw += (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * k)); drag = { x: e.clientX, y: e.clientY }; tahan = .9; tw = null; apply(); if (walk) syncUi(); };
   const pu = () => { drag = null; renderer.domElement.style.cursor = "grab"; };
   renderer.domElement.addEventListener("pointerdown", pd); renderer.domElement.addEventListener("pointermove", pm); renderer.domElement.addEventListener("pointerup", pu); renderer.domElement.addEventListener("pointercancel", pu);
   renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); if (mk && mk.on) { mk.zoom = Math.max(.4, Math.min(1.8, mk.zoom * Math.exp(e.deltaY * .001))); return; } fov = Math.max(40, Math.min(105, fov + e.deltaY * .04)); apply(); }, { passive: false });
@@ -367,12 +367,37 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     for (const y of [f.eye - .75, f.eye - 1.2]) for (const o of [0, -.13, .13]) { ray.set(vo.set(x + vd.z * o, y, z - vd.x * o), vd); if (ray.intersectObjects(solids, false).length) return false; }
     return true; };
   const slide = (dx, dz) => { const c = cam.position; if (dx && can(c.x, c.z, dx, 0)) c.x += dx; if (dz && can(c.x, c.z, 0, dz)) c.z += dz; };
+  // ---------- tangga: menaiki anak tangga sungguhan mengikuti garis walk.stairs.path [[x, z], ...] dari kaki sampai ujung atas ----------
+  let tg = null, naik = null, tahan = 0;                                                    // tg = garis tangga, naik = {s, d arah, auto} saat berada di tangga
+  function garis() {
+    if (tg || !walk || !walk.stairs || !walk.stairs.path) return tg; if (!solids) collect(); const P = walk.stairs.path, top = walk.floors[2].eye - walk.floors[1].eye, q = [], down = new THREE.Vector3(0, -1, 0), far = ray.far; let y = 0;
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(l / .06)); for (let k = i > 1 ? 1 : 0; k <= n; k++) q.push([a + (c - a) * k / n, b + (d - b) * k / n]); }
+    ray.far = 4; const h = q.map(([x, z]) => { ray.set(vo.set(x, y + 1.2, z), down); const t = ray.intersectObjects(solids, false).map((r) => r.point.y).filter((v) => v < y + .42 && v > y - .1); if (t.length) y = Math.max(y, t[0]); return Math.min(y, top); }); ray.far = far; const m = h.length, w = 6;
+    let s = 0; tg = q.map(([x, z], i) => { if (i) s += Math.hypot(x - q[i - 1][0], z - q[i - 1][1]); let t = 0, c = 0; for (let k = -w; k <= w; k++) { t += k + i < 0 ? 0 : k + i >= m ? top : h[k + i]; c++; } return { s, x, z, y: t / c }; }); return tg;
+  }
+  const titik = (s) => { let i = 1; while (i < tg.length - 1 && tg[i].s < s) i++; const a = tg[i - 1], b = tg[i], k = Math.max(0, Math.min(1, (s - a.s) / (b.s - a.s || 1))); return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k]; };
+  const arahTg = (s, d) => { const L = tg[tg.length - 1].s, a = titik(Math.max(0, Math.min(L, s - .12 * d))), b = titik(Math.max(0, Math.min(L, s + .5 * d))); return Math.atan2(b[0] - a[0], -(b[2] - a[2])); };
+  function mulaiTangga(d) { if (!garis()) return false; const L = tg[tg.length - 1].s; naik = { s: d > 0 ? 0 : L, d, auto: 0, lama: curFloor }; return true; }
+  function tombolTangga() {                                                                 // tombol: berjalan ke tangga, lalu naik atau turun sendiri
+    if (naik) { naik.d *= -1; naik.auto = 1; return; } const d = curFloor === 1 ? 1 : -1; if (!garis()) return curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down);
+    const L = tg[tg.length - 1].s, p = titik(d > 0 ? 0 : L); tw = { from: { p: cam.position.clone(), y: yaw, pi: pitch }, to: { p: new THREE.Vector3(p[0], walk.floors[curFloor].eye, p[2]), y: yaw + angDiff(yaw, arahTg(d > 0 ? 0 : L, d)), pi: d > 0 ? .12 : -.3 }, t: 0, f0: fov, f1: Math.max(fov, 74), usai: () => { if (mulaiTangga(d)) naik.auto = 1; } };
+  }
+  function stepTangga(dt, iy) {
+    const L = tg[tg.length - 1].s, n = naik; tahan = Math.max(0, tahan - dt); if (Math.abs(iy) > .05) n.auto = 0; let v = n.auto ? 1 : iy; const t = arahTg(n.s, n.d);
+    if (!n.auto && v > 0 && Math.cos(angDiff(yaw, t)) < -.35) { n.d *= -1; return; }
+    if (Math.abs(v) > .05) { n.s += n.d * v * 1.25 * dt; if (!drag && !tahan && v > 0) { yaw += angDiff(yaw, t) * Math.min(1, dt * 3.4); if (n.auto) pitch += ((n.d > 0 ? .1 : -.32) - pitch) * Math.min(1, dt * 2); } }
+    const s = Math.max(0, Math.min(L, n.s)), p = titik(s); cam.position.set(p[0], p[1] + walk.floors[1].eye, p[2]); apply(); moved = true; const f = p[1] > (walk.floors[2].eye - walk.floors[1].eye) * .55 ? 2 : 1; if (f !== curFloor) { curFloor = f; castFor(f); }
+    if (n.s <= 0 || n.s >= L) { curFloor = n.s <= 0 ? 1 : 2; castFor(curFloor); cam.position.y = walk.floors[curFloor].eye; const sendiri = n.auto; naik = null; const uv = curFloor === 2 && walk.stairs.upView; if (sendiri) return curFloor === 2 ? goTo(walk.stairs.up, false, uv) : goTo(walk.stairs.down); const r = nearestRoom(); if (r) { curRoom = r; if (onRoom) onRoom(r); } if (uv && !drag) { const c = cam.position.clone(), [ty] = orient(uv.look, uv.pos); tw = { from: { p: c, y: yaw, pi: pitch }, to: { p: c.clone(), y: yaw + angDiff(yaw, ty), pi: -.08 }, t: .3, f0: fov, f1: fov }; } } syncUi();
+  }
+  function masukTangga(dx, dz) {                                                            // berjalan ke kaki (atau ujung atas) tangga langsung menaikinya
+    if (!garis()) return false; const c = cam.position, l = Math.hypot(dx, dz) || 1, L = tg[tg.length - 1].s, d = curFloor === 1 ? 1 : -1, p = titik(d > 0 ? 0 : L), a = arahTg(d > 0 ? 0 : L, d); if (Math.hypot(p[0] - c.x, p[2] - c.z) > .6 || (dx * Math.sin(a) - dz * Math.cos(a)) / l < .45) return false; return mulaiTangga(d);
+  }
   function stepWalk(dt) {
     let ix = mv.x, iy = mv.y; if (keys.has("KeyW") || keys.has("ArrowUp")) iy += 1; if (keys.has("KeyS") || keys.has("ArrowDown")) iy -= 1; if (keys.has("KeyD")) ix += 1; if (keys.has("KeyA")) ix -= 1;
-    const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
+    if (naik) return stepTangga(dt, iy); const len = Math.hypot(ix, iy); if (len < .05) return; if (len > 1) { ix /= len; iy /= len; }
     const sp = (walk.speed || 1.6) * dt, fx = Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = Math.sin(yaw);
     const dx = (fx * iy + rx * ix) * sp, dz = (fz * iy + rz * ix) * sp;
-    slide(dx, dz);
+    if (walk.stairs && walk.stairs.path && masukTangga(dx, dz)) return; slide(dx, dz);
     cam.position.y = walk.floors[curFloor].eye; moved = true; syncUi();
   }
   let moved = false;                                                                       // sebelum berjalan, label = ruang yang dipilih
@@ -382,7 +407,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
     ui.label = mk$("hv-roomlabel");
     ui.joy = mk$("hv-joy"); ui.knob = mk$("hv-joy__knob", ui.joy); ui.joy.insertAdjacentHTML("afterbegin", '<span class="hv-joy__cap">Jalan</span>');
     ui.stairs = document.createElement("button"); ui.stairs.type = "button"; ui.stairs.className = "hv-stairs"; el.appendChild(ui.stairs);
-    ui.stairs.addEventListener("click", () => curFloor === 1 ? goTo(walk.stairs.up, false, walk.stairs.upView) : goTo(walk.stairs.down));
+    ui.stairs.addEventListener("click", tombolTangga);
     ui.modes = mk$("hv-modes"); ui.modes.style.display = "none";
     [["utuh", "Utuh"], ["tanpa", "Tanpa atap"], ["atas", "Lantai atas"], ["bawah", "Lantai bawah"]].slice(0, walk.single ? 2 : 4).forEach(([m, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.textContent = t; b.addEventListener("click", () => maket(m)); ui.modes.appendChild(b); });
     if (mk) rooms.filter((q) => q.walk !== false).forEach((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-badge"; b.textContent = i + 1; b.title = q.label; b.setAttribute("aria-label", q.label); b.style.display = "none"; b.__r = q; b.addEventListener("click", () => goTo(q.key)); el.appendChild(b); mk.badges.push(b); });
@@ -403,10 +428,10 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   if (walk) buildUi();
   let raf = 0, last = performance.now();
   const loop = (t) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
-    if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) tw = null; if (walk) syncUi(); }
+    if (tw) { tw.t = Math.min(1, tw.t + dt / 1.1); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - Math.pow(-2 * tw.t + 2, 2) / 2; cam.position.lerpVectors(tw.from.p, tw.to.p, e); yaw = tw.from.y + (tw.to.y - tw.from.y) * e; pitch = tw.from.pi + (tw.to.pi - tw.from.pi) * e; fov = tw.f0 + (tw.f1 - tw.f0) * e; apply(); if (tw.t >= 1) { const f = tw.usai; tw = null; if (f) f(); } if (walk) syncUi(); }
     if (mk && mk.on) stepMaket(dt);
     if (walk && walkOn && !tw) stepWalk(dt);
     renderer.render(scene, cam); };
   if (mk) maket("utuh"); else goTo(rooms[0].key, true); loop(last);
-  return { goTo, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
+  return { goTo, tangga: { garis, tombol: tombolTangga, naik: () => naik, set: (x, z, f, y) => { cam.position.set(x, walk.floors[f].eye, z); curFloor = f; yaw = y; tw = null; naik = null; }, maju: (v) => { mv.y = v; } }, maket: mk ? maket : null, can, state: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw, floor: curFloor, room: curRoom.key }), dispose() { offSuasana(); cancelAnimationFrame(raf); window.removeEventListener("keydown", ui.kd); window.removeEventListener("keyup", ui.ku); ro.disconnect(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); renderer.dispose(); renderer.domElement.remove(); } };
 }
