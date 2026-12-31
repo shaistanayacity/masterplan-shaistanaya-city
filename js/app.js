@@ -198,7 +198,7 @@
       let curKey = "maket";
       const markBar = () => { const open = sheet.classList.contains("is-open"); pick.classList.toggle("is-on", open); bMaket.classList.toggle("is-on", !open && curKey === "maket"); bMasuk.classList.toggle("is-on", !open && curKey !== "maket"); };
       const bMaket = barBtn("Lihat maket", "maket", () => viewer.goTo("maket"));
-      const bMasuk = barBtn(cfg.enterLabel || "Masuk ke rumah", "masuk", () => viewer.goTo(walkable[0].key));
+      const bMasuk = barBtn(cfg.enterLabel || "Masuk ke rumah", "masuk", () => viewer.masuk(true));
       const pick = barBtn("Daftar ruang", "daftar", () => { sheet.classList.toggle("is-open"); markBar(); });
       const sheet = document.createElement("div"); sheet.className = "hv-sheet"; hvBody.appendChild(sheet);
       const walkable = m.ROOMS.filter((r) => r.walk !== false);
@@ -216,7 +216,7 @@
       };
       buildSheet("maket");
       sheet.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) { sheet.classList.remove("is-open"); markBar(); return; } const b = e.target.closest(".hv-sheet__row"); if (!b) return; viewer.goTo(b.dataset.key); sheet.classList.remove("is-open"); markBar(); });
-      refreshSheet = buildSheet; if (hvLangsung) { hvLangsung = false; viewer.goTo(walkable[0].key, true); }
+      refreshSheet = buildSheet; if (hvLangsung) { hvLangsung = false; viewer.masuk(); }
       disposeHouse = viewer.dispose;
     }).catch(() => { hvBody.textContent = "Interior 3D gagal dimuat."; });
   }
