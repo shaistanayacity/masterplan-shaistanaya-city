@@ -9,7 +9,8 @@ const muat = [], tekstur = (f) => { let ok; muat.push(new Promise((r) => { ok = 
 const bahan = (k) => simpan[k] || (simpan[k] = { bodi: new THREE.MeshStandardMaterial({ map: tekstur(k + ".webp"), roughness: .36, metalness: .1, side: THREE.DoubleSide }), roda: new THREE.MeshStandardMaterial({ map: tekstur(k + "-roda.webp"), roughness: .6, side: THREE.DoubleSide }), ban: new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: .95 }), spion: new THREE.MeshStandardMaterial({ color: D[k].warnaSpion || 0x111214, roughness: .25 }), g: {} });
 export const PANJANG = Object.fromEntries(Object.entries(D).map(([k, c]) => [k, c.L]));
 /** Tunggu foto selesai diunduh (dipakai sebelum kawasan digambar pertama kali). */
-export const ADA_FOTO = Object.keys(D), fotoSiap = () => { ADA_FOTO.forEach(bahan); ["vespa", "nmax"].forEach(bahanMotor); return Promise.all([...muat, muatMotor()]); };
+let lengkap = false;
+export const ADA_FOTO = Object.keys(D), fotoSiap = () => { ADA_FOTO.forEach(bahan); ["vespa", "nmax"].forEach(bahanMotor); return Promise.all([...muat, muatMotor()]).then(() => { lengkap = true; }); };
 function kisi(k, lompatX, lompatV) {
   const c = D[k], b = atob(c.titik), u8 = Uint8Array.from(b, (q) => q.charCodeAt(0)), q = new Uint16Array(u8.buffer), [n, m] = c.n, ambil = (n, s) => { const r = []; for (let i = 0; i < n - 1; i += s) r.push(i); r.push(n - 1); return r; }, A = ambil(n, lompatX), B = ambil(m, lompatV), P = [], U = [], I = [];
   A.forEach((i, a) => B.forEach((j, e) => { const t = (i * m + j) * 3; P.push(q[t] / 12000 - c.L / 2, q[t + 1] / 12000, q[t + 2] / 12000 - 1.2); U.push(c.u[i], 1 - c.v[j]); if (a < A.length - 1 && e < B.length - 1) { const o = a * B.length + e, d = o + B.length; I.push(o, o + 1, d, o + 1, d + 1, d); } }));
@@ -20,7 +21,10 @@ export function mobilFoto(k, jauh = false) {
   const c = D[k], b = bahan(k), g = new THREE.Group(), sg = jauh ? 10 : 24, add = (e, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(e, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   add(b.g[jauh] || (b.g[jauh] = kisi(k, jauh ? 3 : 1, jauh ? 4 : 1)), b.bodi); add(new THREE.BoxGeometry(c.L - .7, .3, 1.2), b.ban, 0, .4, 0);
   c.as.forEach((a) => [-1, 1].forEach((s) => { const x = a - c.L / 2; add(new THREE.CylinderGeometry(c.R, c.R, .21, sg), b.ban, x, c.R, s * c.tapak).rotation.x = Math.PI / 2; const d = add(new THREE.CircleGeometry(c.R * .99, sg), b.roda, x, c.R, s * (c.tapak + .107)); if (s < 0) d.rotation.y = Math.PI; }));
-  if (!jauh) [-1, 1].forEach((s) => add(new THREE.SphereGeometry(1, 14, 10), b.spion, c.spion[0], c.spion[1], s * c.spion[2]).scale.set(.09, .075, .13)); return g;
+  if (!jauh) {                                                                              // spion menempel di pintu lewat tangkai; lebar bodi diukur di ketinggian spion
+    const [sx, sy] = c.spion, P = b.g[jauh].attributes.position; let tepi = b.g.tepi; if (!tepi) { tepi = 0; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - sx) < .14 && Math.abs(P.getY(i) - sy + .06) < .1) tepi = Math.max(tepi, Math.abs(P.getZ(i))); b.g.tepi = tepi; }
+    [-1, 1].forEach((s) => { add(new THREE.SphereGeometry(1, 14, 10), b.spion, sx, sy, s * (tepi + .13)).scale.set(.08, .07, .11); add(new THREE.BoxGeometry(.06, .035, .14), b.ban, sx + .01, sy - .055, s * (tepi + .04)); });
+  } tungguFoto(...g.children); return g;
 }
 
 // ---------- motor: bentuk tiap bagian dari siluet foto (assets/kendaraan/motor.json), ditempeli foto samping, depan, dan belakang ----------
@@ -30,3 +34,5 @@ function jala(k, b) { const c = dataMotor[k][b], u16 = (t) => new Uint16Array(Ui
 export const RODA_MOTOR = { vespa: { z: [-.781, .624], R: .233, spion: [.365, 1.325, -.337] }, nmax: { z: [-.889, .516], R: .244, spion: [.4, 1.298, -.357] } };
 /** Pasang badan dan setang berfoto ke grup yang sudah ada; bila datanya belum terunduh, menyusul begitu siap. */
 export function pasangMotor(k, badan, setir, pusat) { const m = bahanMotor(k), isi = () => { const g = m.g; if (!g.badan) { g.badan = jala(k, "badan"); g.setir = jala(k, "setir"); } const a = new THREE.Mesh(g.badan, m.bodi), b = new THREE.Mesh(g.setir, m.bodi); b.position.set(-pusat[0], -pusat[1], -pusat[2]); badan.add(a); setir.add(b); }; if (dataMotor) isi(); else muatMotor().then(() => dataMotor && isi()); return m; }
+/** Kendaraan baru ditampilkan setelah bentuk dan fotonya lengkap; tanpa ini roda dan spion motor sempat melayang tanpa badan, dan mobil sempat hitam. Memakai skala karena visible diatur ulang oleh tampilan rumah; "hidup" = jangan digabung oleh optimize() di js/interior-newgwen.js. */
+export function tungguFoto(...bagian) { if (lengkap) return; const s = bagian.map((o) => o.scale.clone()); bagian.forEach((o) => { o.scale.setScalar(1e-4); o.traverse((q) => { q.userData.hidup = true; }); }); Promise.all([...muat, muatMotor()]).then(() => { lengkap = true; bagian.forEach((o, i) => o.scale.copy(s[i])); }); }

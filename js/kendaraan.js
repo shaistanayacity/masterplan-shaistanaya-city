@@ -1,7 +1,7 @@
 // Pelaku dan perangkat tur motor: skuter matik + pengendara, satpam, palang portal, kartu akses, CCTV. Satuan meter; hadap depan = -z.
 import * as THREE from "./vendor/three.module.js";
 import { redup } from "./suasana.js";
-import { pasangMotor, RODA_MOTOR } from "./mobil-foto.js";
+import { pasangMotor, RODA_MOTOR, tungguFoto } from "./mobil-foto.js";
 
 const Q = Math.PI / 2, V = (a) => new THREE.Vector3(...a);
 const std = (c, r = .6, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
@@ -31,7 +31,7 @@ export function buildMotor(jenis = "vespa") {
   // ransel kecil
   const bg = add(r, new THREE.CapsuleGeometry(.1, .17, 8, 18), std(0x6b5a45, .9), 0, 1.14, .33); bg.scale.set(1.25, 1, .62);
   // bayangan lembut di bawah motor (tetap ada saat bayangan matahari tidak diperbarui)
-  const sc = document.createElement("canvas"); sc.width = sc.height = 64; const sx = sc.getContext("2d"), gr = sx.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,.62)"); gr.addColorStop(1, "rgba(0,0,0,0)"); sx.fillStyle = gr; sx.fillRect(0, 0, 64, 64); const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })); sh.rotation.x = -Q; sh.position.set(0, .03, .05); sh.renderOrder = 1; root.add(sh);
+  const sc = document.createElement("canvas"); sc.width = sc.height = 64; const sx = sc.getContext("2d"), gr = sx.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,.62)"); gr.addColorStop(1, "rgba(0,0,0,0)"); sx.fillStyle = gr; sx.fillRect(0, 0, 64, 64); const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })); sh.rotation.x = -Q; sh.position.set(0, .03, .05); sh.renderOrder = 1; root.add(sh); tungguFoto(lean, sh);
   root.traverse((o) => { if (o.isMesh && o !== sh) o.castShadow = false; });
   const lamp = new THREE.SpotLight(0xfff0d0, 0, 26, .5, .7, 1.6); lamp.position.set(0, 1.05, -.6); lamp.target.position.set(0, .1, -9); root.add(lamp, lamp.target);
   return { root, lean, steer, wheels, tail, lamp, rider: r, glossy: [foto.bodi, met, hel, gold] };

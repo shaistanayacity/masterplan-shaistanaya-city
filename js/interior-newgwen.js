@@ -1,6 +1,7 @@
 // Interior 3D New Gwen (denah & perabot dari foto unit contoh F5-08). Satuan meter, lantai y=0, bagian depan z=0, ke belakang z negatif.
 // Lebar 5,4 m, panjang 8,4 m (~45 m2). Ruang tamu+makan di depan dengan plafon dobel tinggi; di belakang: kamar anak, lorong, kamar utama,
 // kamar mandi (ujung lorong), dapur, dan area servis.
+import { fotoSiap } from "./mobil-foto.js";
 import { pad } from "./stik.js";
 import { pasangTV, layarTV } from "./tv.js";
 import { gerakan } from "./flamingo.js";
@@ -285,7 +286,7 @@ export function mountWith(el, onRoom, buildFn, rooms, opts = {}) {
   el.appendChild(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:grab";
   const cam = new THREE.PerspectiveCamera(72, 1, .05, 220); let solids = null, casters = [];
   if (opts.rich) {                                                                         // tampilan hangat ala render: tone mapping, pantulan lingkungan, bayangan perabot
-    solids = optimize(built); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+    solids = optimize(built); fotoSiap().then(() => { renderer.shadowMap.needsUpdate = true; }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
     const es = new THREE.Scene(), rm = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), new THREE.MeshBasicMaterial({ color: 0xb9b2a6, side: THREE.BackSide })); es.add(rm); [[0, 1.45, 0, 2, .05, 2, 0xffffff, 6], [2.95, 0, 0, .05, 2, 3, 0xfffaf0, 5], [-2.95, .3, 1, .05, .6, 2, 0xffd9a0, 3]].forEach(([x, y, z, w, h, d, c, k]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); es.add(m); });
     const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .04).texture; scene.environmentIntensity = .42; pm.dispose();
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;

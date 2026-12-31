@@ -90,6 +90,7 @@ const typeOf = (key) => typeof key === "string" ? TYPES[key] : key;             
 /** S.fit(g, S) mengganti perabot bawaan (ruang tamu, makan, kamar) untuk tipe lain dengan rangka yang sama. */
 export function build(key, hook) {
   const S = typeOf(key), { W, zA, zC, zB, zK, zP, zE, mezz } = S, noBack = zE > zB - .1, ext0 = S.ext || { facade, top, row: () => buildMontana(key, { hook }) }, E = W - W0, g = new THREE.Group(), wall = S.wall ? K.mat(S.wall, .95) : wallC(), b = blk(), lawn = M(0x7da653, 1), dx = 2.49, D0 = W - 1.2, D1 = W - .34;
+  { const q = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), lawn); q.position.y = -.09; q.userData.tipis = true; g.add(q); }          // rumput sampai ke cakrawala, supaya rumah tidak tampak mengambang di denah
   const wo = (ax, f, a, c, ops, t = .12, h = H, y0 = 0) => wallWithOpenings(g, wall, ax, f, a, c, h, ops, y0, t), sk = (ax, f, a, c, ops = []) => wallWithOpenings(g, skirtM(), ax, f, a, c, .09, ops, 0, .014);
   const gp = (w, d, x, z, y = -.004, mt = lawn) => { const p = plane(w, d, mt, x, y, z); p.rotation.x = -Q; g.add(p); return p; }; gp(60, 40, 3, zE - 20); gp(60, 26, 3, 19.6); { const st = gp(50, 6.4, 3, 3.4, -.002, K.tile(0x9b9c9f, 0x86888c)), u = st.geometry.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 50, u.getY(i) * 6); }
   const fl = floorT(); K.floorPl(g, W0, E, zK, ZF, .006, fl); if (zB < zK) K.floorPl(g, W0, XM, zB, zK, .006, fl);

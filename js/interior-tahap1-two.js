@@ -25,6 +25,7 @@ function stairs(g, S) {
 const pic = (g, x, y, z, ry) => F.trio(g, x, y, z, ry);
 export function build(k) {
   const S = T1[k], { W, zB, zE, xs, xm, xb, zH, zUB, wc, bed } = S, E = W - W0, g = new THREE.Group(), up = new THREE.Group(), wall = K.mat(F.CREAM, .95), sk = K.mat(0xb5a892, .5), b = F.blk(), lawn = M(0x7da653, 1); up.name = "upper"; g.add(up);
+  { const q = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), lawn); q.position.y = -.09; q.userData.tipis = true; g.add(q); }          // rumput sampai ke cakrawala, supaya rumah tidak tampak mengambang di denah
   const wo = (p, ax, f, a, c, ops, t = .12) => wallWithOpenings(p, wall, ax, f, a, c, p === up ? YC : Y2 - .002, ops.map(([x, y, h, l = 0]) => p === up ? [x, y, h, l < .01 ? Y2 : l] : [x, y, h, l]), p === up ? Y2 : 0, t), skirt = (p, ax, f, a, c, ops = []) => wallWithOpenings(p, sk, ax, f, a, c, (p === up ? Y2 : 0) + .09, ops, p === up ? Y2 : 0, .014);
   const gp = (w, d, x, z, y = -.004, mt = lawn) => { const p = plane(w, d, mt, x, y, z); p.rotation.x = -Q; g.add(p); return p; }; gp(60, 40, 3, zE - 20); gp(60, 26, 3, 19.6); { const st = gp(50, 6.4, 3, 3.4, -.002, K.tile(0x9b9c9f, 0x86888c)), u = st.geometry.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 50, u.getY(i) * 6); }
   const fl = floorT(); K.floorPl(g, W0, E, zB, ZF, .006, fl); if (bed) K.floorPl(g, W0, bed[0], bed[1], zB, .006, fl);
