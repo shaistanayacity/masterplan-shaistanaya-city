@@ -3,8 +3,9 @@
 import * as THREE from "./vendor/three.module.js";
 export const ORANG = ["reza", "bela", "maya", "dimas", "eva", "rocky", "dara"];
 const url = (f) => new URL("../assets/orang/" + f, import.meta.url).href, bahan = {}, bentuk = {}, muat = []; let data = null, janji = null;
+const HEMAT = matchMedia("(pointer: coarse)").matches;                                       // HP: foto karakter diperkecil supaya memori gambar sepertiganya
 const bahanDi = (k) => bahan[k] || (bahan[k] = (() => {
-  let ok; muat.push(new Promise((r) => { ok = r; })); const t = new THREE.TextureLoader().load(url(k + ".webp"), ok, undefined, ok); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  let ok; muat.push(new Promise((r) => { ok = r; })); const t = new THREE.TextureLoader().load(url(k + ".webp"), (q) => { if (HEMAT) { const i = q.image, c = document.createElement("canvas"); c.width = Math.round(i.width * .6); c.height = Math.round(i.height * .6); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); q.image = c; q.needsUpdate = true; } ok(); }, undefined, ok); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: .86 }), u = (m.userData.u = { uR: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uL: { value: .85 } });
   // gambar berisi tujuh potongan: kepala (diperbesar; depan, samping, belakang, serong) dan badan (depan, samping, belakang); bobot tiap titik menentukan paduannya
   m.onBeforeCompile = (s) => {
