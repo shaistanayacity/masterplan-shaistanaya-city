@@ -320,7 +320,7 @@
   const namaUnit = (k) => `${k.block.id}-${k.unit.no}`, unitDariTautan = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/^SC-/, ""); } catch (e) { return null; } return h ? kavling.find((k) => namaUnit(k).toUpperCase() === h) || null : null; }, alamat = (h) => { try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) { /* tidak apa-apa */ } };
   let tujuan = null;
   function datangi(k, sorot) { tujuan = k; if (sorot) { overlay.querySelectorAll(".mp-unit.is-pilih").forEach((q) => q.classList.remove("is-pilih")); k.cell.parentNode.classList.add("is-pilih"); peta.ke(k.cell); } alamat("#" + namaUnit(k)); openKawasan("SC-" + namaUnit(k)); }
-  const namaFasum = (f) => f.id.toLowerCase().replace(/_/g, "-"), fotoFasum = (f) => "assets/fasum/" + namaFasum(f) + ".webp", fasumDariTautan = () => { const h = location.hash.slice(1).toLowerCase(); return (data.facilities || []).find((f) => namaFasum(f) === h) || null; };
+  const namaFasum = (f) => f.id.toLowerCase().replace(/_/g, "-"), fotoFasum = (f) => "assets/fasum/" + namaFasum(f) + ".webp?v=2", fasumDariTautan = () => { const h = location.hash.slice(1).toLowerCase(); return (data.facilities || []).find((f) => namaFasum(f) === h) || null; };
   function datangiFasum(f) { tujuan = { fasum: f }; alamat("#" + namaFasum(f)); openKawasan(f.id); }
   upDatangi.addEventListener("click", () => { const v = currentUnitView; if (!v) return; if (v.unit.facility) { const f = data.facilities.find((q) => q.name === v.code); if (f) datangiFasum(f); return; } const k = kavling.find((q) => q.unit === v.unit); if (k) datangi(k); });
   function openKawasan(ke) {

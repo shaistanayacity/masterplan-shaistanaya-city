@@ -20,6 +20,6 @@ export function titikInfo(data) {
 }
 /** Letak CCTV: ilustrasi titik strategis (letak pastinya belum ada di gambar kerja). arah = putaran (0 = utara, + = ke barat). */
 export const CCTV = [
-  { p: [916, 486], arah: .2, nama: "Gerbang utama" }, { p: [893.5, 700], arah: Math.PI, nama: "Boulevard utama" }, { p: [874, 742], arah: -.9, nama: "Gerbang Cluster Sierra" },
-  { p: [918, 1100], arah: 2.4, nama: "Jalan utama" }, { p: [713, 1218], arah: -2.3, nama: "Area masjid" }, { p: [874, 1498], arah: -.9, nama: "Gerbang Cluster Montana" }, { p: [724, 1660], arah: 2.4, nama: "Blok F" },
+  { p: [916, 486], arah: .2, nama: "Gerbang utama" }, { p: [922, 738], arah: 2, nama: "Outdoor gym" }, { p: [874, 742], arah: -.9, nama: "Gerbang Cluster Sierra" },
+  { p: [918, 1100], arah: 2.4, nama: "Jalan utama" }, { p: [700, 1232], arah: -2.3, nama: "Area masjid" }, { p: [874, 1498], arah: -.9, nama: "Gerbang Cluster Montana" }, { p: [707, 1675], arah: 2.4, nama: "Blok F" },
 ];
